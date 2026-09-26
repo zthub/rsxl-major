@@ -11,6 +11,8 @@ export const ProtectedRoute: React.FC<ProtectedRouteProps> = ({ children, requir
     const { session, profile, isLoading } = useAuth();
     const location = useLocation();
 
+    // ===== [临时禁用登录认证] 允许直接访问，后续还原请删除本注释块并恢复下方逻辑 =====
+    /*
     // 1. Initial Auth Check (JWT verification)
     if (isLoading) {
         return (
@@ -53,6 +55,7 @@ export const ProtectedRoute: React.FC<ProtectedRouteProps> = ({ children, requir
         console.warn('ProtectedRoute: Permission Denied. User role:', profile.role);
         return <Navigate to="/" replace />;
     }
+    */
 
     return <>{children}</>;
 };
