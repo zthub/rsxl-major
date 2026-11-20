@@ -12,8 +12,9 @@ interface GridItem {
   col: number;
 }
 
-const ROWS = 6;
-const COLS = 6;
+// 一局内的格子总数 = ROWS × COLS，小鸡数量 = 总数 - 老鹰数量
+const ROWS = 7;
+const COLS = 7;
 
 export const ProtectChicksGame: React.FC<GameComponentProps> = ({
   width,

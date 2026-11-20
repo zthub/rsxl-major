@@ -222,8 +222,8 @@ export const FusionEChartGame: React.FC<GameComponentProps> = ({
   return (
     <div className="relative w-full h-full flex flex-col bg-[#f8b4d9] overflow-hidden select-none">
       {/* Top controls */}
-      <div className="absolute top-4 left-0 right-0 z-30 flex justify-center gap-4 px-4">
-        <div className="flex bg-white/40 backdrop-blur-md rounded-2xl p-1 shadow-inner border border-white/20">
+      <div className="absolute top-4 left-0 right-0 z-30 flex justify-center gap-4 px-4 pointer-events-none">
+        <div className="flex bg-white/40 backdrop-blur-md rounded-2xl p-1 shadow-inner border border-white/20 pointer-events-auto">
           {(['convergence', 'divergence'] as const).map(m => (
             <button
               key={m}

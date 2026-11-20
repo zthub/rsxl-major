@@ -1,8 +1,38 @@
-import React, { useState, useEffect, useCallback, useRef } from 'react';
+import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { GameComponentProps } from '../../types';
 import { renderCommonBackground } from '../../utils/visualRendering';
 import GameResultModal from '../../components/GameResultModal';
 import { MoveHorizontal, MoveVertical } from 'lucide-react';
+
+const PARKING_STORAGE_KEY = 'parking_game_progress_v1';
+const FREE_SWITCH_LEVELS = 5;
+
+function clamp(n: number, min: number, max: number) {
+  return Math.max(min, Math.min(max, n));
+}
+
+function loadParkingProgress(): { completed: number[]; currentLevel: number } {
+  try {
+    const raw = localStorage.getItem(PARKING_STORAGE_KEY);
+    if (!raw) return { completed: [], currentLevel: 1 };
+    const parsed = JSON.parse(raw);
+    const completed = Array.isArray(parsed?.completed)
+      ? parsed.completed.filter((n: unknown) => typeof n === 'number' && Number.isInteger(n) && n >= 1).sort((a: number, b: number) => a - b)
+      : [];
+    const currentLevel = typeof parsed?.currentLevel === 'number' && parsed.currentLevel >= 1 ? parsed.currentLevel : 1;
+    return { completed, currentLevel };
+  } catch {
+    return { completed: [], currentLevel: 1 };
+  }
+}
+
+function saveParkingProgress(state: { completed: number[]; currentLevel: number }) {
+  try {
+    localStorage.setItem(PARKING_STORAGE_KEY, JSON.stringify(state));
+  } catch {
+    // ignore storage failures (private mode / quota)
+  }
+}
 
 interface Car {
   id: number;
@@ -26,9 +56,9 @@ const GRID_SIZE = 6;
 const EXIT_ROW = 2;
 
 /**
- * 关卡数据集 - 精选 21 个关卡
- * 每个关卡确保：不重叠、不出界、有解
- * 第21关为超高难度终极挑战
+ * 关卡数据集 - 33 个关卡（21 个原有 + 12 个扩展）
+ * 每个关卡均通过 BFS 求解器验证：不重叠、不出界、有解
+ * 新增关卡按最短解步数递增（4～26 步），第 21 关为原有超高难度终极挑战
  */
 const LEVELS: Car[][] = [
   // 1-12 关
@@ -254,11 +284,153 @@ const LEVELS: Car[][] = [
     { id: 8, x: 3, y: 4, length: 2, orientation: 'h', color: '#14B8A6' },                 // 青绿车 (3-4, 4)
     { id: 9, x: 2, y: 5, length: 3, orientation: 'h', color: '#6366F1' },                 // 蓝紫车 (2-4, 5)
   ],
+  // 新增第 22 关 - 最短解 15 步
+  [
+    { id: 0, x: 0, y: 2, length: 2, orientation: 'h', color: '#EF4444', isTarget: true },
+    { id: 1, x: 1, y: 4, length: 2, orientation: 'v', color: '#F59E0B' },
+    { id: 2, x: 2, y: 2, length: 3, orientation: 'v', color: '#8B5CF6' },
+    { id: 3, x: 5, y: 2, length: 2, orientation: 'v', color: '#EC4899' },
+    { id: 4, x: 3, y: 3, length: 2, orientation: 'v', color: '#F97316' },
+    { id: 5, x: 1, y: 1, length: 2, orientation: 'h', color: '#06B6D4' },
+    { id: 6, x: 4, y: 0, length: 3, orientation: 'v', color: '#14B8A6' },
+    { id: 7, x: 3, y: 1, length: 2, orientation: 'v', color: '#6366F1' },
+    { id: 8, x: 4, y: 5, length: 2, orientation: 'h', color: '#F472B6' },
+  ],
+  // 新增第 23 关 - 最短解 16 步
+  [
+    { id: 0, x: 0, y: 2, length: 2, orientation: 'h', color: '#EF4444', isTarget: true },
+    { id: 1, x: 0, y: 0, length: 2, orientation: 'v', color: '#F59E0B' },
+    { id: 2, x: 2, y: 3, length: 2, orientation: 'v', color: '#8B5CF6' },
+    { id: 3, x: 4, y: 1, length: 3, orientation: 'v', color: '#EC4899' },
+    { id: 4, x: 3, y: 4, length: 2, orientation: 'v', color: '#F97316' },
+    { id: 5, x: 0, y: 3, length: 2, orientation: 'v', color: '#06B6D4' },
+    { id: 6, x: 2, y: 0, length: 2, orientation: 'h', color: '#14B8A6' },
+    { id: 7, x: 4, y: 4, length: 2, orientation: 'h', color: '#6366F1' },
+  ],
+  // 新增第 24 关 - 最短解 16 步
+  [
+    { id: 0, x: 0, y: 2, length: 2, orientation: 'h', color: '#EF4444', isTarget: true },
+    { id: 1, x: 5, y: 2, length: 3, orientation: 'v', color: '#F59E0B' },
+    { id: 2, x: 1, y: 3, length: 2, orientation: 'h', color: '#8B5CF6' },
+    { id: 3, x: 3, y: 3, length: 2, orientation: 'h', color: '#EC4899' },
+    { id: 4, x: 2, y: 0, length: 2, orientation: 'v', color: '#F97316' },
+    { id: 5, x: 1, y: 0, length: 2, orientation: 'v', color: '#06B6D4' },
+    { id: 6, x: 1, y: 4, length: 2, orientation: 'h', color: '#14B8A6' },
+    { id: 7, x: 4, y: 5, length: 2, orientation: 'h', color: '#6366F1' },
+    { id: 8, x: 3, y: 4, length: 2, orientation: 'v', color: '#F472B6' },
+  ],
+  // 新增第 25 关 - 最短解 17 步
+  [
+    { id: 0, x: 1, y: 2, length: 2, orientation: 'h', color: '#EF4444', isTarget: true },
+    { id: 1, x: 2, y: 3, length: 2, orientation: 'v', color: '#F59E0B' },
+    { id: 2, x: 4, y: 4, length: 2, orientation: 'h', color: '#8B5CF6' },
+    { id: 3, x: 4, y: 1, length: 3, orientation: 'v', color: '#EC4899' },
+    { id: 4, x: 3, y: 3, length: 2, orientation: 'v', color: '#F97316' },
+    { id: 5, x: 4, y: 5, length: 2, orientation: 'h', color: '#06B6D4' },
+    { id: 6, x: 1, y: 3, length: 3, orientation: 'v', color: '#14B8A6' },
+    { id: 7, x: 4, y: 0, length: 2, orientation: 'h', color: '#6366F1' },
+  ],
+  // 新增第 26 关 - 最短解 19 步
+  [
+    { id: 0, x: 1, y: 2, length: 2, orientation: 'h', color: '#EF4444', isTarget: true },
+    { id: 1, x: 4, y: 0, length: 3, orientation: 'v', color: '#F59E0B' },
+    { id: 2, x: 0, y: 1, length: 2, orientation: 'v', color: '#8B5CF6' },
+    { id: 3, x: 5, y: 4, length: 2, orientation: 'v', color: '#EC4899' },
+    { id: 4, x: 1, y: 0, length: 2, orientation: 'h', color: '#F97316' },
+    { id: 5, x: 5, y: 0, length: 2, orientation: 'v', color: '#06B6D4' },
+    { id: 6, x: 2, y: 4, length: 2, orientation: 'v', color: '#14B8A6' },
+    { id: 7, x: 3, y: 4, length: 2, orientation: 'h', color: '#6366F1' },
+    { id: 8, x: 2, y: 3, length: 3, orientation: 'h', color: '#F472B6' },
+  ],
+  // 新增第 27 关 - 最短解 21 步
+  [
+    { id: 0, x: 2, y: 2, length: 2, orientation: 'h', color: '#EF4444', isTarget: true },
+    { id: 1, x: 4, y: 0, length: 3, orientation: 'v', color: '#F59E0B' },
+    { id: 2, x: 3, y: 4, length: 2, orientation: 'h', color: '#8B5CF6' },
+    { id: 3, x: 2, y: 1, length: 2, orientation: 'h', color: '#EC4899' },
+    { id: 4, x: 3, y: 5, length: 3, orientation: 'h', color: '#F97316' },
+    { id: 5, x: 4, y: 3, length: 2, orientation: 'h', color: '#06B6D4' },
+    { id: 6, x: 0, y: 1, length: 3, orientation: 'v', color: '#14B8A6' },
+    { id: 7, x: 2, y: 3, length: 2, orientation: 'v', color: '#6366F1' },
+  ],
+  // 新增第 28 关 - 最短解 23 步
+  [
+    { id: 0, x: 0, y: 2, length: 2, orientation: 'h', color: '#EF4444', isTarget: true },
+    { id: 1, x: 4, y: 0, length: 3, orientation: 'v', color: '#F59E0B' },
+    { id: 2, x: 1, y: 0, length: 2, orientation: 'h', color: '#8B5CF6' },
+    { id: 3, x: 4, y: 4, length: 2, orientation: 'h', color: '#EC4899' },
+    { id: 4, x: 0, y: 4, length: 2, orientation: 'v', color: '#F97316' },
+    { id: 5, x: 2, y: 1, length: 2, orientation: 'v', color: '#06B6D4' },
+    { id: 6, x: 3, y: 3, length: 3, orientation: 'v', color: '#14B8A6' },
+    { id: 7, x: 5, y: 0, length: 2, orientation: 'v', color: '#6366F1' },
+    { id: 8, x: 1, y: 4, length: 2, orientation: 'v', color: '#F472B6' },
+  ],
+  // 新增第 29 关 - 最短解 23 步
+  [
+    { id: 0, x: 1, y: 2, length: 2, orientation: 'h', color: '#EF4444', isTarget: true },
+    { id: 1, x: 4, y: 0, length: 3, orientation: 'v', color: '#F59E0B' },
+    { id: 2, x: 0, y: 2, length: 2, orientation: 'v', color: '#8B5CF6' },
+    { id: 3, x: 1, y: 0, length: 2, orientation: 'h', color: '#EC4899' },
+    { id: 4, x: 4, y: 4, length: 2, orientation: 'h', color: '#F97316' },
+    { id: 5, x: 3, y: 5, length: 2, orientation: 'h', color: '#06B6D4' },
+    { id: 6, x: 5, y: 2, length: 2, orientation: 'v', color: '#14B8A6' },
+    { id: 7, x: 2, y: 3, length: 3, orientation: 'v', color: '#6366F1' },
+    { id: 8, x: 3, y: 2, length: 2, orientation: 'v', color: '#F472B6' },
+  ],
+  // 新增第 30 关 - 最短解 17 步
+  [
+    { id: 0, x: 1, y: 2, length: 2, orientation: 'h', color: '#EF4444', isTarget: true },
+    { id: 1, x: 3, y: 1, length: 2, orientation: 'h', color: '#10B981' },
+    { id: 2, x: 5, y: 1, length: 3, orientation: 'v', color: '#F59E0B' },
+    { id: 3, x: 3, y: 5, length: 3, orientation: 'h', color: '#8B5CF6' },
+    { id: 4, x: 0, y: 0, length: 2, orientation: 'h', color: '#EC4899' },
+    { id: 5, x: 3, y: 2, length: 3, orientation: 'v', color: '#F97316' },
+    { id: 6, x: 4, y: 4, length: 2, orientation: 'h', color: '#06B6D4' },
+    { id: 7, x: 0, y: 4, length: 2, orientation: 'v', color: '#14B8A6' },
+  ],
+  // 新增第 31 关 - 最短解 16 步
+  [
+    { id: 0, x: 0, y: 2, length: 2, orientation: 'h', color: '#EF4444', isTarget: true },
+    { id: 1, x: 0, y: 0, length: 2, orientation: 'h', color: '#10B981' },
+    { id: 2, x: 4, y: 5, length: 2, orientation: 'h', color: '#F59E0B' },
+    { id: 3, x: 3, y: 3, length: 2, orientation: 'h', color: '#8B5CF6' },
+    { id: 4, x: 2, y: 3, length: 2, orientation: 'v', color: '#EC4899' },
+    { id: 5, x: 3, y: 0, length: 3, orientation: 'v', color: '#F97316' },
+    { id: 6, x: 4, y: 0, length: 2, orientation: 'h', color: '#06B6D4' },
+    { id: 7, x: 0, y: 4, length: 2, orientation: 'v', color: '#14B8A6' },
+    { id: 8, x: 3, y: 4, length: 3, orientation: 'h', color: '#6366F1' },
+  ],
+  // 新增第 32 关 - 最短解 18 步
+  [
+    { id: 0, x: 3, y: 2, length: 2, orientation: 'h', color: '#EF4444', isTarget: true },
+    { id: 1, x: 1, y: 0, length: 3, orientation: 'h', color: '#10B981' },
+    { id: 2, x: 4, y: 4, length: 2, orientation: 'h', color: '#F59E0B' },
+    { id: 3, x: 3, y: 4, length: 2, orientation: 'v', color: '#8B5CF6' },
+    { id: 4, x: 5, y: 0, length: 3, orientation: 'v', color: '#EC4899' },
+    { id: 5, x: 2, y: 1, length: 3, orientation: 'h', color: '#F97316' },
+    { id: 6, x: 0, y: 3, length: 3, orientation: 'v', color: '#06B6D4' },
+    { id: 7, x: 1, y: 1, length: 3, orientation: 'v', color: '#14B8A6' },
+  ],
+  // 新增第 33 关 - 最短解 26 步
+  [
+    { id: 0, x: 1, y: 2, length: 2, orientation: 'h', color: '#EF4444', isTarget: true },
+    { id: 1, x: 3, y: 1, length: 3, orientation: 'v', color: '#10B981' },
+    { id: 2, x: 0, y: 2, length: 3, orientation: 'v', color: '#F59E0B' },
+    { id: 3, x: 1, y: 4, length: 2, orientation: 'v', color: '#8B5CF6' },
+    { id: 4, x: 5, y: 1, length: 3, orientation: 'v', color: '#EC4899' },
+    { id: 5, x: 3, y: 5, length: 2, orientation: 'h', color: '#F97316' },
+    { id: 6, x: 2, y: 4, length: 2, orientation: 'h', color: '#06B6D4' },
+    { id: 7, x: 3, y: 0, length: 2, orientation: 'h', color: '#14B8A6' },
+    { id: 8, x: 1, y: 0, length: 2, orientation: 'h', color: '#6366F1' },
+  ],
 ];
 
 export const ParkingGame: React.FC<GameComponentProps> = ({ width, height, isPlaying, onScore, onGameOver }) => {
-  // 设置默认进入第一关 (Index 0)
-  const [levelIndex, setLevelIndex] = useState(0);
+  // 进度管理：从 localStorage 恢复当前关卡与已通关记录
+  const initialProgress = useMemo(() => loadParkingProgress(), []);
+  const [levelIndex, setLevelIndex] = useState(clamp(initialProgress.currentLevel, 1, LEVELS.length) - 1);
+  const [completedLevels, setCompletedLevels] = useState<number[]>(() => initialProgress.completed);
+  const [showLevelSelect, setShowLevelSelect] = useState(false);
   const [cars, setCars] = useState<Car[]>([]);
   const [gameState, setGameState] = useState<GameState>(GameState.IDLE);
   const [draggingCarId, setDraggingCarId] = useState<number | null>(null);
@@ -271,12 +443,30 @@ export const ParkingGame: React.FC<GameComponentProps> = ({ width, height, isPla
   const frameCountRef = useRef(0);
   const visualAcuity = localStorage.getItem('visualAcuity') || '0.2-0.4';
 
+  const maxCompleted = completedLevels.length ? completedLevels[completedLevels.length - 1] : 0;
+  const maxUnlocked = Math.max(FREE_SWITCH_LEVELS, clamp(maxCompleted + 1, 1, LEVELS.length));
+
+  const isUnlocked = useCallback((id: number) => {
+    if (id <= FREE_SWITCH_LEVELS) return true;
+    if (completedLevels.includes(id)) return true;
+    return id <= maxUnlocked;
+  }, [completedLevels, maxUnlocked]);
+
   const initLevel = useCallback((idx: number) => {
-    const config = LEVELS[idx % LEVELS.length];
+    const safeIdx = clamp(idx, 0, LEVELS.length - 1);
+    const config = LEVELS[safeIdx % LEVELS.length];
     setCars(JSON.parse(JSON.stringify(config)));
     setGameState(GameState.PLAYING);
     setDraggingCarId(null);
+    saveParkingProgress({ completed: loadParkingProgress().completed, currentLevel: safeIdx + 1 });
   }, []);
+
+  // 选关：仅允许进入已解锁关卡
+  const selectLevel = useCallback((id: number) => {
+    if (!isUnlocked(id)) return;
+    setShowLevelSelect(false);
+    setLevelIndex(id - 1);
+  }, [isUnlocked]);
 
   useEffect(() => {
     initLevel(levelIndex);
@@ -361,6 +551,14 @@ export const ParkingGame: React.FC<GameComponentProps> = ({ width, height, isPla
         if (targetCar.x + targetCar.length === GRID_SIZE && targetCar.y === EXIT_ROW) {
           // 立即更新游戏状态
           setGameState(GameState.WON);
+          // 保存通关进度（关卡号从 1 开始）
+          const completedId = levelIndex + 1;
+          setCompletedLevels(prev => {
+            if (prev.includes(completedId)) return prev;
+            const next = [...prev, completedId].sort((a, b) => a - b);
+            saveParkingProgress({ completed: next, currentLevel: clamp(completedId + 1, 1, LEVELS.length) });
+            return next;
+          });
           // 异步调用分数回调，避免阻塞主线程
           if (onScore) {
             setTimeout(() => onScore(100), 0); // 每次过关得100分
@@ -372,7 +570,7 @@ export const ParkingGame: React.FC<GameComponentProps> = ({ width, height, isPla
     setDraggingCarId(null);
     setDragStartPos(null);
     setInitialCarPos(null);
-  }, [draggingCarId, cars, isPlaying, onScore]);
+  }, [draggingCarId, cars, isPlaying, onScore, levelIndex]);
 
   // 处理下一关
   const handleNextLevel = useCallback(() => {
@@ -560,6 +758,12 @@ export const ParkingGame: React.FC<GameComponentProps> = ({ width, height, isPla
             <span>关卡 {levelIndex + 1} / {LEVELS.length}</span>
           </div>
           <button
+            onClick={() => setShowLevelSelect((v) => !v)}
+            className="px-3 py-1.5 rounded-full bg-white/90 hover:bg-white text-slate-800 text-xs md:text-sm font-black shadow pointer-events-auto"
+          >
+            选关
+          </button>
+          <button
             onClick={() => initLevel(levelIndex)}
             className="bg-white px-6 py-2 rounded-full font-bold text-slate-600 shadow-lg hover:bg-slate-50 transition-all active:scale-95"
           >
@@ -567,6 +771,58 @@ export const ParkingGame: React.FC<GameComponentProps> = ({ width, height, isPla
           </button>
         </div>
       </div>
+
+      {/* 选关面板 */}
+      {showLevelSelect && (
+        <div className="absolute inset-0 z-30 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4 pointer-events-auto">
+          <div className="w-full max-w-3xl bg-white rounded-3xl shadow-2xl border border-slate-100 overflow-hidden">
+            <div className="flex items-center justify-between px-5 py-4 border-b border-slate-100">
+              <div className="space-y-1">
+                <div className="text-lg md:text-xl font-black text-slate-800">快乐停车场 - 关卡选择</div>
+                <div className="text-xs md:text-sm text-slate-500">
+                  前 {FREE_SWITCH_LEVELS} 关可自由切换；后续需通关前一关解锁
+                </div>
+              </div>
+              <button
+                onClick={() => setShowLevelSelect(false)}
+                className="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold"
+              >
+                关闭
+              </button>
+            </div>
+
+            <div className="p-5">
+              <div className="grid grid-cols-5 sm:grid-cols-8 md:grid-cols-10 gap-2">
+                {LEVELS.map((_, idx) => {
+                  const id = idx + 1;
+                  const done = completedLevels.includes(id);
+                  const unlocked = isUnlocked(id);
+                  const active = id === levelIndex + 1;
+                  return (
+                    <button
+                      key={id}
+                      onClick={() => selectLevel(id)}
+                      disabled={!unlocked}
+                      className={[
+                        'h-10 rounded-xl font-extrabold text-sm shadow-sm transition',
+                        active ? 'bg-blue-500 text-white' : done ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-100 text-slate-700',
+                        unlocked ? 'hover:scale-[1.02] hover:shadow' : 'opacity-40 cursor-not-allowed',
+                      ].join(' ')}
+                      title={unlocked ? (done ? '已通关' : '未通关') : '未解锁'}
+                    >
+                      {id}
+                    </button>
+                  );
+                })}
+              </div>
+
+              <div className="mt-4 text-xs text-slate-500">
+                已通关 {completedLevels.length} 关；当前已解锁到第 {maxUnlocked} 关
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* 胜利提示模态框 */}
       <GameResultModal

@@ -3,6 +3,17 @@ import React, { useRef, useEffect, useCallback } from 'react';
 import { GameComponentProps } from '../../types';
 import { renderCommonBackground } from '../../utils/visualRendering';
 import { playSound } from '../../utils/gameUtils';
+import {
+    drawPlayerShip,
+    drawEnemyShip,
+    drawBossShip,
+    drawPlayerBullet,
+    drawEnemyBullet,
+    drawBuffPod,
+    drawParticle,
+    drawThunderHud,
+    drawWarningBanner,
+} from './thunderSkin';
 
 // --- 类型定义 ---
 
@@ -43,6 +54,8 @@ interface Entity {
 interface Particle {
     x: number; y: number; vx: number; vy: number; life: number; color: string; size: number;
     text?: string; 
+    maxLife?: number;
+    kind?: 'spark' | 'ring' | 'text';
 }
 
 // --- 配置常量 ---
@@ -369,8 +382,7 @@ export const ThunderFighter: React.FC<GameComponentProps> = ({ width, height, is
             const b = state.bullets[i];
             b.x += b.vx * timeScale; b.y += b.vy * timeScale;
             
-            ctx.fillStyle = b.color || '#facc15';
-            ctx.fillRect(b.x - b.width/2, b.y, b.width, b.height);
+            drawPlayerBullet(ctx, b, p.weaponType, frameCountRef.current);
 
             if (b.y < -20) { state.bullets.splice(i, 1); continue; }
 
@@ -441,12 +453,7 @@ export const ThunderFighter: React.FC<GameComponentProps> = ({ width, height, is
             const b = state.enemyBullets[i];
             b.x += b.vx * timeScale; b.y += b.vy * timeScale;
             
-            ctx.shadowBlur = 5; ctx.shadowColor = '#d946ef';
-            ctx.fillStyle = b.color || '#e879f9';
-            ctx.beginPath(); ctx.arc(b.x, b.y, b.width/2, 0, Math.PI * 2); ctx.fill();
-            ctx.shadowBlur = 0;
-            ctx.fillStyle = '#fff';
-            ctx.beginPath(); ctx.arc(b.x, b.y, b.width/4, 0, Math.PI * 2); ctx.fill();
+            drawEnemyBullet(ctx, b, frameCountRef.current);
 
             if (b.y > height + 20) { state.enemyBullets.splice(i, 1); continue; }
 
@@ -482,7 +489,7 @@ export const ThunderFighter: React.FC<GameComponentProps> = ({ width, height, is
                 }
             }
             
-            drawEnemy(ctx, e);
+            drawEnemyShip(ctx, e);
 
             // 撞击
             if (p.invincibleTimer <= 0 && p.shieldTimer <= 0) {
@@ -500,7 +507,7 @@ export const ThunderFighter: React.FC<GameComponentProps> = ({ width, height, is
         // Boss 渲染
         if (state.phase === 'BOSS_FIGHT' && state.boss) {
             if (state.boss.hitFlash && state.boss.hitFlash > 0) state.boss.hitFlash--;
-            drawBoss(ctx, state.boss);
+            drawBossShip(ctx, state.boss, frameCountRef.current);
         }
 
         // --- Buff ---
@@ -515,7 +522,7 @@ export const ThunderFighter: React.FC<GameComponentProps> = ({ width, height, is
                 buff.y += buff.vy * timeScale;
             }
 
-            drawBuff(ctx, buff);
+            drawBuffPod(ctx, buff as any, frameCountRef.current);
             
             if (Math.hypot(buff.x - p.x, buff.y - p.y) < 40) {
                 applyBuff(buff.buffType as BuffType);
@@ -527,27 +534,19 @@ export const ThunderFighter: React.FC<GameComponentProps> = ({ width, height, is
             }
         }
 
-        drawPlayer(ctx, p, frameCountRef.current);
+        drawPlayerShip(ctx, p, frameCountRef.current);
 
         // 粒子
         for (let i = state.particles.length - 1; i >= 0; i--) {
             const pt = state.particles[i];
             pt.x += pt.vx * timeScale; pt.y += pt.vy * timeScale; pt.life -= timeScale;
-            ctx.globalAlpha = Math.max(0, pt.life / 30);
-            if (pt.text) {
-                ctx.font = 'bold 24px sans-serif'; ctx.fillStyle = pt.color; ctx.textAlign = 'center';
-                ctx.lineWidth = 3; ctx.strokeStyle = 'black'; ctx.strokeText(pt.text, pt.x, pt.y);
-                ctx.fillText(pt.text, pt.x, pt.y);
-            } else {
-                ctx.fillStyle = pt.color; ctx.beginPath(); ctx.arc(pt.x, pt.y, pt.size, 0, Math.PI*2); ctx.fill();
-            }
-            ctx.globalAlpha = 1.0;
+            drawParticle(ctx, pt, frameCountRef.current);
             if (pt.life <= 0) state.particles.splice(i, 1);
         }
 
         // UI 绘制
         ctx.restore();
-        drawHUD(ctx, width, height, state);
+        drawThunderHud(ctx, width, height, state, frameCountRef.current);
 
         if (state.redFlash > 0) {
             ctx.fillStyle = `rgba(255, 0, 0, ${state.redFlash * 0.4})`; // 降低最大透明度，避免全盲
@@ -556,10 +555,7 @@ export const ThunderFighter: React.FC<GameComponentProps> = ({ width, height, is
         }
 
         if (state.phase === 'BOSS_WARNING') {
-            ctx.fillStyle = 'rgba(0,0,0,0.7)'; ctx.fillRect(0, height/2 - 60, width, 120);
-            ctx.fillStyle = '#ef4444'; ctx.font = 'bold 48px sans-serif';
-            ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-            if (Math.floor(frameCountRef.current / 10) % 2 === 0) ctx.fillText("⚠️ WARNING ⚠️", width/2, height/2);
+            drawWarningBanner(ctx, width, height, frameCountRef.current);
         }
 
         if (state.player.hp <= 0) onGameOver();
@@ -582,6 +578,11 @@ export const ThunderFighter: React.FC<GameComponentProps> = ({ width, height, is
         for(let k=0; k<60; k++) state.particles.push({
             x: boss.x, y: boss.y, vx: (Math.random()-0.5)*25, vy: (Math.random()-0.5)*25,
             life: 80, color: '#ef4444', size: 6
+        });
+        state.particles.push({
+            x: boss.x, y: boss.y, vx: 0, vy: 0,
+            life: 26, maxLife: 26, color: '#C084FC',
+            size: Math.max(boss.width, boss.height) * 0.85, kind: 'ring'
         });
         
         // Boss 必掉多个强力道具
@@ -619,6 +620,11 @@ export const ThunderFighter: React.FC<GameComponentProps> = ({ width, height, is
             x: e.x, y: e.y, vx: (Math.random()-0.5)*10, vy: (Math.random()-0.5)*10, 
             life: 30, color: e.color || '#ef4444', size: 3
         });
+        state.particles.push({
+            x: e.x, y: e.y, vx: 0, vy: 0,
+            life: 18, maxLife: 18, color: e.color || '#FF4D5E',
+            size: Math.max(e.width, e.height) * 0.95, kind: 'ring'
+        });
     };
 
     const takeDamage = () => {
@@ -652,6 +658,10 @@ export const ThunderFighter: React.FC<GameComponentProps> = ({ width, height, is
         state.screenShake = 25;
         state.redFlash = 1.0;
         state.particles.push({ x: p.x, y: p.y - 40, vx: 0, vy: -1.5, life: 50, color: '#ef4444', size: 0, text: '-1 HP' });
+        state.particles.push({
+            x: p.x, y: p.y, vx: 0, vy: 0,
+            life: 20, maxLife: 20, color: '#FF4D5E', size: 72, kind: 'ring'
+        });
     };
 
     const applyBuff = (type: BuffType) => {
@@ -681,197 +691,7 @@ export const ThunderFighter: React.FC<GameComponentProps> = ({ width, height, is
         }
     };
 
-    // --- 绘制辅助函数 ---
-
-    const drawBuff = (ctx: CanvasRenderingContext2D, buff: Entity) => {
-        ctx.save(); ctx.translate(buff.x, buff.y);
-        ctx.shadowBlur = 15; ctx.shadowColor = '#fff';
-        
-        // 掉落的Buff加个光圈区别
-        if (buff.isDropped) {
-            ctx.strokeStyle = '#facc15'; ctx.lineWidth = 4;
-            ctx.beginPath(); ctx.arc(0, 0, 26, 0, Math.PI*2); ctx.stroke();
-        }
-
-        ctx.beginPath(); ctx.arc(0, 0, 22, 0, Math.PI*2);
-        
-        let color = '#fff';
-        let icon = '?';
-        if (buff.buffType === 'HEAL') { icon = '❤️'; color = '#fee2e2'; }
-        if (buff.buffType === 'SHIELD') { icon = '🛡️'; color = '#dbeafe'; }
-        if (buff.buffType === 'WEAPON_SPREAD') { icon = 'M'; color = '#fef9c3'; }
-        if (buff.buffType === 'WEAPON_LASER') { icon = 'L'; color = '#cffafe'; }
-        if (buff.buffType === 'WEAPON_FLAME') { icon = 'F'; color = '#ffedd5'; }
-
-        ctx.fillStyle = color; ctx.fill();
-        ctx.strokeStyle = '#000'; ctx.lineWidth = 2; ctx.stroke();
-        
-        ctx.shadowBlur = 0;
-        ctx.fillStyle = '#000'; ctx.font = 'bold 20px sans-serif'; 
-        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-        ctx.fillText(icon, 0, 2);
-        ctx.restore();
-    };
-
-    const drawPlayer = (ctx: CanvasRenderingContext2D, p: Entity & any, frame: number) => {
-        ctx.save(); ctx.translate(p.x, p.y);
-        
-        if (p.shieldTimer > 0) {
-            ctx.beginPath(); ctx.arc(0, 0, 50, 0, Math.PI*2);
-            ctx.strokeStyle = `rgba(59, 130, 246, ${0.6 + Math.sin(frame * 0.2)*0.4})`;
-            ctx.lineWidth = 4; ctx.stroke();
-            ctx.fillStyle = `rgba(59, 130, 246, 0.1)`; ctx.fill();
-        } 
-        
-        if (p.invincibleTimer > 0 && Math.floor(frame / 4) % 2 === 0) ctx.globalAlpha = 0.4;
-
-        let mainColor = '#e2e8f0'; let wingColor = '#94a3b8';
-        if (p.weaponType === 'LASER') { mainColor = '#cffafe'; wingColor = '#06b6d4'; }
-        if (p.weaponType === 'FLAME') { mainColor = '#ffedd5'; wingColor = '#f97316'; }
-        if (p.hitFlashTimer > 0) { mainColor = '#ef4444'; wingColor = '#b91c1c'; }
-
-        ctx.fillStyle = mainColor;
-        ctx.beginPath(); ctx.moveTo(0, -30); ctx.lineTo(12, 12); ctx.lineTo(0, 18); ctx.lineTo(-12, 12); ctx.fill();
-
-        ctx.fillStyle = wingColor;
-        ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(30, 18); ctx.lineTo(10, 24); ctx.fill();
-        ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(-30, 18); ctx.lineTo(-10, 24); ctx.fill();
-
-        // 武器等级标识
-        if (p.weaponLevel >= 2) {
-             ctx.fillStyle = '#facc15';
-             ctx.beginPath(); ctx.arc(-15, 0, 3, 0, Math.PI*2); ctx.fill();
-             ctx.beginPath(); ctx.arc(15, 0, 3, 0, Math.PI*2); ctx.fill();
-        }
-        if (p.weaponLevel >= 3) {
-             ctx.fillStyle = '#facc15';
-             ctx.beginPath(); ctx.arc(0, -10, 4, 0, Math.PI*2); ctx.fill();
-        }
-
-        ctx.restore();
-    };
-
-    const drawEnemy = (ctx: CanvasRenderingContext2D, e: Entity) => {
-        ctx.save(); ctx.translate(e.x, e.y);
-        
-        // 受击闪白
-        if (e.hitFlash && e.hitFlash > 0) {
-            ctx.fillStyle = '#ffffff';
-        } else {
-            ctx.fillStyle = e.color || '#ef4444';
-        }
-
-        if (e.enemyType === 'SPEED') {
-            ctx.beginPath(); ctx.moveTo(0, e.height/2); ctx.lineTo(e.width/2, -e.height/2); ctx.lineTo(-e.width/2, -e.height/2); ctx.fill();
-        } else if (e.enemyType === 'TANK') {
-            // 坦克显示血量条
-            ctx.fillRect(-e.width/2, -e.height/2, e.width, e.height);
-            ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.strokeRect(-e.width/2, -e.height/2, e.width, e.height);
-            
-            // 血条
-            const pct = (e.hp || 0) / (e.maxHp || 1);
-            ctx.fillStyle = '#10b981';
-            ctx.fillRect(-e.width/2, -e.height/2 - 10, e.width * pct, 5);
-        } else {
-            ctx.beginPath(); ctx.moveTo(0, e.height/2); ctx.lineTo(e.width/2, -e.height/2); ctx.lineTo(0, -e.height/4); ctx.lineTo(-e.width/2, -e.height/2); ctx.fill();
-        }
-        ctx.restore();
-    };
-
-    const drawBoss = (ctx: CanvasRenderingContext2D, boss: Entity) => {
-        ctx.save(); ctx.translate(boss.x, boss.y);
-        ctx.fillStyle = boss.hitFlash && boss.hitFlash > 0 ? '#ffffff' : '#4c1d95';
-        
-        ctx.beginPath(); ctx.moveTo(0, boss.height/2); ctx.lineTo(boss.width/2, -boss.height/4);
-        ctx.lineTo(boss.width/3, -boss.height/2); ctx.lineTo(-boss.width/3, -boss.height/2);
-        ctx.lineTo(-boss.width/2, -boss.height/4); ctx.closePath(); ctx.fill();
-        
-        ctx.fillStyle = '#ef4444'; ctx.beginPath(); ctx.arc(0, 0, 30, 0, Math.PI*2); ctx.fill();
-        ctx.strokeStyle = '#fff'; ctx.lineWidth = 4; ctx.stroke();
-        ctx.restore();
-    };
-
-    const drawHUD = (ctx: CanvasRenderingContext2D, w: number, h: number, state: any) => {
-        // --- 玩家生命值仪表盘 (全新重构) ---
-        const hp = state.player.hp || 0;
-        const maxHp = state.player.maxHp || 5;
-
-        // 1. 底板 (坐标下移到80，避开Header)
-        const panelW = 200;
-        const panelH = 70;
-        const startY = 80; // Adjusted from 10 to 80
-
-        ctx.fillStyle = '#1e293b'; // 深蓝灰背景
-        ctx.beginPath(); ctx.roundRect(10, startY, panelW, panelH, 12); ctx.fill();
-        ctx.strokeStyle = '#475569'; ctx.lineWidth = 3; ctx.stroke(); // 边框
-
-        // 2. 文字标签
-        ctx.fillStyle = '#94a3b8';
-        ctx.font = 'bold 14px sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'top';
-        ctx.fillText(`PLAYER HP  ${hp}/${maxHp}`, 25, startY + 10);
-
-        // 3. 心形图标 (大而清晰)
-        for(let i=0; i<maxHp; i++) {
-            const hx = 35 + i * 32;
-            const hy = startY + 45;
-            
-            ctx.font = '28px sans-serif'; 
-            ctx.textBaseline = 'middle';
-            ctx.textAlign = 'center';
-            
-            if (i < hp) {
-                // 实心红心 + 白色描边
-                ctx.fillStyle = '#ef4444';
-                ctx.fillText('❤️', hx, hy);
-            } else {
-                // 空心/灰色心
-                ctx.fillStyle = '#334155';
-                ctx.fillText('🖤', hx, hy);
-            }
-        }
-
-        // --- Boss 血条 (顶部居中，稍微下移一点避免太贴边) ---
-        if (state.phase === 'BOSS_FIGHT' && state.boss) {
-            const boss = state.boss;
-            const barW = w * 0.6;
-            const barH = 20;
-            const barX = (w - barW) / 2;
-            const barY = 90; // 下移以避免和头部冲突，如果头部是浮动的
-            
-            // 背景
-            ctx.fillStyle = '#000';
-            ctx.fillRect(barX - 4, barY - 4, barW + 8, barH + 8);
-            
-            // 血条本体
-            const pct = Math.max(0, (boss.hp || 0) / (boss.maxHp || 1));
-            const grad = ctx.createLinearGradient(barX, 0, barX + barW, 0);
-            grad.addColorStop(0, '#ef4444'); grad.addColorStop(1, '#7f1d1d');
-            
-            ctx.fillStyle = grad;
-            ctx.fillRect(barX, barY, barW * pct, barH);
-            
-            // 边框和文字
-            ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.strokeRect(barX, barY, barW, barH);
-            
-            ctx.fillStyle = '#fff'; ctx.font = 'bold 16px sans-serif';
-            ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-            ctx.shadowColor = 'black'; ctx.shadowBlur = 4;
-            ctx.fillText(`BOSS`, w/2, barY + barH/2);
-            ctx.shadowBlur = 0;
-        }
-
-        // --- 武器状态提示 (右上角，下移) ---
-        const weaponName = state.player.weaponType === 'NORMAL' && state.player.weaponLevel > 1 ? 'SCATTER' : state.player.weaponType;
-        const levelText = state.player.weaponLevel > 1 ? `LV.${state.player.weaponLevel}` : '';
-        
-        if (weaponName !== 'NORMAL' || levelText) {
-             ctx.fillStyle = '#1e293b'; 
-             ctx.beginPath(); ctx.roundRect(w - 140, startY, 130, 30, 8); ctx.fill();
-             ctx.fillStyle = '#facc15'; ctx.font = 'bold 12px sans-serif';
-             ctx.textAlign = 'center';
-             ctx.fillText(`${weaponName} ${levelText}`, w - 75, startY + 15);
-        }
-    };
+    // 绘制实现已抽离至 ./thunderSkin（独立资源集，其他游戏不受影响）
 
     // 设置Canvas高DPI支持
     useEffect(() => {

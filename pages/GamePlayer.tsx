@@ -2,9 +2,10 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import { TRAINING_MODULES } from '../constants';
-import { ArrowLeft, RefreshCw, Play, Pause, Target as TargetIcon, Home, Maximize } from 'lucide-react';
+import { ArrowLeft, RefreshCw, Play, Pause, Target as TargetIcon, Home, Maximize, Volume2, VolumeX } from 'lucide-react';
 import { GameRegistry } from '../games/registry';
 import { BackgroundSettingsOverlay } from '../components/BackgroundSettingsOverlay';
+import { useGameMusic, useMusicMute, unlockGameAudio } from '../utils/gameAudio';
 
 // 时间格式化工具 (MM:SS)
 const formatTime = (seconds: number) => {
@@ -66,7 +67,7 @@ export const GamePlayer: React.FC = () => {
     (window.innerWidth <= 768);
 
   // Games that should not use fullscreen on mobile (g2-6: 俄罗斯方块新, g2-7: 动物消消乐, g2-8: 拆炸弹, g2-9: 保护小鸡, g3-1: 红蓝俄罗斯方块)
-  const gamesWithoutFullscreenOnMobile = ['g2-5', 'g2-6', 'g2-7', 'g2-8', 'g2-9', 'g3-1'];
+  const gamesWithoutFullscreenOnMobile = ['g2-5', 'g2-6', 'g2-7', 'g2-8', 'g2-9', 'g3-1', 'g4-4', 'g4-5'];
   const shouldUseFullscreen = !(isMobile && gamesWithoutFullscreenOnMobile.includes(gameId || ''));
 
   // Determine Game Duration
@@ -91,6 +92,10 @@ export const GamePlayer: React.FC = () => {
   const [gameOver, setGameOver] = useState(false);
   const [gameOverReason, setGameOverReason] = useState<GameOverReason>(null);
   const [showStartModal, setShowStartModal] = useState(!shouldAutoStart);
+
+  // 背景音乐：按游戏/模块选择曲目，跟随开始/暂停状态播放
+  const musicTrack = useGameMusic(gameId, moduleId, isPlaying);
+  const { muted, toggleMuted } = useMusicMute();
 
   // 关键：用于强制重置游戏组件的 Key
   const [restartKey, setRestartKey] = useState(0);
@@ -208,6 +213,7 @@ export const GamePlayer: React.FC = () => {
   }, [isPlaying, gameOver]);
 
   const startGame = () => {
+    unlockGameAudio();
     setShowStartModal(false);
     setScore(0);
     setTimeLeft(initialDuration);
@@ -229,6 +235,7 @@ export const GamePlayer: React.FC = () => {
   };
 
   const continueGame = () => {
+    unlockGameAudio();
     setGameOver(false);
     setGameOverReason(null);
     setIsPlaying(true);
@@ -290,13 +297,23 @@ export const GamePlayer: React.FC = () => {
         </div>
 
         <div className="flex items-center gap-2 pointer-events-auto">
+          {musicTrack && (
+            <button
+              onClick={toggleMuted}
+              className="p-2 bg-slate-100 text-slate-600 rounded-full hover:bg-slate-200 transition-colors"
+              title={muted ? '开启背景音乐' : `关闭背景音乐（${musicTrack.title}）`}
+              aria-label={muted ? '开启背景音乐' : '关闭背景音乐'}
+            >
+              {muted ? <VolumeX className="w-4 h-4" /> : <Volume2 className="w-4 h-4" />}
+            </button>
+          )}
           {isPlaying && (
             <button onClick={stopGame} className="flex items-center gap-2 px-4 py-1.5 bg-orange-400 text-white rounded-full font-bold shadow-md hover:bg-orange-500 transition-colors text-sm">
               <Pause className="w-4 h-4" /> <span className="hidden md:inline">暂停</span>
             </button>
           )}
           {!isPlaying && !gameOver && !showStartModal && (
-            <button onClick={() => setIsPlaying(true)} className="flex items-center gap-2 px-4 py-1.5 bg-brand-blue text-white rounded-full font-bold shadow-md hover:bg-blue-500 transition-colors text-sm">
+            <button onClick={() => { unlockGameAudio(); setIsPlaying(true); }} className="flex items-center gap-2 px-4 py-1.5 bg-brand-blue text-white rounded-full font-bold shadow-md hover:bg-blue-500 transition-colors text-sm">
               <Play className="w-4 h-4" /> <span className="hidden md:inline">继续</span>
             </button>
           )}

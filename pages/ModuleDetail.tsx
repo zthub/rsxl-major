@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useEffect } from 'react';
 import { useParams, Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { TRAINING_MODULES } from '../constants';
 import * as Icons from 'lucide-react';
@@ -10,14 +10,6 @@ export const ModuleDetail: React.FC = () => {
   const navigate = useNavigate();
   const module = TRAINING_MODULES.find((m) => m.id === moduleId);
   const scrollKey = `scroll:module:${moduleId || 'unknown'}`;
-
-  // State for Visual Acuity (only for stimulation module)
-  const [visualAcuity, setVisualAcuity] = useState<string>('0.2-0.4');
-
-  useEffect(() => {
-    const saved = localStorage.getItem('visualAcuity');
-    if (saved) setVisualAcuity(saved);
-  }, []);
 
   // Restore scroll position on mount
   useEffect(() => {
@@ -59,12 +51,6 @@ export const ModuleDetail: React.FC = () => {
     };
   }, [scrollKey]);
 
-  const handleAcuityChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
-      const val = e.target.value;
-      setVisualAcuity(val);
-      localStorage.setItem('visualAcuity', val);
-  };
-
   if (!module) {
     return <Navigate to="/" replace />;
   }
@@ -84,29 +70,6 @@ export const ModuleDetail: React.FC = () => {
                     <p className="text-white/90 text-lg">{module.description}</p>
                 </div>
             </div>
-
-            {/* Visual Acuity Global Setting - Only for Stimulation Module */}
-            {moduleId === 'stimulation' && (
-                <div className="bg-white/10 backdrop-blur-md p-4 rounded-xl border border-white/20 min-w-[200px]">
-                    <label className="block text-white/80 text-sm font-semibold mb-2 flex items-center gap-2">
-                        <Icons.Eye className="w-4 h-4" />
-                        训练视力等级
-                    </label>
-                    <select 
-                        value={visualAcuity} 
-                        onChange={handleAcuityChange}
-                        className="w-full bg-white/90 text-slate-800 text-sm rounded-lg border-0 ring-2 ring-transparent focus:ring-white p-2.5 font-medium cursor-pointer"
-                    >
-                        <option value="0.0-0.1">低视力 (0.0-0.1)</option>
-                        <option value="0.2-0.4">中低视力 (0.2-0.4)</option>
-                        <option value="0.5-0.6">中高视力 (0.5-0.6)</option>
-                        <option value="0.7-0.9">高视力 (0.7-0.9)</option>
-                    </select>
-                    <p className="text-xs text-white/60 mt-2">
-                        此设置将应用于所有视觉刺激游戏
-                    </p>
-                </div>
-            )}
         </div>
       </div>
 

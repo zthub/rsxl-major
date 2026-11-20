@@ -169,7 +169,7 @@ export const WhosHidingGame: React.FC<GameComponentProps> = ({ width, height, is
                 if (phase === 'HIDING_ANIMATION') {
                     // 动画阶段：帘子下落
                     setCurtainHeight(prev => {
-                        const next = Math.min(windowSize, prev + windowSize * 0.1);
+                        const next = Math.min(windowSize, prev + windowSize * 0.25);
                         if (next >= windowSize && phase === 'HIDING_ANIMATION') {
                             // 动画结束，切换状态（这里不能直接setState，否则会导致循环渲染问题，通常在外部控制或通过Ref）
                             // 为了简化，我们在animate里只做绘制，状态切换用useEffect辅助或容忍一帧延迟
@@ -226,7 +226,7 @@ export const WhosHidingGame: React.FC<GameComponentProps> = ({ width, height, is
             const timer = setTimeout(() => {
                 setPhase('GUESS');
                 setMessage('谁藏起来了？');
-            }, 300); // 动画持续时间 (原600ms，加速一倍)
+            }, 150); // 动画持续时间 (原600ms，后改为300ms，现再加速到150ms)
             return () => clearTimeout(timer);
         }
     }, [phase]);

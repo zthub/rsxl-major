@@ -64,8 +64,8 @@ export const EagleIcon: React.FC<{ onClick?: () => void; className?: string }> =
       <circle cx="65" cy="45" r="4" fill="white" />
       <circle cx="65" cy="45" r="2" fill="black" />
       
-      {/* Beak - Hooked mouth (the only difference) */}
-      <path d="M45 50 Q52 40 60 50 Q65 60 52 70 Q45 60 45 50" fill="#F59E0B" stroke="#78350F" strokeWidth="1" />
+      {/* Beak - Hooked but small and muted (the only difference from chick) */}
+      <path d="M48.4 52.3 Q52.2 46.8 56.6 52.3 Q59.4 57.8 52 63.3 Q48.4 57.8 48.4 52.3" fill="#B45309" stroke="#92400E" strokeWidth="1" />
       
       {/* Feet - Same as chick */}
       <path d="M35 80 L35 90 M40 80 L40 90" stroke="#92400E" strokeWidth="3" />
@@ -84,12 +84,14 @@ export const Arrow: React.FC<{ className?: string }> = ({ className }) => (
 );
 
 // --- Beans Game Assets ---
-export const DateIcon: React.FC<{ onClick?: () => void; className?: string }> = ({ onClick, className }) => (
+export const DateIcon: React.FC<{ onClick?: () => void; className?: string; faintMark?: boolean }> = ({ onClick, className, faintMark }) => (
     <div onClick={onClick} className={`cursor-pointer ${className}`}>
         <svg viewBox="0 0 100 60" className="w-full h-full drop-shadow-sm transition-transform hover:scale-105">
             {/* Simple Red Oval for Red Date (Jujube) */}
             <ellipse cx="50" cy="30" rx="45" ry="25" fill="#991B1B" />
             <path d="M20 20 Q50 5 80 20" stroke="rgba(255,255,255,0.1)" strokeWidth="3" fill="none" />
+            {/* 弱种脐干扰：形似目标种脐但更小、更暗，避免目标豆独一无二 */}
+            {faintMark && <ellipse cx="50" cy="20" rx="6" ry="2" fill="#A85A52" opacity="0.5" />}
         </svg>
     </div>
 );
@@ -99,8 +101,8 @@ export const RedBeanIcon: React.FC<{ onClick?: () => void; className?: string }>
          <svg viewBox="0 0 100 60" className="w-full h-full drop-shadow-sm transition-transform hover:scale-105">
             {/* Red Bean - Slightly curved shape, subtle difference from DateIcon */}
             <path d="M10 30 Q10 5 50 5 Q90 5 90 30 Q90 55 50 50 Q10 55 10 30" fill="#991B1B" />
-            {/* Very subtle white spot (hilum) - smaller and less obvious */}
-            <ellipse cx="50" cy="18" rx="6" ry="2" fill="white" opacity="0.3" />
+            {/* 目标种脐：只比豆体略亮一档，需要稍加辨认才能看清 */}
+            <ellipse cx="50" cy="19" rx="8" ry="2.6" fill="#B5645C" opacity="0.7" />
         </svg>
     </div>
 );

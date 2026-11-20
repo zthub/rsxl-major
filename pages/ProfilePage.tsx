@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { supabase } from '../utils/supabase';
 import { useAuth } from '../utils/authContext';
-import { ShieldCheck, Lock, AlertCircle, CheckCircle2, Key, User } from 'lucide-react';
+import { ShieldCheck, Lock, AlertCircle, CheckCircle2, Key, User, Eye } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 
 export const ProfilePage: React.FC = () => {
@@ -15,6 +15,17 @@ export const ProfilePage: React.FC = () => {
         newPassword: '',
         confirmPassword: ''
     });
+
+    // Visual acuity level (shared by all visual-stimulation games)
+    const [visualAcuity, setVisualAcuity] = useState<string>(
+        localStorage.getItem('visualAcuity') || '0.2-0.4'
+    );
+
+    const handleAcuityChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
+        const val = e.target.value;
+        setVisualAcuity(val);
+        localStorage.setItem('visualAcuity', val);
+    };
 
     const handleChangePassword = async (e: React.FormEvent) => {
         e.preventDefault();
@@ -114,6 +125,26 @@ export const ProfilePage: React.FC = () => {
                             </span>
                         </div>
                     </div>
+                </div>
+
+                {/* Visual Training Level Card */}
+                <div className="bg-white p-6 rounded-3xl shadow-sm border border-slate-100">
+                    <h2 className="text-lg font-bold text-slate-800 mb-4 flex items-center gap-2">
+                        <Eye className="w-5 h-5 text-blue-500" /> 视力训练等级
+                    </h2>
+                    <p className="text-sm text-slate-500 mb-4">
+                        该等级会应用于所有视觉刺激类游戏，可随时在此调整。
+                    </p>
+                    <select
+                        value={visualAcuity}
+                        onChange={handleAcuityChange}
+                        className="w-full bg-slate-50 text-slate-800 text-sm rounded-2xl border border-slate-200 p-4 font-medium cursor-pointer focus:ring-2 focus:ring-brand-blue outline-none transition-all"
+                    >
+                        <option value="0.0-0.1">低视力 (0.0-0.1)</option>
+                        <option value="0.2-0.4">中低视力 (0.2-0.4)</option>
+                        <option value="0.5-0.6">中高视力 (0.5-0.6)</option>
+                        <option value="0.7-0.9">高视力 (0.7-0.9)</option>
+                    </select>
                 </div>
 
                 {/* Change Password Card */}

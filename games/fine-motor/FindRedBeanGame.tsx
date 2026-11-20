@@ -4,8 +4,12 @@ import { playSound } from '../../utils/gameUtils';
 import { DateIcon, RedBeanIcon } from './components/GameAssets';
 import { Trophy, CheckCircle2, X } from 'lucide-react';
 
-const ROWS = 7;
-const COLS = 8;
+// 视觉精细：小豆子 + 适量干扰豆，保证目标豆「难找但可辨认」
+const HEADER_HEIGHT = 60; // Header 高度
+const HINT_HEIGHT = 52; // 顶部目标样式提示条高度（含间距）
+const TARGET_CELL_SIZE = 48; // 单颗豆子的目标格边长（px）
+const MAX_BEANS = 300; // 控制干扰豆总数：既保持难度，又不至于无从下手
+const FAINT_MARK_RATIO = 7; // 带弱种脐的干扰豆比例（%），避免目标豆独一无二
 
 export const FindRedBeanGame: React.FC<GameComponentProps> = ({
   width,
@@ -15,22 +19,34 @@ export const FindRedBeanGame: React.FC<GameComponentProps> = ({
   onGameOver,
 }) => {
   const [score, setScore] = useState(0);
+
+  // 根据屏幕尺寸动态计算网格：豆子尺寸随格子一起缩小
+  const boardWidth = width;
+  const boardHeight = height - HEADER_HEIGHT - HINT_HEIGHT;
+  const cellSize = Math.max(
+    TARGET_CELL_SIZE,
+    Math.sqrt((boardWidth * boardHeight) / MAX_BEANS)
+  );
+  const COLS = Math.max(6, Math.floor(boardWidth / cellSize));
+  const ROWS = Math.max(5, Math.floor(boardHeight / cellSize));
+  const totalItems = ROWS * COLS;
+  // 每格浮现的错峰时间，总时长控制在 1s 内
+  const revealStaggerMs = Math.min(12, Math.max(1, Math.round(900 / totalItems)));
   const [targetIndex, setTargetIndex] = useState(0);
   const [isSuccess, setIsSuccess] = useState(false);
   const [showVictory, setShowVictory] = useState(false);
   const [wrongClickIndex, setWrongClickIndex] = useState<number | null>(null);
-  const [visibleItems, setVisibleItems] = useState<Set<number>>(new Set());
+  // 视觉精细：豆子数量多，用一次状态切换 + CSS 延时完成逐个浮现，避免逐格刷新卡顿
+  const [revealed, setRevealed] = useState(false);
   const isFirstStartRef = React.useRef(true);
 
   // Initialize a round
   const generateRound = useCallback(() => {
-    const totalItems = ROWS * COLS;
     setTargetIndex(Math.floor(Math.random() * totalItems));
     setIsSuccess(false);
     setShowVictory(false);
     setWrongClickIndex(null);
-    setVisibleItems(new Set()); // 重置可见项
-  }, []);
+  }, [totalItems]);
 
   // Initial Start
   useEffect(() => {
@@ -47,20 +63,14 @@ export const FindRedBeanGame: React.FC<GameComponentProps> = ({
     }
   }, [isPlaying, generateRound]);
 
-  // 逐个显示格子
+  // 逐个显示格子：一次状态切换，靠 CSS transition-delay 形成波浪式出现
   useEffect(() => {
-    if (!isPlaying || showVictory) return;
-    
-    const totalItems = ROWS * COLS;
-    const delayPerItem = 30; // 每个格子之间的延迟（毫秒）
-    
-    // 逐个显示格子
-    for (let i = 0; i < totalItems; i++) {
-      setTimeout(() => {
-        setVisibleItems(prev => new Set([...prev, i]));
-      }, i * delayPerItem);
-    }
-  }, [isPlaying, targetIndex, showVictory]); // 当 targetIndex 改变时重新显示
+    if (!isPlaying) return;
+
+    setRevealed(false);
+    const timer = window.setTimeout(() => setRevealed(true), 80);
+    return () => window.clearTimeout(timer);
+  }, [isPlaying, targetIndex, totalItems]);
 
   const handleItemClick = (index: number) => {
     if (!isPlaying || isSuccess || showVictory) return;
@@ -97,17 +107,10 @@ export const FindRedBeanGame: React.FC<GameComponentProps> = ({
     }
   };
 
-  // Calculate layout - 铺满整个屏幕
-  const isMobile = width < 768;
-  const headerHeight = 60; // Header 高度
-  const availableHeight = height - headerHeight;
-  
-  // 根据屏幕尺寸自适应：铺满整个可用空间
-  const boardWidth = width;
-  const boardHeight = availableHeight;
+  // 铺满整个可用空间
 
   return (
-    <div className="relative w-full h-full flex flex-col items-center justify-center bg-red-50">
+    <div className="relative w-full h-full flex flex-col items-center justify-center bg-red-50 pt-14">
       {/* Victory Modal */}
       {showVictory && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm">
@@ -137,9 +140,19 @@ export const FindRedBeanGame: React.FC<GameComponentProps> = ({
         </div>
       </div>
 
+      {/* 目标样式提示：只说明要找「带种脐」的豆，预览刻意做得不抢眼 */}
+      <div className="flex h-11 mb-2 items-center gap-2 rounded-full bg-white/55 border border-white/70 px-4 z-10">
+        <div className="w-9 h-6">
+          <RedBeanIcon className="w-full h-full pointer-events-none opacity-80" />
+        </div>
+        <span className="text-sm md:text-base font-medium text-red-900/80">
+          找出带种脐的红豆
+        </span>
+      </div>
+
       {/* Game Grid - 铺满整个屏幕 */}
       <div 
-        className={`grid ${isMobile ? 'gap-1 p-2' : 'gap-2 md:gap-3 p-4'} bg-white/40 rounded-3xl shadow-sm border border-white/50 transition-opacity ${showVictory ? 'opacity-50' : ''}`}
+        className={`grid gap-[1px] p-[1px] bg-white/40 rounded-3xl shadow-sm border border-white/50 transition-opacity ${showVictory ? 'opacity-50' : ''}`}
         style={{
           gridTemplateColumns: `repeat(${COLS}, minmax(0, 1fr))`,
           gridTemplateRows: `repeat(${ROWS}, minmax(0, 1fr))`,
@@ -149,19 +162,22 @@ export const FindRedBeanGame: React.FC<GameComponentProps> = ({
           maxHeight: '100%',
         }}
       >
-        {Array.from({ length: ROWS * COLS }).map((_, i) => {
+        {Array.from({ length: totalItems }).map((_, i) => {
           const isTarget = i === targetIndex;
           const isWrongClick = wrongClickIndex === i;
-          const isVisible = visibleItems.has(i);
+          // 用索引散列出少量「弱种脐」干扰豆，避免目标豆成为唯一带特征的豆
+          const hasFaintMark = !isTarget && ((i * 37 + 11) % 100) < FAINT_MARK_RATIO;
+          const revealDelay = revealed ? Math.min(i * revealStaggerMs, 1000) : 0;
           return (
             <div 
               key={i} 
               className="relative w-full h-full flex items-center justify-center"
               style={{
-                opacity: isVisible ? 1 : 0,
-                transform: isVisible ? 'scale(1)' : 'scale(0.3)',
+                opacity: revealed ? 1 : 0,
+                transform: revealed ? 'scale(1)' : 'scale(0.3)',
                 transition: 'opacity 0.3s ease-out, transform 0.3s ease-out',
-                pointerEvents: isVisible ? 'auto' : 'none', // 未显示的格子不可点击
+                transitionDelay: `${revealDelay}ms`,
+                pointerEvents: revealed ? 'auto' : 'none', // 未显示的格子不可点击
               }}
             >
               <div className={`w-full h-full transition-all duration-300 ${isTarget && isSuccess ? 'scale-125 brightness-110 drop-shadow-xl z-10' : ''} ${isWrongClick ? 'opacity-70 scale-95' : ''}`}>
@@ -172,7 +188,8 @@ export const FindRedBeanGame: React.FC<GameComponentProps> = ({
                       />
                   ) : (
                       <DateIcon 
-                          className="w-full h-full opacity-90" 
+                          className="w-full h-full" 
+                          faintMark={hasFaintMark}
                           onClick={() => handleItemClick(i)} 
                       />
                   )}

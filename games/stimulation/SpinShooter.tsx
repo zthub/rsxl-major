@@ -394,8 +394,8 @@ export const SpinShooter: React.FC<GameComponentProps> = ({ width, height, isPla
                         </div>
                     )}
                     
-                    {/* 关卡显示 */}
-                    <div className="absolute top-8 left-8 pb-safe">
+                    {/* 关卡显示 - 置于顶部控制栏下方，避免与返回按钮/标题/右上角背景设置按钮重叠 */}
+                    <div className="absolute top-20 left-4 pb-safe pointer-events-none">
                         <div className="bg-slate-900/80 px-3 py-1 rounded-xl border border-slate-700 text-center">
                             <div className="text-[10px] text-slate-400">关卡</div>
                             <div className="text-lg font-bold text-white">{level}</div>

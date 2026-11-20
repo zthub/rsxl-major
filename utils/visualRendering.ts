@@ -1,6 +1,12 @@
 // Utility for Visual Stimulation Background Rendering
 // Used across multiple games to ensure consistent stimulation effects
 
+const FRAME_MS = 1000 / 60; // reference frame duration at 60fps
+let lastRenderTime = 0;
+let rotationAngle = 0;   // mode 2: rotation angle (radians)
+let gratingOffset = 0;   // mode 1: continuous scroll phase (px)
+let ringPhase = 0;       // mode 3: ring expansion phase (px)
+
 export const getStripeSize = (acuity: string, minDimension: number): number => {
   switch (acuity) {
     case '0.0-0.1': return Math.max(20, Math.floor(minDimension / 6));
@@ -16,7 +22,7 @@ export const getFrequencies = (acuity: string) => {
     case '0.0-0.1': return { freq: 1, rotSpeed: 0.005 };
     case '0.2-0.4': return { freq: 2, rotSpeed: 0.01 };
     case '0.5-0.6': return { freq: 4, rotSpeed: 0.02 };
-    case '0.7-0.9': return { freq: 6, rotSpeed: 0.04 };
+    case '0.7-0.9': return { freq: 6, rotSpeed: 0.02 };
     default: return { freq: 2, rotSpeed: 0.01 };
   }
 };
@@ -28,10 +34,14 @@ export const renderCommonBackground = (
   frame: number,
   acuity: string
 ) => {
+  void frame; // kept for call-site compatibility; all animation is now time-driven
+  const now = performance.now();
+  const deltaMs = lastRenderTime === 0 ? FRAME_MS : Math.min(now - lastRenderTime, 100);
+  lastRenderTime = now;
+
   const minDimension = Math.min(w, h);
   const stripeSize = getStripeSize(acuity, minDimension);
   const { freq, rotSpeed } = getFrequencies(acuity);
-  const flashPeriod = Math.floor(60 / freq);
 
   // --- Read Settings from LocalStorage ---
   // Default to mode '3' (Circle) as the starting point
@@ -111,18 +121,19 @@ export const renderCommonBackground = (
     const randomSeed1 = currentIntensityPeriod * 7 + currentColorIndex * 13;
     const randomSeed2 = currentIntensityPeriod * 11 + currentColorIndex * 17;
     
-    const saturationReduction1 = 20 + seededRandom(randomSeed1) * 25; // 20-45% less saturated
-    const saturationReduction2 = 20 + seededRandom(randomSeed2) * 25;
-    const lightnessOffset1 = (seededRandom(randomSeed1 + 100) - 0.5) * 20; // ±10% lightness shift
-    const lightnessOffset2 = (seededRandom(randomSeed2 + 100) - 0.5) * 20;
+    // Moderate desaturation: clearly visible 5s beat without harsh dimming
+    const saturationReduction1 = 12 + seededRandom(randomSeed1) * 13; // 12-25% less saturated
+    const saturationReduction2 = 12 + seededRandom(randomSeed2) * 13;
+    const lightnessOffset1 = (seededRandom(randomSeed1 + 100) - 0.5) * 8; // ±4% lightness shift
+    const lightnessOffset2 = (seededRandom(randomSeed2 + 100) - 0.5) * 8;
     
     finalH1 = scheme.h1;
     finalS1 = Math.max(0, scheme.s1 - saturationReduction1);
-    finalL1 = Math.max(5, Math.min(95, scheme.l1 + lightnessOffset1));
+    finalL1 = Math.max(0, Math.min(100, scheme.l1 + lightnessOffset1));
     
     finalH2 = scheme.h2;
     finalS2 = Math.max(0, scheme.s2 - saturationReduction2);
-    finalL2 = Math.max(5, Math.min(95, scheme.l2 + lightnessOffset2));
+    finalL2 = Math.max(0, Math.min(100, scheme.l2 + lightnessOffset2));
   }
   
   // Convert HSL to Hex
@@ -142,14 +153,15 @@ export const renderCommonBackground = (
   const c2 = hslToHex(finalH2, finalS2, finalL2);
 
   // --- Drawing Helpers ---
-  const drawFlippingGratings = (color1: string, color2: string) => {
-    const step = Math.floor(frame / flashPeriod);
-    const offset = (step % 2 === 0) ? 0 : stripeSize;
+  const drawScrollingGratings = (color1: string, color2: string) => {
+    // Continuous slow translation (Campbell-style): freq stripe widths per second.
+    // Same average rhythm as the old binary flip, but smooth and frame-rate independent.
+    gratingOffset = (gratingOffset + freq * stripeSize * (deltaMs / 1000)) % (stripeSize * 2);
     ctx.fillStyle = color1;
     ctx.fillRect(0, 0, w, h);
     ctx.fillStyle = color2;
     for (let x = -stripeSize * 2; x < w + stripeSize * 2; x += stripeSize * 2) {
-      ctx.fillRect(x + offset, 0, stripeSize, h);
+      ctx.fillRect(x + gratingOffset, 0, stripeSize, h);
     }
   };
 
@@ -159,7 +171,8 @@ export const renderCommonBackground = (
     const maxDim = Math.sqrt(w * w + h * h);
     ctx.save();
     ctx.translate(centerX, centerY);
-    ctx.rotate(frame * rotSpeed);
+    rotationAngle += rotSpeed * (deltaMs / FRAME_MS);
+    ctx.rotate(rotationAngle);
     ctx.fillStyle = color2;
     ctx.fillRect(-maxDim, -maxDim, maxDim * 2, maxDim * 2);
     ctx.fillStyle = color1;
@@ -174,12 +187,10 @@ export const renderCommonBackground = (
     const centerY = h / 2;
     const maxRadius = Math.ceil(Math.sqrt(centerX * centerX + centerY * centerY));
 
-    // Continuous outward expansion based on frequency
-    // freq is "flashes per second" in old logic. freq=2 means 1 full cycle per second.
-    const cyclesPerSecond = freq / 2;
-    const speed = (stripeSize * 2 * cyclesPerSecond) / 60;
+    // Continuous outward expansion: freq stripe widths per second (freq/2 ring cycles).
+    // Accumulated from real elapsed time so the speed is frame-rate independent.
     const phaseCycle = stripeSize * 2;
-    const phase = (frame * speed) % phaseCycle;
+    ringPhase = (ringPhase + freq * stripeSize * (deltaMs / 1000)) % phaseCycle;
 
     ctx.fillStyle = color2;
     ctx.fillRect(0, 0, w, h);
@@ -188,7 +199,7 @@ export const renderCommonBackground = (
 
     // Draw rings from outside in, allowing them to overlap
     for (let i = totalRings; i >= -2; i--) {
-      const radius = i * stripeSize + phase;
+      const radius = i * stripeSize + ringPhase;
       if (radius <= 0) continue;
 
       ctx.beginPath();
@@ -206,6 +217,6 @@ export const renderCommonBackground = (
   } else if (activeMode === 2) {
     drawRotatedGratings(c1, c2);
   } else {
-    drawFlippingGratings(c1, c2);
+    drawScrollingGratings(c1, c2);
   }
 };

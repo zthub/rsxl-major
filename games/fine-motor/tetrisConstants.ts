@@ -95,7 +95,7 @@ export const POP_BLOCK_TYPES = [
 
 export const POP_GAME_CONSTANTS = {
   INITIAL_ROWS: 5,
-  SPAWN_INTERVAL_MS: 1000, // Speed of bottom block generation
+  SPAWN_INTERVAL_MS: 350, // Speed of bottom block generation
   MIN_GROUP_SIZE: 2,
 };
 

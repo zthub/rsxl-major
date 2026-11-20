@@ -31,11 +31,16 @@ import { SimultaneousTetrisGame } from './simultaneous/SimultaneousTetrisGame';
 import { SnakeGame } from './simultaneous/SnakeGame';
 import { ColorMatchGame } from './simultaneous/ColorMatchGame';
 import { CatchApplesGame } from './simultaneous/CatchApplesGame';
-import { FusionGame } from './fusion/FusionGame';
-import { FusionPointGame } from './fusion/FusionPointGame';
+import { FusionEChartGame } from './fusion/FusionEChartGame';
+import { DiecocoGame } from './fusion/DiecocoGame';
+import { DogFusionGame } from './fusion/DogFusionGame';
+import { AirdropGame } from './fusion/airdrop/AirdropGame';
+import { SubmarineBattleGame } from './fusion/SubmarineBattleGame';
+import { SpaceExplorerGame } from './fusion/SpaceExplorerGame';
+import { PirateDefenseGame } from './fusion/PirateDefenseGame';
+import { FindDifferentShipGame } from './fusion/FindDifferentShipGame';
 import { StereoscopicGame } from './stereoscopic/StereoscopicGame';
 import { DepthCatchGame } from './stereoscopic/DepthCatchGame';
-import { FusionEChartGame } from './fusion/FusionEChartGame';
 import { OnlineVideoPlayer } from './grating/OnlineVideoPlayer';
 import { LocalVideoPlayer } from './grating/LocalVideoPlayer';
 // New puzzle games
@@ -110,9 +115,14 @@ export const GameRegistry: Record<string, React.FC<GameComponentProps>> = {
     'g3-4': CatchApplesGame, // 接苹果
 
     // Fusion
-    'g4-1': FusionGame,
-    'g4-2': FusionPointGame, // 融合点点击
     'g4-3': FusionEChartGame, // 融合之E字表
+    'g4-4': DiecocoGame, // 叠猫猫
+    'g4-5': DogFusionGame, // 小狗融合
+    'g4-6': AirdropGame, // 空投物资
+    'g4-7': SubmarineBattleGame, // 潜艇大战
+    'g4-8': SpaceExplorerGame, // 太空探密
+    'g4-9': PirateDefenseGame, // 迎击海盗
+    'g4-10': FindDifferentShipGame, // 找不同·飞船
 
     // Stereoscopic
     'g5-1': StereoscopicGame,

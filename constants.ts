@@ -84,9 +84,14 @@ export const TRAINING_MODULES: TrainingModule[] = [
     colorTo: 'to-violet-600',
     iconName: 'Layers',
     games: [
-      { id: 'g4-1', title: '圆环融合', description: '通过调节眼肌融合两个圆环', difficulty: 'Medium' },
-      { id: 'g4-2', title: '融合点点击', description: '点击红蓝点之间的中点进行融合，训练双眼融合能力', difficulty: 'Easy' },
       { id: 'g4-3', title: '融合之E字表', description: '在随机噪点中寻找隐藏的E字，判断开口方向，训练高级融合视功能。', difficulty: 'Hard' },
+      { id: 'g4-4', title: '叠猫猫', description: '红蓝小猫持续分合，对准后点击把猫叠高高，对得越齐越稳。', difficulty: 'Easy' },
+      { id: 'g4-5', title: '小狗融合', description: '红蓝小狗先完全分开再融合，记住融合后的黑色剪影，从四个选项中选出来。', difficulty: 'Easy' },
+      { id: 'g4-6', title: '空投物资', description: '驾驶运输机看准空投点投下物资，红蓝飞机与空投包持续分合。', difficulty: 'Easy' },
+      { id: 'g4-7', title: '潜艇大战', description: '驾驶战舰左右移动，投下深水炸弹击沉敌潜艇，小心来袭鱼雷！', difficulty: 'Easy' },
+      { id: 'g4-8', title: '太空探密', description: '观察红蓝物体完全分开再融合，消失后从四个选项中选出它。', difficulty: 'Easy' },
+      { id: 'g4-9', title: '迎击海盗', description: '移动大炮瞄准红蓝海盗船，点击开炮击退海盗，弹药有限，逐关挑战。', difficulty: 'Easy' },
+      { id: 'g4-10', title: '找不同·飞船', description: '多艘红蓝飞船缓缓下落，点击那艘细节不一样的飞船。', difficulty: 'Easy' },
     ]
   },
   {
