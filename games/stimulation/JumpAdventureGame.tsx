@@ -26,7 +26,6 @@ export const JumpAdventureGame: React.FC<GameComponentProps> = ({ width, height,
   const scoreRef = useRef(0);
   const pointerXRef = useRef<number | null>(null);
   const isDraggingRef = useRef(false);
-  const minPlatformYRef = useRef(height);
 
   const initGame = useCallback(() => {
     playerRef.current = { x: width / 2, y: height - 150, vx: 0, vy: -15, size: Math.max(15, width * 0.03) };
@@ -56,7 +55,6 @@ export const JumpAdventureGame: React.FC<GameComponentProps> = ({ width, height,
       y -= Math.max(60, height * 0.12); // Reduced gap
     }
     platformsRef.current = initialPlatforms;
-    minPlatformYRef.current = height;
   }, [width, height]);
 
   useEffect(() => {
@@ -169,27 +167,29 @@ export const JumpAdventureGame: React.FC<GameComponentProps> = ({ width, height,
        }
     });
 
-    // Remove old platforms and generate new ones
+    // Remove old platforms below the screen
     platformsRef.current = platformsRef.current.filter(plat => plat.y < height + 50);
 
-    const highestPlat = minPlatformYRef.current;
-    if (highestPlat > -height * 0.5) {
-      const platWidth = Math.max(50, width * 0.15 * Math.max(0.4, 1 - level * 0.05));
+    // 基于当前平台的实时坐标补充新平台：相机上移时所有平台 y 会同步增加，
+    // 若改用独立记录的最高值，会在上升一定高度后永远停止生成，导致无杆可跳。
+    if (platformsRef.current.length > 0) {
+      const highestY = Math.min(...platformsRef.current.map(pl => pl.y));
+      if (highestY > -height * 0.5) {
+        const platWidth = Math.max(50, width * 0.15 * Math.max(0.4, 1 - level * 0.05));
 
-      const lastPlat = platformsRef.current.find(pl => pl.y === highestPlat) || platformsRef.current[0];
-      let nextX = (lastPlat?.x || width/2) + (Math.random() - 0.5) * width * 0.6;
-      nextX = Math.max(0, Math.min(width - platWidth, nextX));
+        const lastPlat = platformsRef.current.find(pl => pl.y === highestY) || platformsRef.current[0];
+        let nextX = (lastPlat?.x || width / 2) + (Math.random() - 0.5) * width * 0.6;
+        nextX = Math.max(0, Math.min(width - platWidth, nextX));
 
-      const newY = highestPlat - Math.max(60, height * 0.12);
-      platformsRef.current.push({
-        x: nextX,
-        y: newY,
-        width: platWidth,
-        type: Math.random() > 0.7 ? 'moving' : (Math.random() > 0.85 ? 'spring' : 'normal'),
-        vx: Math.random() > 0.5 ? (Math.random() * 2 + 1 + level * 0.5) : -(Math.random() * 2 + 1 + level * 0.5)
-      });
-
-      minPlatformYRef.current = newY;
+        const newY = highestY - Math.max(60, height * 0.12);
+        platformsRef.current.push({
+          x: nextX,
+          y: newY,
+          width: platWidth,
+          type: Math.random() > 0.7 ? 'moving' : (Math.random() > 0.85 ? 'spring' : 'normal'),
+          vx: Math.random() > 0.5 ? (Math.random() * 2 + 1 + level * 0.5) : -(Math.random() * 2 + 1 + level * 0.5)
+        });
+      }
     }
 
     // Game Over condition

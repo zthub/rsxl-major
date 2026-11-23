@@ -3,6 +3,7 @@ import React, { useRef, useEffect, useCallback, useState } from 'react';
 import { GameComponentProps } from '../../types';
 import { renderCommonBackground } from '../../utils/visualRendering';
 import { playSound } from '../../utils/gameUtils';
+import { gameHudStyle } from '../../utils/gameUiSafeArea';
 import { ShoppingCart, ArrowRight } from 'lucide-react';
 
 // --- 类型定义 ---
@@ -47,6 +48,10 @@ export const GoldMinerGame: React.FC<GameComponentProps> = ({ width, height, isP
     const initializedRef = useRef(false);
     // 记录上一次使用的画布尺寸，用于在尺寸变化（尤其是手机横竖屏切换）时重新布局物品
     const lastSizeRef = useRef<{ width: number; height: number }>({ width, height });
+    // 始终保存最新尺寸：横竖屏切换/全屏锁方向时，延迟回调和关卡初始化必须读取实时尺寸，
+    // 不能闭包捕获挂载时的旧 width/height，否则钩子中心会停留在旧画布中心。
+    const sizeRef = useRef({ width, height });
+    sizeRef.current = { width, height };
     // 标记是否已经触发自动结算，避免重复触发
     const autoSettledRef = useRef(false);
 
@@ -86,6 +91,7 @@ export const GoldMinerGame: React.FC<GameComponentProps> = ({ width, height, isP
     // 初始化关卡物品
     const initLevelItems = useCallback((levelNum: number) => {
         const items: MineItem[] = [];
+        const { width, height } = sizeRef.current;
         // 动态计算 originY，适配横屏和竖屏
         const isLandscape = width > height;
         const originY = isLandscape ? Math.max(100, height * 0.15) : 150;
@@ -157,7 +163,7 @@ export const GoldMinerGame: React.FC<GameComponentProps> = ({ width, height, isP
         gameRef.current.hookLength = 60;
         gameRef.current.angle = 0;
         
-    }, [width, height]);
+    }, []);
 
     // 当尺寸变化时，更新 originX/originY，确保位置正确
     useEffect(() => {
@@ -168,7 +174,8 @@ export const GoldMinerGame: React.FC<GameComponentProps> = ({ width, height, isP
         }
     }, [width, height]);
 
-    // 开始游戏 (仅首次运行) - 确保 width/height 有效时才初始化
+    // 开始游戏 (仅首次运行)：GamePlayer 只在拿到有效尺寸后才挂载本组件，
+    // 直接初始化即可；后续横竖屏切换由尺寸变化 effect 重新布局，不需要延迟闭包。
     useEffect(() => {
         if (isPlaying && !initializedRef.current && width > 0 && height > 0) {
             initializedRef.current = true;
@@ -178,25 +185,9 @@ export const GoldMinerGame: React.FC<GameComponentProps> = ({ width, height, isP
             setInventory({ dynamite: 1, strength: 0, clock: 0 });
             gameRef.current.buffStrengthActive = false;
             setActiveBuffs({ strength: false });
-            // 延迟初始化，确保尺寸已正确设置（多次延迟确保布局完全稳定）
-            // 第一次延迟：等待基本布局
-            setTimeout(() => {
-                // 第二次延迟：确保尺寸完全稳定
-                setTimeout(() => {
-                    // 重新获取最新的 width/height，确保使用正确的尺寸
-                    const currentWidth = width;
-                    const currentHeight = height;
-                    if (currentWidth > 0 && currentHeight > 0) {
-                        // 确保 originX/originY 在初始化前已正确设置
-                        const isLandscape = currentWidth > currentHeight;
-                        gameRef.current.originY = isLandscape ? Math.max(100, currentHeight * 0.15) : 150;
-                        gameRef.current.originX = currentWidth / 2;
-                        startLevel(1, 150, 0);
-                    }
-                }, 300); // 第二次延迟 300ms
-            }, 200); // 第一次延迟 200ms，总共 500ms
+            startLevel(1, 150, 0);
         }
-    }, [isPlaying, width, height]); // 添加 width/height 依赖，确保尺寸正确
+    }, [isPlaying, width, height]);
     
     // 当画布尺寸在游戏过程中发生变化（例如手机横竖屏切换或进入/退出全屏）时，
     // 重新根据当前关卡和最新尺寸布局地下物品，避免都堆在左下角或被遮挡
@@ -240,8 +231,9 @@ export const GoldMinerGame: React.FC<GameComponentProps> = ({ width, height, isP
         setPhase('PLAYING');
         setTimeLeft(60 + timeBonus);
         autoSettledRef.current = false; // 重置自动结算标记
-        // 确保 width/height 有效时才初始化
-        if (width > 0 && height > 0) {
+        // 使用实时尺寸，避免全屏锁方向后仍按旧画布布局
+        const { width: currentWidth, height: currentHeight } = sizeRef.current;
+        if (currentWidth > 0 && currentHeight > 0) {
             initLevelItems(lvl);
         }
     };
@@ -630,8 +622,11 @@ export const GoldMinerGame: React.FC<GameComponentProps> = ({ width, height, isP
                 className="absolute inset-0 block touch-none cursor-pointer" 
             />
 
-            {/* HUD */}
-            <div className="absolute top-12 right-4 pointer-events-none flex flex-col gap-2 md:flex-row md:gap-2 z-10">
+            {/* HUD：避开通用顶部工具栏和右上角图层按钮，放在左上安全区 */}
+            <div
+                style={gameHudStyle()}
+                className="absolute pointer-events-none flex flex-col gap-2 md:flex-row md:gap-2 z-10"
+            >
                 <div className="bg-slate-900/80 px-3 py-1 rounded-xl border border-slate-700 text-center min-w-[70px]">
                     <div className="text-[10px] text-slate-400">目标</div>
                     <div className="text-lg font-bold text-green-400">${targetMoney}</div>

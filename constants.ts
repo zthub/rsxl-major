@@ -17,7 +17,7 @@ export const TRAINING_MODULES: TrainingModule[] = [
       { id: 'g1-9', title: '雷霆战机', description: '驾驶战机在闪烁空间中击退敌人', difficulty: 'Hard' },
       { id: 'g1-10', title: '谁藏起来了', description: '记住两个动物，猜猜谁躲进了窗户后', difficulty: 'Medium' },
       { id: 'g1-11', title: '顽皮兔大作战', description: '敲击兔子得分，小心避开炸弹！', difficulty: 'Medium' },
-      { id: 'g1-12', title: '动物拼图', description: '拖动碎片还原可爱的动物形象', difficulty: 'Easy' },
+      { id: 'g1-12', title: '动物拼图', description: '拖动碎片还原各种可爱的形象', difficulty: 'Easy' },
       { id: 'g1-13', title: '欢乐矿工', description: '看准时机，抓取星星和宝藏！', difficulty: 'Medium' },
       { id: 'g1-14', title: '快乐停车场', description: '移动车辆为红色小车让路，从右侧出口开出！', difficulty: 'Medium' },
       { id: 'g1-15', title: '色彩饮品店', description: '将相同颜色的饮料倒在一起，满足顾客点单需求', difficulty: 'Medium' },

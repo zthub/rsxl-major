@@ -115,17 +115,21 @@ const buildFusionConfig = (ratio: number, direction: 'red-left' | 'blue-left'): 
 
 const getLayout = (width: number, height: number, ratio: number): Layout => {
     const narrow = width < 640;
+    // 手机横屏矮屏：缩小题干图并上移，给底部四选项留出空间
+    const shortLandscape = height < 480 && !narrow;
     // 两版最远时合计偏移 ratio 个元素宽，整套组合必须留在屏幕内
     const pairLimit = (width * 0.94) / (1 + ratio);
-    const figureW = narrow
-        ? Math.min(pairLimit, height * 0.3)
-        : Math.min(pairLimit, width * 0.38, height * 0.52, 460);
+    const figureW = shortLandscape
+        ? Math.min(pairLimit, height * 0.34, 240)
+        : narrow
+            ? Math.min(pairLimit, height * 0.3)
+            : Math.min(pairLimit, width * 0.38, height * 0.52, 460);
     return {
         narrow,
         figureW,
         figureH: figureW * DOG_ASPECT,
         centerX: width / 2,
-        centerY: height * (narrow ? 0.3 : 0.38),
+        centerY: shortLandscape ? height * 0.32 : height * (narrow ? 0.3 : 0.38),
     };
 };
 
@@ -230,6 +234,7 @@ export const DogFusionGame: React.FC<GameComponentProps> = ({
     onScore,
 }) => {
     const canvasRef = useRef<HTMLCanvasElement>(null);
+    const shortLandscape = height < 480 && width >= 640;
     const bgCacheRef = useRef<{ key: string; canvas: HTMLCanvasElement } | null>(null);
     const gameRef = useRef<GameState | null>(null);
     const renderersRef = useRef<Partial<Record<DogPoseId, FusionPairRenderer>>>({});
@@ -777,7 +782,7 @@ export const DogFusionGame: React.FC<GameComponentProps> = ({
                                     aria-label={`选项 ${index + 1}`}
                                     onClick={() => chooseOption(index)}
                                     disabled={view.phase !== 'question'}
-                                    className={`relative flex h-[86px] items-center justify-center rounded-2xl border-2 bg-white/90 p-2 shadow-lg transition-all md:h-[132px] ${
+                                    className={`relative flex items-center justify-center rounded-2xl border-2 bg-white/90 p-2 shadow-lg transition-all ${shortLandscape ? 'h-[70px]' : 'h-[86px] md:h-[132px]'} ${
                                         revealAnswer
                                             ? 'border-emerald-400 ring-4 ring-emerald-200'
                                             : wrongPick

@@ -89,7 +89,7 @@ export const Layout: React.FC<LayoutProps> = ({ children }) => {
 
             <Link 
               to="/profile"
-              className={`p-2 rounded-full transition-colors hidden md:block ${location.pathname === '/profile' ? 'bg-brand-blue/10 text-brand-blue' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}`}
+              className={`block shrink-0 p-2 rounded-full transition-colors ${location.pathname === '/profile' ? 'bg-brand-blue/10 text-brand-blue' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}`}
               title="账户设置"
             >
               <Settings className="w-6 h-6" />

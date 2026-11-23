@@ -1,4 +1,4 @@
-// 动物拼图 · 统一矢量图案库
+// 拼图关卡 · 统一矢量图案库（动物 + 生活场景）
 // 风格：同一套暖色描边 + 平涂色块（INK 统一深棕描边），不使用 emoji，避免跨平台字形差异。
 // 新增图案：在文件末尾 ANIMAL_LEVELS 数组中追加一项（drawBase + parts），无需改动游戏逻辑。
 export type Ctx = CanvasRenderingContext2D;
@@ -188,25 +188,34 @@ export const ANIMAL_LEVELS: AnimalPuzzleLevel[] = [
     ],
   },
   {
-    name: '兔子',
+    name: '小汽车',
     drawBase: (ctx, x, y, s) => {
-      circle(ctx, s, x, y, 72, C.white);
-      ellipse(ctx, s, x, y + 22, 32, 24, C.pinkLight);
-      blushPair(ctx, s, x, y + 10, 48, 9);
+      ellipse(ctx, s, x, y + 84, 116, 20, C.greenLight);
+      line(ctx, s, x - 104, y + 72, x + 104, y + 72, C.grayDeep, 2);
+      rrect(ctx, s, x - 78, y - 14, 156, 58, 14, C.red);
+      poly(ctx, s, [[x - 50, y - 14], [x - 32, y - 50], [x + 34, y - 50], [x + 52, y - 14]], C.red);
+      rrect(ctx, s, x - 84, y + 18, 168, 12, 6, C.grayDeep, null);
     },
     parts: [
-      { id: 1, name: '长耳朵', targetX: 0, targetY: -92, width: 90, height: 110, draw: (ctx, x, y, s) => {
-        rrect(ctx, s, x - 34, y + 30, 68, 18, 9, C.cream, null);
+      { id: 1, name: '车窗', targetX: 0, targetY: -32, width: 104, height: 48, draw: (ctx, x, y, s) => {
+        poly(ctx, s, [[x - 44, y + 12], [x - 30, y - 16], [x - 4, y - 16], [x - 4, y + 12]], C.blueLight);
+        poly(ctx, s, [[x + 4, y + 12], [x + 4, y - 16], [x + 30, y - 16], [x + 44, y + 12]], C.blueLight);
+        line(ctx, s, x, y - 16, x, y + 12, C.red, 2);
+      } },
+      { id: 2, name: '车轮', targetX: 0, targetY: 42, width: 128, height: 52, draw: (ctx, x, y, s) => {
         [-1, 1].forEach(dir => {
-          ellipse(ctx, s, x + dir * 24, y, 15, 44, C.white, INK, dir * 0.16);
-          ellipse(ctx, s, x + dir * 24, y, 7, 30, C.pinkLight, null, dir * 0.16);
+          circle(ctx, s, x + dir * 50, y, 20, INK);
+          circle(ctx, s, x + dir * 50, y, 12, C.gray);
+          circle(ctx, s, x + dir * 50, y, 5, C.white, null);
         });
       } },
-      { id: 2, name: '眼睛', targetX: 0, targetY: -18, width: 84, height: 40, draw: (ctx, x, y, s) => eyePair(ctx, s, x, y, 28, 7) },
-      { id: 3, name: '鼻子', targetX: 0, targetY: 8, width: 26, height: 22, draw: (ctx, x, y, s) => poly(ctx, s, [[x - 9, y - 5], [x + 9, y - 5], [x, y + 9]], C.pinkDeep) },
-      { id: 4, name: '门牙', targetX: 0, targetY: 32, width: 30, height: 34, draw: (ctx, x, y, s) => {
-        rrect(ctx, s, x - 13, y - 10, 12, 24, 4, C.white);
-        rrect(ctx, s, x + 1, y - 10, 12, 24, 4, C.white);
+      { id: 3, name: '车灯', targetX: 70, targetY: 4, width: 28, height: 24, draw: (ctx, x, y, s) => {
+        ellipse(ctx, s, x, y, 11, 8, C.yellow);
+        circle(ctx, s, x - 4, y - 2, 2.5, C.white, null);
+      } },
+      { id: 4, name: '车牌', targetX: 0, targetY: 24, width: 46, height: 20, draw: (ctx, x, y, s) => {
+        rrect(ctx, s, x - 21, y - 8, 42, 16, 4, C.white);
+        line(ctx, s, x - 12, y, x + 12, y, C.blueDeep, 2);
       } },
     ],
   },
@@ -261,29 +270,29 @@ export const ANIMAL_LEVELS: AnimalPuzzleLevel[] = [
     ],
   },
   {
-    name: '小猪',
+    name: '小房子',
     drawBase: (ctx, x, y, s) => {
-      circle(ctx, s, x, y, 74, C.pink);
-      blushPair(ctx, s, x, y + 18, 50, 10);
+      ellipse(ctx, s, x, y + 100, 116, 20, C.greenLight);
+      rrect(ctx, s, x - 62, y - 12, 124, 104, 6, C.creamDeep);
+      line(ctx, s, x - 62, y + 36, x + 62, y + 36, C.cream, 2);
     },
     parts: [
-      { id: 1, name: '猪鼻子', targetX: 0, targetY: 18, width: 58, height: 44, draw: (ctx, x, y, s) => {
-        ellipse(ctx, s, x, y, 26, 19, C.pinkDeep);
-        ellipse(ctx, s, x - 9, y, 4, 7, INK, null);
-        ellipse(ctx, s, x + 9, y, 4, 7, INK, null);
+      { id: 1, name: '屋顶', targetX: 0, targetY: -34, width: 156, height: 70, draw: (ctx, x, y, s) => {
+        poly(ctx, s, [[x - 76, y + 26], [x, y - 30], [x + 76, y + 26]], C.redDeep);
+        rrect(ctx, s, x - 80, y + 22, 160, 10, 4, C.red, null);
       } },
-      { id: 2, name: '耳朵', targetX: 0, targetY: -58, width: 116, height: 56, draw: (ctx, x, y, s) => {
-        rrect(ctx, s, x - 42, y + 8, 84, 16, 8, C.pink, null);
-        [-1, 1].forEach(dir => {
-          poly(ctx, s, [[x + dir * 26, y + 20], [x + dir * 54, y - 22], [x + dir * 46, y + 12]], C.pink);
-          poly(ctx, s, [[x + dir * 32, y + 14], [x + dir * 47, y - 10], [x + dir * 44, y + 8]], C.pinkDeep, null);
-        });
+      { id: 2, name: '烟囱', targetX: 42, targetY: -54, width: 36, height: 52, draw: (ctx, x, y, s) => {
+        rrect(ctx, s, x - 12, y - 14, 24, 42, 4, C.brown);
+        rrect(ctx, s, x - 16, y - 22, 32, 8, 3, C.brownDeep, null);
       } },
-      { id: 3, name: '眼睛', targetX: 0, targetY: -14, width: 84, height: 40, draw: (ctx, x, y, s) => eyePair(ctx, s, x, y, 26, 7) },
-      { id: 4, name: '蝴蝶结', targetX: 0, targetY: -92, width: 56, height: 34, draw: (ctx, x, y, s) => {
-        poly(ctx, s, [[x - 4, y], [x - 28, y - 14], [x - 26, y + 14]], C.red);
-        poly(ctx, s, [[x + 4, y], [x + 28, y - 14], [x + 26, y + 14]], C.red);
-        circle(ctx, s, x, y, 7, C.redDeep);
+      { id: 3, name: '窗户', targetX: 30, targetY: 2, width: 48, height: 48, draw: (ctx, x, y, s) => {
+        rrect(ctx, s, x - 20, y - 20, 40, 40, 4, C.blueLight);
+        line(ctx, s, x, y - 20, x, y + 20, C.white, 2);
+        line(ctx, s, x - 20, y, x + 20, y, C.white, 2);
+      } },
+      { id: 4, name: '门', targetX: -24, targetY: 28, width: 52, height: 74, draw: (ctx, x, y, s) => {
+        rrect(ctx, s, x - 20, y - 32, 40, 64, 6, C.brownDeep);
+        circle(ctx, s, x + 12, y, 3, C.yellow, null);
       } },
     ],
   },

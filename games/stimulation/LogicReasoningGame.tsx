@@ -161,7 +161,7 @@ export const LogicReasoningGame: React.FC<GameComponentProps> = ({ width, height
                 }
             `}</style>
             {/* Version Tag */}
-            <div className="absolute bottom-1 right-1 text-[8px] text-slate-400 select-none pointer-events-none">v22</div>
+            <div className="absolute bottom-1 right-1 text-[8px] text-slate-400 select-none pointer-events-none">v23</div>
         </div>
     );
 };

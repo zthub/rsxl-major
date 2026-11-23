@@ -3,19 +3,30 @@ import { GameComponentProps } from '../../types';
 import { renderCommonBackground } from '../../utils/visualRendering';
 import { playSound } from '../../utils/gameUtils';
 
+// 统一布局计算：绘制与点击坐标映射必须共用同一套参数
+const getLayout = (width: number, height: number, gridSize: number) => {
+  // 顶部留出通用工具栏安全区（见 docs/game-ui-safe-area.md）
+  const topOffset = Math.max(88, height * 0.1);
+  // 窄屏竖屏放不下右侧词语列表，改为网格下方两列显示
+  const listBelow = width < 640 && height >= 480;
+  const gridArea = listBelow
+    ? Math.min(width - 24, Math.max(120, height - topOffset - 180))
+    : Math.min(width * 0.6, height - topOffset - 60);
+  const cellSize = gridArea / gridSize;
+  const gridX = (width - gridArea) / 2;
+  const gridY = topOffset;
+  return { topOffset, listBelow, gridArea, cellSize, gridX, gridY };
+};
+
 // Helper to compute grid coordinates from client coordinates
 const getGridCoords = (clientX: number, clientY: number, width: number, height: number, gridSize: number, canvas: HTMLCanvasElement) => {
   const rect = canvas.getBoundingClientRect();
   const x = clientX - rect.left;
   const y = clientY - rect.top;
-  const topOffset = Math.max(70, height * 0.09);
-  const gridArea = Math.min(width * 0.6, height - topOffset - 60);
-  const cellSize = gridArea / gridSize;
-  const gridX = (width - gridArea) / 2;
-  const gridY = topOffset;
+  const { cellSize, gridX, gridY } = getLayout(width, height, gridSize);
   const col = Math.floor((x - gridX) / cellSize);
   const row = Math.floor((y - gridY) / cellSize);
-  return { col, row, cellSize, gridX, gridY, gridArea };
+  return { col, row };
 };
 
 // Word Search Puzzle - 找隐藏的汉字/词语
@@ -163,12 +174,12 @@ export const WordSearchGame: React.FC<GameComponentProps> = ({ width, height, is
     }
   }, [isPlaying, width, height]);
 
-  const handlePointerMove = useCallback((e: MouseEvent) => {
+  const handlePointerMove = useCallback((e: React.PointerEvent) => {
     if (!isSelectingRef.current || !startPosRef.current) return;
     const canvas = canvasRef.current;
     if (!canvas) return;
 
-    // Use client coordinates directly for reliable tracking
+    // Pointer events cover mouse, touch and pen; pointer capture keeps events on the canvas.
     const x = e.clientX;
     const y = e.clientY;
 
@@ -228,11 +239,7 @@ export const WordSearchGame: React.FC<GameComponentProps> = ({ width, height, is
     renderCommonBackground(ctx, width, height, frameCountRef.current, visualAcuity);
 
     const size = gridSizeRef.current;
-    const topOffset = Math.max(70, height * 0.09);
-    const gridArea = Math.min(width * 0.6, height - topOffset - 60);
-    const cellSize = gridArea / size;
-    const gridX = (width - gridArea) / 2;
-    const gridY = topOffset;
+    const { topOffset, listBelow, gridArea, cellSize, gridX, gridY } = getLayout(width, height, size);
 
     // Info
     ctx.fillStyle = '#fff';
@@ -282,9 +289,10 @@ export const WordSearchGame: React.FC<GameComponentProps> = ({ width, height, is
       }
     }
 
-    // Word list (below grid)
-    const listX = Math.min(width - 150, gridX + gridArea + 20);
-    const listY = topOffset + 10;
+    // 词语列表：窄屏竖屏放在网格下方两列，其他情况放在网格右侧
+    const listX = listBelow ? gridX : Math.min(width - 140, gridX + gridArea + 20);
+    const listY = listBelow ? gridY + gridArea + 24 : topOffset + 10;
+    const chipW = listBelow ? Math.min(150, (width - 40) / 2) : 120;
     ctx.fillStyle = '#fff';
     ctx.font = `bold ${Math.min(18, width * 0.02)}px sans-serif`;
     ctx.textAlign = 'left';
@@ -294,23 +302,24 @@ export const WordSearchGame: React.FC<GameComponentProps> = ({ width, height, is
 
     wordsRef.current.forEach((word, i) => {
       const found = foundRef.current.some(f => f.word === word);
-      const wy = listY + 30 + i * 35;
+      const wx = listBelow ? listX + (i % 2) * (chipW + 8) : listX;
+      const wy = listBelow ? listY + 26 + Math.floor(i / 2) * 34 : listY + 30 + i * 35;
       ctx.fillStyle = found ? 'rgba(34, 197, 94, 0.45)' : 'rgba(255,255,255,0.18)';
       ctx.beginPath();
-      ctx.roundRect(listX, wy - 12, 120, 28, 6);
+      ctx.roundRect(wx, wy - 12, chipW, 28, 6);
       ctx.fill();
 
       ctx.fillStyle = found ? '#4ade80' : '#f1f5f9';
       ctx.font = `bold ${Math.min(18, width * 0.02)}px sans-serif`;
       ctx.textAlign = 'left';
-      ctx.fillText(`${found ? '✅' : '⬜'} ${word}`, listX + 8, wy + 6);
+      ctx.fillText(`${found ? '✅' : '⬜'} ${word}`, wx + 8, wy + 6);
     });
 
     // Hint
     ctx.fillStyle = 'rgba(255,255,255,0.4)';
     ctx.font = `${Math.min(14, width * 0.016)}px sans-serif`;
     ctx.textAlign = 'center';
-    ctx.fillText('拖拽选择隐藏在方格中的词语', width / 2, gridY + gridArea + 20);
+    ctx.fillText('拖拽选择隐藏在方格中的词语', width / 2, listBelow ? height - 12 : gridY + gridArea + 20);
 
     // All found
     if (foundRef.current.length === wordsRef.current.length && wordsRef.current.length > 0) {
@@ -344,22 +353,13 @@ export const WordSearchGame: React.FC<GameComponentProps> = ({ width, height, is
     return () => { if (requestRef.current) cancelAnimationFrame(requestRef.current); };
   }, [isPlaying, animate]);
 
-  // Document-level mouse events for reliable drag tracking
-  useEffect(() => {
-    const onMouseMove = (e: MouseEvent) => handlePointerMove(e);
-    const onMouseUp = () => handlePointerUp();
-    document.addEventListener('mousemove', onMouseMove);
-    document.addEventListener('mouseup', onMouseUp);
-    return () => {
-      document.removeEventListener('mousemove', onMouseMove);
-      document.removeEventListener('mouseup', onMouseUp);
-    };
-  }, [handlePointerMove, handlePointerUp]);
-
   return (
     <canvas
       ref={canvasRef}
       onPointerDown={handlePointerDown}
+      onPointerMove={handlePointerMove}
+      onPointerUp={handlePointerUp}
+      onPointerCancel={handlePointerUp}
       style={{ touchAction: 'none' }}
       className="block cursor-pointer"
     />

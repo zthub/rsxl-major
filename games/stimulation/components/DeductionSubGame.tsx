@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { playSound } from '../../../utils/gameUtils';
+import { playRecordedSpeech } from '../../../utils/speechAudio';
 import { BumperCar3D } from './PlacementAssets';
 
 interface Animal { id: string; name: string; icon: string; clue: string; targetId: string; }
@@ -31,42 +32,8 @@ export const DeductionSubGame: React.FC<{ difficulty: string; onComplete: (s: nu
     const [touchPos, setTouchPos] = useState({ x: 0, y: 0 });
     const dragStartPos = useRef({ x: 0, y: 0 });
     const audioUnlocked = useRef(false);
-    const [rvReady, setRvReady] = useState(false);
 
-    // 检测 ResponsiveVoice 是否已加载
-    useEffect(() => {
-        const checkRV = () => {
-            if (typeof (window as any).responsiveVoice !== 'undefined') {
-                const rv = (window as any).responsiveVoice;
-                if (rv.voiceSupport && rv.voiceSupport()) {
-                    setRvReady(true);
-                    console.log('✅ ResponsiveVoice 已就绪');
-                    return true;
-                }
-            }
-            return false;
-        };
-
-        // 立即检查
-        if (checkRV()) return;
-
-        // 每隔 200ms 检查一次，最多等待 5 秒
-        let attempts = 0;
-        const maxAttempts = 25;
-        const interval = setInterval(() => {
-            attempts++;
-            if (checkRV() || attempts >= maxAttempts) {
-                clearInterval(interval);
-                if (attempts >= maxAttempts && !rvReady) {
-                    console.warn('⚠️ ResponsiveVoice 未能加载');
-                }
-            }
-        }, 200);
-
-        return () => clearInterval(interval);
-    }, []);
-
-    // V16 - 强化移动端语音初始化
+    // V16 - 强化移动端语音初始化（仅作为 MP3 播放失败时的兜底）
     useEffect(() => {
         const unlock = () => {
             if (audioUnlocked.current) return;
@@ -113,105 +80,44 @@ export const DeductionSubGame: React.FC<{ difficulty: string; onComplete: (s: nu
         };
     }, []);
 
+    // 兜底：仅在预录音频不可用时使用原生 TTS
+    const speakNative = useCallback((t: string) => {
+        if (!('speechSynthesis' in window)) return;
+        try {
+            window.speechSynthesis.cancel();
+            const utterance = new SpeechSynthesisUtterance(t);
+            utterance.lang = 'zh-CN';
+            utterance.rate = 1.0;
+            utterance.volume = 1.0;
+            utterance.pitch = 1.0;
+
+            const voices = window.speechSynthesis.getVoices();
+            const zhVoice = voices.find(v =>
+                v.lang === 'zh-CN' ||
+                v.lang === 'zh-TW' ||
+                v.lang.startsWith('zh') ||
+                v.name.toLowerCase().includes('chinese') ||
+                v.name.toLowerCase().includes('mandarin')
+            );
+            if (zhVoice) utterance.voice = zhVoice;
+
+            utterance.onerror = () => console.warn('Speech Synthesis 播放失败，文本已显示在界面上');
+            window.speechSynthesis.speak(utterance);
+            audioUnlocked.current = true;
+        } catch (e) {
+            console.warn('Speech Synthesis 失败:', e);
+        }
+    }, []);
+
     const speak = useCallback((t: string) => {
-        console.log('🔊 speak 被调用:', t);
-        console.log('ResponsiveVoice 状态:', {
-            defined: typeof (window as any).responsiveVoice !== 'undefined',
-            ready: rvReady,
-            speechSynthesis: 'speechSynthesis' in window
-        });
-
-        // 方案1: 尝试使用 ResponsiveVoice（移动端兼容性更好）
-        if (rvReady && typeof (window as any).responsiveVoice !== 'undefined') {
-            try {
-                const rv = (window as any).responsiveVoice;
-                // 取消当前播放
-                if (rv.isPlaying()) {
-                    rv.cancel();
-                }
-                // 使用中文语音播放
-                rv.speak(t, "Chinese Female", {
-                    pitch: 1,
-                    rate: 1,
-                    volume: 1,
-                    onstart: () => console.log('✅ ResponsiveVoice 开始播放:', t),
-                    onend: () => console.log('✅ ResponsiveVoice 播放完成'),
-                    onerror: (e: any) => console.error('❌ ResponsiveVoice 错误:', e)
-                });
-                audioUnlocked.current = true;
-                console.log('✅ 使用 ResponsiveVoice 播放');
-                return;
-            } catch (e) {
-                console.warn('⚠️ ResponsiveVoice 失败，尝试降级:', e);
-            }
-        } else if (typeof (window as any).responsiveVoice !== 'undefined') {
-            console.warn('⚠️ ResponsiveVoice 存在但未就绪，rvReady=', rvReady);
+        // 主方案：播放预录 MP3（移动端浏览器 / WebView 均可靠）
+        if (playRecordedSpeech(t, () => speakNative(t))) {
+            console.log('✅ 使用预录语音播放:', t);
+            return;
         }
-
-        // 方案2: 降级到原生 Speech Synthesis
-        if ('speechSynthesis' in window) {
-            try {
-                console.log('📢 尝试使用 Speech Synthesis');
-                // 强制取消之前的语音（同步）
-                window.speechSynthesis.cancel();
-
-                // 立即创建并播放语音（必须同步）
-                const utterance = new SpeechSynthesisUtterance(t);
-                utterance.lang = 'zh-CN';
-                utterance.rate = 1.0;
-                utterance.volume = 1.0;
-                utterance.pitch = 1.0;
-
-                // 获取中文语音
-                let voices = window.speechSynthesis.getVoices();
-                console.log('📋 可用语音数量:', voices.length);
-
-                if (voices.length === 0) {
-                    console.warn('⚠️ 语音列表为空，使用默认语音');
-                } else {
-                    const zhVoice = voices.find(v =>
-                        v.lang === 'zh-CN' ||
-                        v.lang === 'zh-TW' ||
-                        v.lang.startsWith('zh') ||
-                        v.name.toLowerCase().includes('chinese') ||
-                        v.name.toLowerCase().includes('mandarin')
-                    );
-                    if (zhVoice) {
-                        utterance.voice = zhVoice;
-                        console.log('✅ 使用语音:', zhVoice.name);
-                    } else {
-                        console.log('⚠️ 未找到中文语音，使用默认语音');
-                    }
-                }
-
-                utterance.onerror = (e) => {
-                    console.error('❌ Speech Synthesis 错误:', e);
-                };
-
-                utterance.onstart = () => {
-                    console.log('✅ Speech Synthesis 开始播放:', t);
-                };
-
-                utterance.onend = () => {
-                    console.log('✅ Speech Synthesis 播放完成');
-                };
-
-                // ⚠️ 关键：立即同步播放
-                window.speechSynthesis.speak(utterance);
-                audioUnlocked.current = true;
-                console.log('✅ 使用 Speech Synthesis 播放');
-                return;
-            } catch (e) {
-                console.error('❌ Speech Synthesis 失败:', e);
-            }
-        } else {
-            console.warn('❌ Speech Synthesis 不支持');
-        }
-
-        // 方案3: 终极降级 - 显示文本提示（至少让用户知道内容）
-        console.warn('⚠️ 所有语音方案均不可用，显示文本提示:', t);
-        // 文本已经通过 setActive 显示在界面上，这里只记录日志
-    }, [rvReady]);
+        // 兜底：未知文本使用原生 TTS
+        speakNative(t);
+    }, [speakNative]);
 
     const generate = useCallback(() => {
         const count = difficulty === 'Easy' ? 2 : difficulty === 'Medium' ? 3 : 4;
@@ -408,7 +314,7 @@ export const DeductionSubGame: React.FC<{ difficulty: string; onComplete: (s: nu
 
             {/* Debug Version Tag */}
             {/* Debug Version Tag */}
-            <div className="absolute bottom-1 right-1 text-[8px] text-white/10 select-none">v22</div>
+            <div className="absolute bottom-1 right-1 text-[8px] text-white/10 select-none">v23</div>
         </div>
     );
 };

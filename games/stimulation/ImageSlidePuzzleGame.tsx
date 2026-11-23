@@ -18,6 +18,31 @@ function clamp(n: number, min: number, max: number) {
   return Math.max(min, Math.min(max, n));
 }
 
+// 拼图块右下角的数字标记，是否绘制由 showNumbers 开关控制
+function drawTileNumber(
+  ctx: CanvasRenderingContext2D,
+  label: number,
+  x: number,
+  y: number,
+  w: number,
+  isEmpty: boolean,
+) {
+  const badgeSize = Math.max(18, w * 0.28);
+  const bx = x + w - badgeSize / 2 - 6;
+  const by = y + w - badgeSize / 2 - 6;
+  ctx.save();
+  ctx.fillStyle = isEmpty ? 'rgba(255,255,255,0.12)' : 'rgba(0,0,0,0.35)';
+  ctx.beginPath();
+  ctx.arc(bx, by, badgeSize / 2, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = isEmpty ? 'rgba(255,255,255,0.55)' : 'rgba(255,255,255,0.95)';
+  ctx.font = `900 ${Math.max(12, badgeSize * 0.48)}px ui-sans-serif, system-ui, -apple-system`;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(String(label), bx, by);
+  ctx.restore();
+}
+
 const IMAGE_BASE_PATH = '/images/image-slide-puzzle';
 
 // 50 张本地素材，与 SOURCES.md 一一对应；新增图片请同步维护该清单
@@ -154,6 +179,7 @@ export const ImageSlidePuzzleGame: React.FC<GameComponentProps> = ({ width, heig
   const [completedLevels, setCompletedLevels] = useState<number[]>(() => initial.completed);
   const [showLevelSelect, setShowLevelSelect] = useState(false);
   const [completed, setCompleted] = useState(false);
+  const [showNumbers, setShowNumbers] = useState(false); // 图片块数字默认隐藏
   const isMobile = Math.min(width, height) <= 600;
 
   const tilesRef = useRef<number[]>([]);
@@ -229,18 +255,6 @@ export const ImageSlidePuzzleGame: React.FC<GameComponentProps> = ({ width, heig
         tctx.strokeStyle = 'rgba(255,255,255,0.18)';
         tctx.lineWidth = 2;
         tctx.stroke();
-
-        const label = 9;
-        const badgeSize = Math.max(18, w * 0.28);
-        tctx.fillStyle = 'rgba(255,255,255,0.12)';
-        tctx.beginPath();
-        tctx.arc(w - badgeSize / 2 - 6, w - badgeSize / 2 - 6, badgeSize / 2, 0, Math.PI * 2);
-        tctx.fill();
-        tctx.fillStyle = 'rgba(255,255,255,0.55)';
-        tctx.font = `900 ${Math.max(12, badgeSize * 0.48)}px ui-sans-serif, system-ui, -apple-system`;
-        tctx.textAlign = 'center';
-        tctx.textBaseline = 'middle';
-        tctx.fillText(String(label), w - badgeSize / 2 - 6, w - badgeSize / 2 - 6);
       } else {
         tctx.save();
         tctx.beginPath();
@@ -270,18 +284,6 @@ export const ImageSlidePuzzleGame: React.FC<GameComponentProps> = ({ width, heig
         tctx.beginPath();
         tctx.roundRect(0, 0, w, w, 14);
         tctx.stroke();
-
-        const label = idx + 1;
-        const badgeSize = Math.max(18, w * 0.28);
-        tctx.fillStyle = 'rgba(0,0,0,0.35)';
-        tctx.beginPath();
-        tctx.arc(w - badgeSize / 2 - 6, w - badgeSize / 2 - 6, badgeSize / 2, 0, Math.PI * 2);
-        tctx.fill();
-        tctx.fillStyle = 'rgba(255,255,255,0.95)';
-        tctx.font = `900 ${Math.max(12, badgeSize * 0.48)}px ui-sans-serif, system-ui, -apple-system`;
-        tctx.textAlign = 'center';
-        tctx.textBaseline = 'middle';
-        tctx.fillText(String(label), w - badgeSize / 2 - 6, w - badgeSize / 2 - 6);
       }
 
       caches.push(tileCanvas);
@@ -471,6 +473,7 @@ export const ImageSlidePuzzleGame: React.FC<GameComponentProps> = ({ width, heig
           const cacheIdx = val === 0 ? 8 : val - 1;
           if (caches[cacheIdx]) {
             ctx.drawImage(caches[cacheIdx], drawX, drawY, w, w);
+            if (showNumbers) drawTileNumber(ctx, val === 0 ? 9 : val, drawX, drawY, w, val === 0);
           }
         } else {
           if (val === 0) {
@@ -482,19 +485,7 @@ export const ImageSlidePuzzleGame: React.FC<GameComponentProps> = ({ width, heig
             ctx.lineWidth = 2;
             ctx.stroke();
 
-            const label = 9;
-            const badgeSize = Math.max(18, w * 0.28);
-            ctx.save();
-            ctx.fillStyle = 'rgba(255,255,255,0.12)';
-            ctx.beginPath();
-            ctx.arc(drawX + w - badgeSize / 2 - 6, drawY + w - badgeSize / 2 - 6, badgeSize / 2, 0, Math.PI * 2);
-            ctx.fill();
-            ctx.fillStyle = 'rgba(255,255,255,0.55)';
-            ctx.font = `900 ${Math.max(12, badgeSize * 0.48)}px ui-sans-serif, system-ui, -apple-system`;
-            ctx.textAlign = 'center';
-            ctx.textBaseline = 'middle';
-            ctx.fillText(String(label), drawX + w - badgeSize / 2 - 6, drawY + w - badgeSize / 2 - 6);
-            ctx.restore();
+            if (showNumbers) drawTileNumber(ctx, 9, drawX, drawY, w, true);
             continue;
           }
 
@@ -528,21 +519,7 @@ export const ImageSlidePuzzleGame: React.FC<GameComponentProps> = ({ width, heig
           ctx.roundRect(drawX, drawY, w, w, 14);
           ctx.stroke();
 
-          const label = val;
-          const badgeSize = Math.max(18, w * 0.28);
-          const bx = drawX + w - badgeSize / 2 - 6;
-          const by = drawY + w - badgeSize / 2 - 6;
-          ctx.save();
-          ctx.fillStyle = 'rgba(0,0,0,0.35)';
-          ctx.beginPath();
-          ctx.arc(bx, by, badgeSize / 2, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.fillStyle = 'rgba(255,255,255,0.95)';
-          ctx.font = `900 ${Math.max(12, badgeSize * 0.48)}px ui-sans-serif, system-ui, -apple-system`;
-          ctx.textAlign = 'center';
-          ctx.textBaseline = 'middle';
-          ctx.fillText(String(label), bx, by);
-          ctx.restore();
+          if (showNumbers) drawTileNumber(ctx, val, drawX, drawY, w, false);
         }
       }
     }
@@ -610,7 +587,7 @@ export const ImageSlidePuzzleGame: React.FC<GameComponentProps> = ({ width, heig
     }
 
     requestRef.current = requestAnimationFrame(animate);
-  }, [width, height, visualAcuity, levelId, completed]);
+  }, [width, height, visualAcuity, levelId, completed, showNumbers]);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -673,7 +650,7 @@ export const ImageSlidePuzzleGame: React.FC<GameComponentProps> = ({ width, heig
         className="block touch-none cursor-pointer"
       />
 
-      {/* HUD (mobile: only show level select to avoid overlap) */}
+      {/* HUD */}
       <div className="absolute top-16 md:top-20 right-12 md:right-28 z-10 pointer-events-auto flex items-center gap-2">
         {!isMobile && (
           <div className="px-3 py-1.5 rounded-full bg-black/35 text-white text-xs md:text-sm font-semibold backdrop-blur">
@@ -685,6 +662,12 @@ export const ImageSlidePuzzleGame: React.FC<GameComponentProps> = ({ width, heig
           className="px-3 py-1.5 rounded-full bg-white/90 hover:bg-white text-slate-800 text-xs md:text-sm font-black shadow"
         >
           选关
+        </button>
+        <button
+          onClick={() => setShowNumbers((v) => !v)}
+          className="px-3 py-1.5 rounded-full bg-white/90 hover:bg-white text-slate-800 text-xs md:text-sm font-black shadow"
+        >
+          {showNumbers ? '隐藏数字' : '显示数字'}
         </button>
       </div>
 

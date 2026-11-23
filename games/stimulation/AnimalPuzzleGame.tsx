@@ -3,6 +3,7 @@ import { GameComponentProps } from '../../types';
 import { renderCommonBackground } from '../../utils/visualRendering';
 import { playSound } from '../../utils/gameUtils';
 import { ANIMAL_LEVELS, AnimalPuzzlePartDef } from './animalPuzzleLevels';
+import { ChevronDown, X } from 'lucide-react';
 
 // --- 类型定义 ---
 interface PuzzlePart extends AnimalPuzzlePartDef {
@@ -42,31 +43,37 @@ export const AnimalPuzzleGame: React.FC<GameComponentProps> = ({ width, height, 
     const visualAcuity = localStorage.getItem('visualAcuity') || '0.2-0.4';
 
     const [currentLevelIdx, setCurrentLevelIdx] = useState(0);
+    const [showLevelPicker, setShowLevelPicker] = useState(false);
     const partsRef = useRef<PuzzlePart[]>([]);
     const [completed, setCompleted] = useState(false);
     const initializedRef = useRef(false); // Track if game has been initialized
 
-    // 布局参数：手机端缩窄侧栏，给主舞台留出足够空间
+    // 布局参数：同时考虑窄屏（竖屏手机）和矮屏（横屏手机），避免零件被挤出画布
     const isNarrow = width < 640;
-    const sidebarWidth = isNarrow ? Math.max(140, width * 0.36) : Math.max(280, width * 0.34);
-    const trayScale = isNarrow ? TRAY_SCALE_NARROW : TRAY_SCALE_DESKTOP;
+    const isShort = height < 520;
+    const topInset = isShort ? 56 : (isNarrow ? 76 : 88);
+    const stageHeight = Math.max(120, height - topInset);
+    const sidebarWidth = isShort
+        ? Math.max(188, width * 0.3)
+        : isNarrow ? Math.max(140, width * 0.36) : Math.max(280, width * 0.34);
+    const trayScale = isNarrow && !isShort ? TRAY_SCALE_NARROW : TRAY_SCALE_DESKTOP;
     const mainWidth = width - sidebarWidth;
-    const animalScale = Math.min(mainWidth * 0.82, height * 0.62) / 210;
+    const animalScale = Math.min(mainWidth * 0.78, stageHeight * 0.6) / 210;
     const animalX = mainWidth / 2;
-    const animalY = height / 2;
+    const animalY = topInset + stageHeight / 2;
 
-    // 参考图与零件托盘
-    const refSize = Math.min(sidebarWidth * 0.42, height * 0.16);
-    const refY = Math.max(refSize + (isNarrow ? 140 : 92), height * (isNarrow ? 0.23 : 0.16));
+    // 参考图与零件托盘：矮屏时压缩参考图并把标签放到上方，给托盘留出完整高度
+    const refSize = Math.min(sidebarWidth * (isShort ? 0.3 : 0.42), stageHeight * (isShort ? 0.13 : 0.16));
+    const refY = topInset + refSize + (isShort ? 18 : 36);
     const refScale = Math.min(animalScale * 0.5, refSize / 130);
-    const trayTop = refY + refSize + 34;
+    const trayTop = refY + refSize + (isShort ? 16 : 34);
 
     const initLevel = useCallback(() => {
         const level = ANIMAL_LEVELS[currentLevelIdx];
-        const cols = sidebarWidth >= 300 ? 2 : 1;
+        const cols = sidebarWidth >= (isShort ? 170 : 300) ? 2 : 1;
         const rows = Math.max(1, Math.ceil(level.parts.length / cols));
         const cellW = sidebarWidth / cols;
-        const cellH = Math.max(52, (height - trayTop - 16) / rows);
+        const cellH = Math.max(24, (height - trayTop - 8) / rows);
 
         partsRef.current = level.parts.map((p, i) => {
             const x = mainWidth + ((i % cols) + 0.5) * cellW;
@@ -82,7 +89,7 @@ export const AnimalPuzzleGame: React.FC<GameComponentProps> = ({ width, height, 
             };
         });
         setCompleted(false);
-    }, [currentLevelIdx, height, mainWidth, sidebarWidth, trayTop]);
+    }, [currentLevelIdx, height, isShort, mainWidth, sidebarWidth, trayTop]);
 
     // Init - 首次启动或关卡切换时初始化
     useEffect(() => {
@@ -146,7 +153,8 @@ export const AnimalPuzzleGame: React.FC<GameComponentProps> = ({ width, height, 
     const handlePointerUp = () => {
         let anyChange = false;
         let allLocked = true;
-        const snapDistance = Math.max(56, 34 * animalScale);
+        // 放大吸附判定范围，提升放置容错率（零件只需靠近目标即可自动入位）
+        const snapDistance = Math.max(72, 48 * animalScale);
 
         partsRef.current.forEach(p => {
             if (p.isDragging) {
@@ -215,7 +223,7 @@ export const AnimalPuzzleGame: React.FC<GameComponentProps> = ({ width, height, 
 
         ctx.fillStyle = '#fff'; ctx.font = 'bold 14px sans-serif'; ctx.textAlign = 'center';
         ctx.shadowColor = 'black'; ctx.shadowBlur = 4;
-        ctx.fillText('目标', refX, refY + refSize + 20);
+        ctx.fillText('目标', refX, isShort ? refY - refSize - 10 : refY + refSize + 20);
         ctx.shadowBlur = 0;
 
         // 4. 绘制左侧主操作区的动物 (缺损状态)
@@ -225,21 +233,7 @@ export const AnimalPuzzleGame: React.FC<GameComponentProps> = ({ width, height, 
         drawScaled(ctx, level.drawBase, animalX, animalY, animalScale);
         ctx.restore();
 
-        // 缺损部位提示：默认完全不显示（底板只呈现底图应有的部分）。
-        // 只有当某个零件正被拖动、且已靠近它在底板上的目标位置时，才显示该位置的半透明影子用于对准。
-        const hintDistance = Math.max(96, 104 * animalScale);
-        partsRef.current.forEach(p => {
-            if (p.isLocked || !p.isDragging) return;
-            const targetScreenX = animalX + p.targetX * animalScale;
-            const targetScreenY = animalY + p.targetY * animalScale;
-            if (Math.hypot(p.currentX - targetScreenX, p.currentY - targetScreenY) > hintDistance) return;
-            ctx.save();
-            ctx.globalAlpha = 0.3;
-            drawScaled(ctx, p.draw, animalX, animalY, animalScale, p.targetX, p.targetY);
-            ctx.restore();
-        });
-
-        // 5. 绘制拼图部件
+        // 5. 绘制拼图部件（拖动时不再显示目标位置的提示影子，由玩家参照右侧目标图自行拖放）
         partsRef.current.forEach(p => {
             ctx.save();
             // 阴影和高亮，增加立体感，防背景吞没
@@ -273,7 +267,7 @@ export const AnimalPuzzleGame: React.FC<GameComponentProps> = ({ width, height, 
         }
 
         requestRef.current = requestAnimationFrame(animate);
-    }, [width, height, visualAcuity, currentLevelIdx, completed, mainWidth, sidebarWidth, trayScale, animalX, animalY, animalScale, refSize, refY, refScale]);
+    }, [width, height, visualAcuity, currentLevelIdx, completed, isShort, mainWidth, sidebarWidth, trayScale, animalX, animalY, animalScale, refSize, refY, refScale]);
 
     // 设置Canvas高DPI支持
     useEffect(() => {
@@ -303,14 +297,69 @@ export const AnimalPuzzleGame: React.FC<GameComponentProps> = ({ width, height, 
         return () => { if (requestRef.current) cancelAnimationFrame(requestRef.current); };
     }, [isPlaying, animate]);
 
+    const currentLevel = ANIMAL_LEVELS[currentLevelIdx];
+
     return (
-        <canvas
-            ref={canvasRef}
-            onPointerDown={handlePointerDown}
-            onPointerMove={handlePointerMove}
-            onPointerUp={handlePointerUp}
-            onPointerLeave={handlePointerUp}
-            className="block touch-none cursor-move"
-        />
+        <div className="relative w-full h-full">
+            <canvas
+                ref={canvasRef}
+                onPointerDown={handlePointerDown}
+                onPointerMove={handlePointerMove}
+                onPointerUp={handlePointerUp}
+                onPointerLeave={handlePointerUp}
+                className="block touch-none cursor-move"
+            />
+
+            {/* 关卡选择入口 */}
+            <button
+                type="button"
+                onClick={() => setShowLevelPicker(true)}
+                className="absolute bottom-3 left-3 z-10 flex items-center gap-2 rounded-full bg-white/90 px-4 py-2 text-sm font-bold text-slate-700 shadow-lg backdrop-blur-sm transition-all hover:bg-white active:scale-95"
+            >
+                <span>第 {currentLevelIdx + 1} 关 · {currentLevel.name}</span>
+                <ChevronDown className="w-4 h-4" />
+            </button>
+
+            {showLevelPicker && (
+                <div className="absolute inset-0 z-20 flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm">
+                    <div className="flex max-h-full w-full max-w-2xl flex-col rounded-3xl bg-white p-5 shadow-2xl">
+                        <div className="mb-4 flex items-center justify-between">
+                            <div>
+                                <h3 className="text-lg font-bold text-slate-800">选择关卡</h3>
+                                <p className="text-xs text-slate-500">共 {ANIMAL_LEVELS.length} 关，点击任意图案开始</p>
+                            </div>
+                            <button
+                                type="button"
+                                onClick={() => setShowLevelPicker(false)}
+                                className="rounded-full bg-slate-100 p-2 text-slate-600 hover:bg-slate-200"
+                                aria-label="关闭关卡选择"
+                            >
+                                <X className="w-5 h-5" />
+                            </button>
+                        </div>
+                        <div className="grid grid-cols-3 gap-2 overflow-y-auto p-1 sm:grid-cols-4 md:grid-cols-6">
+                            {ANIMAL_LEVELS.map((level, idx) => (
+                                <button
+                                    key={`${idx}-${level.name}`}
+                                    type="button"
+                                    onClick={() => {
+                                        setCurrentLevelIdx(idx);
+                                        setShowLevelPicker(false);
+                                    }}
+                                    className={`flex flex-col items-center gap-1 rounded-2xl border-2 px-1 py-3 text-center transition-all active:scale-95 ${
+                                        idx === currentLevelIdx
+                                            ? 'border-brand-blue bg-brand-blue/10 text-brand-blue'
+                                            : 'border-slate-200 bg-slate-50 text-slate-700 hover:border-brand-blue hover:bg-white'
+                                    }`}
+                                >
+                                    <span className="text-xs font-bold text-slate-400">第 {idx + 1} 关</span>
+                                    <span className="text-sm font-bold">{level.name}</span>
+                                </button>
+                            ))}
+                        </div>
+                    </div>
+                </div>
+            )}
+        </div>
     );
 };

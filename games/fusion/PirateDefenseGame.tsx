@@ -138,19 +138,32 @@ const clamp = (value: number, min: number, max: number) =>
 
 const getLayout = (width: number, height: number): Layout => {
     const narrow = width < 640;
-    const cannonY = height - (narrow ? 84 : 100);
-    const nearW = Math.min(width * (narrow ? 0.26 : 0.175), 196);
-    const farW = Math.max(44, nearW * 0.5);
-    const playTop = Math.max(narrow ? 148 : 156, height * 0.21);
-    const playBottom = cannonY - Math.max(100, nearW * SHIP_ASPECT * 0.5 + 62);
-    const treeW = clamp(width * 0.09, 56, 124);
+    // 手机横屏时高度很矮（如 812x375）：整体等比缩小，并压缩炮台上下的固定留白，
+    // 保证敌船仍有足够大的活动区间，不会因为固定像素下限挤成一条线。
+    const short = height < 480;
+    const compact = short ? clamp(height / 667, 0.58, 0.78) : 1;
+    const cannonY = height - (short ? Math.max(48, 66 * compact) : (narrow ? 84 : 100));
+    const nearW = Math.min(width * (narrow ? 0.26 : 0.175), 196) * compact;
+    const farW = Math.max(short ? 32 : 44, nearW * 0.5);
+    const playTop = short ? Math.max(76, 100 * compact) : Math.max(narrow ? 148 : 156, height * 0.21);
+    const lowerMargin = short
+        ? Math.max(46, nearW * SHIP_ASPECT * 0.5 + 26)
+        : Math.max(100, nearW * SHIP_ASPECT * 0.5 + 62);
+    const playBottom = cannonY - lowerMargin;
+    const treeW = short
+        ? clamp(width * 0.09 * compact, 40, 88)
+        : clamp(width * 0.09, 56, 124);
     const treeH = treeW * TREE_ASPECT;
     const treeOffset = Math.max(treeW * 0.62 + 22, nearW * 0.78);
-    const baseW = clamp(width * 0.125, 78, 164);
+    const baseW = short
+        ? clamp(width * 0.125 * compact, 56, 112)
+        : clamp(width * 0.125, 78, 164);
     const baseH = baseW * CANNON_BASE_ASPECT;
-    const barrelW = clamp(width * 0.11, 84, 146);
+    const barrelW = short
+        ? clamp(width * 0.11 * compact, 58, 100)
+        : clamp(width * 0.11, 84, 146);
     const barrelH = barrelW * CANNON_BARREL_ASPECT;
-    const crosshairW = narrow ? 52 : 66;
+    const crosshairW = short ? 40 : (narrow ? 52 : 66);
     return {
         narrow,
         width,
@@ -164,16 +177,16 @@ const getLayout = (width: number, height: number): Layout => {
         treeW,
         treeH,
         treeOffset,
-        treeY: cannonY + 16 - treeH / 2,
+        treeY: cannonY + (short ? 8 : 16) - treeH / 2,
         baseW,
         baseH,
         barrelW,
         barrelH,
         crosshairW,
-        beadW: narrow ? 10 : 13,
-        ballW: narrow ? 22 : 28,
+        beadW: short ? 8 : (narrow ? 10 : 13),
+        ballW: short ? 16 : (narrow ? 22 : 28),
         islandRx: Math.min(width * 0.44, 560),
-        islandRy: clamp(width * 0.032, 22, 46),
+        islandRy: short ? clamp(height * 0.04, 14, 24) : clamp(width * 0.032, 22, 46),
     };
 };
 

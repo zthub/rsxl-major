@@ -6,6 +6,14 @@ import { ArrowLeft, RefreshCw, Play, Pause, Target as TargetIcon, Home, Maximize
 import { GameRegistry } from '../games/registry';
 import { BackgroundSettingsOverlay } from '../components/BackgroundSettingsOverlay';
 import { useGameMusic, useMusicMute, unlockGameAudio } from '../utils/gameAudio';
+import {
+  canLockOrientation,
+  enterLandscapeFullscreen,
+  exitGameFullscreen,
+  isMobileOrTablet,
+  requestGameFullscreen,
+  shouldAutoLandscape,
+} from '../utils/gameFullscreen';
 
 // 时间格式化工具 (MM:SS)
 const formatTime = (seconds: number) => {
@@ -62,13 +70,10 @@ export const GamePlayer: React.FC = () => {
   const isVideoPlayer = moduleId === 'grating-player';
   const isRDSGame = gameId === 'g4-3'; // 融合之E字表
 
-  // Check if this is a mobile device
-  const isMobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent) ||
-    (window.innerWidth <= 768);
-
-  // Games that should not use fullscreen on mobile (g2-6: 俄罗斯方块新, g2-7: 动物消消乐, g2-8: 拆炸弹, g2-9: 保护小鸡, g3-1: 红蓝俄罗斯方块)
-  const gamesWithoutFullscreenOnMobile = ['g2-5', 'g2-6', 'g2-7', 'g2-8', 'g2-9', 'g3-1', 'g4-4', 'g4-5'];
-  const shouldUseFullscreen = !(isMobile && gamesWithoutFullscreenOnMobile.includes(gameId || ''));
+  // 手机/平板默认横屏全屏；例外游戏在 utils/gameFullscreen.ts 中统一维护
+  const isMobileOrTabletDevice = isMobileOrTablet();
+  const autoLandscape = shouldAutoLandscape(gameId);
+  const shouldUseFullscreen = !isMobileOrTabletDevice || autoLandscape;
 
   // Determine Game Duration
   // 默认没有时间限制 (0)，表示无限模式
@@ -99,38 +104,24 @@ export const GamePlayer: React.FC = () => {
 
   // 关键：用于强制重置游戏组件的 Key
   const [restartKey, setRestartKey] = useState(0);
+  const [showRotateHint, setShowRotateHint] = useState(false);
 
   const [ammo, setAmmo] = useState(20); // Specific to shooter
 
-  // 进入全屏模式的函数
-  const enterFullscreen = () => {
-    const element = document.documentElement;
-    if (element.requestFullscreen) {
-      element.requestFullscreen().catch((err) => {
-        console.log('无法进入全屏模式:', err);
-      });
-    } else if ((element as any).webkitRequestFullscreen) {
-      // Safari
-      (element as any).webkitRequestFullscreen();
-    } else if ((element as any).msRequestFullscreen) {
-      // IE/Edge
-      (element as any).msRequestFullscreen();
+  // 进入全屏：手机/平板默认横屏全屏；不支持锁方向的浏览器（如 iOS Safari）提示用户旋转
+  const enterFullscreen = async () => {
+    if (autoLandscape) {
+      await enterLandscapeFullscreen();
+      if (!canLockOrientation()) setShowRotateHint(true);
+      return;
     }
+    await requestGameFullscreen();
   };
 
-  // 退出全屏模式的函数
+  // 退出全屏并解除方向锁定
   const exitFullscreen = () => {
-    if (document.exitFullscreen) {
-      document.exitFullscreen().catch((err) => {
-        console.log('无法退出全屏模式:', err);
-      });
-    } else if ((document as any).webkitExitFullscreen) {
-      // Safari
-      (document as any).webkitExitFullscreen();
-    } else if ((document as any).msExitFullscreen) {
-      // IE/Edge
-      (document as any).msExitFullscreen();
-    }
+    void exitGameFullscreen();
+    setShowRotateHint(false);
   };
 
   // Handle Resize - 添加 orientationchange 事件以支持手机横屏
@@ -326,11 +317,7 @@ export const GamePlayer: React.FC = () => {
           {/* 全屏按钮 */}
           {!showStartModal && !gameOver && (
             <button 
-              onClick={() => {
-                if (!document.fullscreenElement) {
-                  document.documentElement.requestFullscreen();
-                }
-              }} 
+              onClick={() => { void enterFullscreen(); }} 
               className="p-2 bg-slate-100 text-slate-600 rounded-full hover:bg-slate-200 transition-colors" 
               title="全屏模式"
             >
@@ -410,6 +397,12 @@ export const GamePlayer: React.FC = () => {
           </div>
         )}
       </div>
+
+      {showRotateHint && (
+        <div className="pointer-events-none absolute left-1/2 top-24 z-[130] -translate-x-1/2 rounded-full bg-black/70 px-4 py-2 text-xs font-medium text-white shadow-lg">
+          请横屏以获得最佳体验
+        </div>
+      )}
     </div>
   );
 }
