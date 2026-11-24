@@ -118,6 +118,7 @@ const GAME_TRACK_MAP: Record<string, MusicTrackId> = {
     'g1-9': 'happy-adventure',
     'g1-11': 'happy-adventure',
     'g1-14': 'happy-adventure',
+    'g1-32': 'happy-adventure',
     'g1-13': 'summer-sunday',
     'g1-27': 'summer-sunday',
     'g1-30': 'summer-sunday',
@@ -155,6 +156,32 @@ const GAME_TRACK_MAP: Record<string, MusicTrackId> = {
     // 融合视
     'g4-3': 'little-adventure',
     'g4-4': 'flowerbed-bounce',
+
+    // 疯狂吃豆人及之后新增：街机动作类
+    'g1-33': 'happy-adventure',
+    'g1-37': 'little-adventure',
+    'g1-43': 'happy-adventure',
+    'g1-39': 'summer-sunday',
+
+    // 疯狂吃豆人及之后新增：轻松/弹跳类
+    'g1-35': 'flowerbed-bounce',
+    'g1-36': 'sunny-picnic',
+    'g1-41': 'summer-sunday',
+
+    // 疯狂吃豆人及之后新增：观察/思考类
+    'g1-34': 'town-theme',
+    'g1-38': 'green-hills',
+    'g1-40': 'winter-synths',
+    'g1-42': 'green-hills',
+    'g1-44': 'bell-lullaby',
+
+    // 疯狂吃豆人及之后新增：融合视记忆/观察类
+    'g4-5': 'sunny-picnic',
+    'g4-6': 'happy-adventure',
+    'g4-7': 'little-adventure',
+    'g4-8': 'winter-synths',
+    'g4-9': 'happy-adventure',
+    'g4-10': 'green-hills',
 };
 
 export function resolveMusicTrack(

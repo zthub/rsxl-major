@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>猜颜色密码</title>
+
+    <!-- 👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻-->
+    <!-- Also uploaded the demo of this code in a gif : https://c.tenor.com/x8v1oNUOmg4AAAAd/tenor.gif-->
+    <!-- 👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻-->
+
+    <!-- 👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻-->
+    <!-- More html-css-js Games Calculators Games Cards Elements Projects on https://www.github.com/he-is-talha -->
+    <!-- 👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻-->
+
+    <link rel="icon" href="https://i.ibb.co/M6KTWnf/pic.jpg" />
+    <link rel="stylesheet" href="style.css" />
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700&display=swap" rel="stylesheet" />
+      <script>window.__GAME_CFG__={"touchPad":false};</script>
+    <script src="../grating-bridge.js"></script>
+  </head>
+  <body>
+    <div class="wrapper">
+      <div id="levelScreen" class="level-screen">
+        <div class="level-header">
+          <h1>猜颜色密码</h1>
+          <button type="button" id="helpBtnLevel" class="help-btn" title="玩法说明" aria-label="玩法说明">?</button>
+        </div>
+        <p>选择难度</p>
+        <div class="level-buttons">
+          <button type="button" data-level="easy" class="level-btn">
+            <span class="level-name">简单</span>
+            <span class="level-desc">4 颗 · 4 色 · 12 次机会</span>
+          </button>
+          <button type="button" data-level="medium" class="level-btn">
+            <span class="level-name">中等</span>
+            <span class="level-desc">4 颗 · 6 色 · 10 次机会</span>
+          </button>
+          <button type="button" data-level="hard" class="level-btn">
+            <span class="level-name">困难</span>
+            <span class="level-desc">5 颗 · 8 色 · 8 次机会</span>
+          </button>
+        </div>
+      </div>
+
+      <div id="gameScreen" class="game-screen hidden">
+        <header class="header">
+          <h1>猜颜色密码</h1>
+          <button type="button" id="helpBtnGame" class="help-btn" title="玩法说明" aria-label="玩法说明">?</button>
+          <span class="level-badge" id="levelBadge">简单</span>
+          <div class="header-actions">
+            <span class="guesses-left" id="guessesLeft">剩余次数： 12</span>
+            <button type="button" id="changeLevelBtn" class="btn btn-ghost">难度</button>
+            <button type="button" id="newGameBtn" class="btn">新游戏</button>
+          </div>
+        </header>
+
+        <main class="game-container">
+          <div id="secretRow" class="secret-row" aria-label="密码区"></div>
+          <div id="history" class="history" aria-label="猜测记录"></div>
+          <div class="current-area">
+            <div id="currentGuess" class="current-guess" aria-label="当前猜测"></div>
+            <div id="palette" class="palette" aria-label="颜色选择"></div>
+            <div class="actions">
+              <button type="button" id="clearBtn" class="btn btn-ghost">清空</button>
+              <button type="button" id="submitBtn" class="btn btn-large">提交</button>
+            </div>
+          </div>
+        </main>
+
+        <div id="resultOverlay" class="result-overlay hidden">
+          <div class="result-box">
+            <h2 id="resultTitle"></h2>
+            <p id="resultMsg"></p>
+            <div class="result-actions">
+              <button type="button" id="playAgainBtn" class="btn btn-large">再来一局</button>
+              <button type="button" id="changeLevelFromResultBtn" class="btn btn-ghost">切换难度</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="helpOverlay" class="help-overlay hidden" aria-hidden="true">
+      <div class="help-modal" role="dialog" aria-labelledby="helpTitle" aria-modal="true">
+        <div class="help-header">
+          <h2 id="helpTitle">玩法说明</h2>
+          <button type="button" id="helpClose" class="help-close" aria-label="关闭">&times;</button>
+        </div>
+        <div class="help-body">
+          <p>系统藏了一串颜色密码，颜色可以重复。你要在次数用完前把它猜出来。</p>
+          <ol>
+            <li>点击下方调色板里的颜色，按顺序填满上方的一行。</li>
+            <li>按<strong>提交</strong>后，右侧会出现提示点，告诉你这次猜得怎么样。</li>
+            <li>全部提示点都变成<strong>黑点</strong>时，就代表完全猜对，获得胜利。</li>
+          </ol>
+          <div class="feedback-legend">
+            <div class="legend-item">
+              <span class="legend-dot fb-peg black"></span>
+              <span><strong>黑点</strong>：颜色<em>和</em>位置都正确。</span>
+            </div>
+            <div class="legend-item">
+              <span class="legend-dot fb-peg white"></span>
+              <span><strong>白点</strong>：颜色正确，但位置不对。</span>
+            </div>
+            <div class="legend-item">
+              <span class="legend-dot fb-peg empty"></span>
+              <span><strong>空心点</strong>：这个位置没有匹配的颜色。</span>
+            </div>
+          </div>
+          <p class="tip-line">提示点只表示数量，不表示对应位置；先找出颜色，再调整顺序。</p>
+          <p>简单：4 颗 / 4 色 / 12 次；中等：4 颗 / 6 色 / 10 次；困难：5 颗 / 8 色 / 8 次。</p>
+        </div>
+      </div>
+    </div>
+
+    <script src="script.js"></script>
+  </body>
+</html>

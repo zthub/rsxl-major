@@ -340,7 +340,9 @@ export const GamePlayer: React.FC = () => {
             height={dimensions.height}
             isPlaying={isPlaying}
             onScore={(pts) => setScore(s => s + pts)}
+            onSetScore={(pts) => setScore(pts)}
             onGameOver={handleGameComponentGameOver}
+            onBackToList={goBack}
             onUpdateAmmo={setAmmo}
             gameId={gameId || ''}
           />

@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>国际象棋</title>
+
+    <!-- 👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻-->
+    <!-- Also uploaded the demo of this code in a gif : https://c.tenor.com/x8v1oNUOmg4AAAAd/tenor.gif-->
+    <!-- 👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻-->
+
+    <!-- 👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻-->
+    <!-- More html-css-js Games Calculators Games Cards Elements Projects on https://www.github.com/he-is-talha -->
+    <!-- 👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻-->
+
+    <link rel="icon" href="https://i.ibb.co/M6KTWnf/pic.jpg" />
+    <link rel="stylesheet" href="style.css" />
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700&display=swap" rel="stylesheet" />
+      <script>window.__GAME_CFG__={"touchPad":false};</script>
+    <script src="../grating-bridge.js"></script>
+  </head>
+  <body>
+    <div class="wrapper">
+      <!-- Mode selection screen -->
+      <div id="modeScreen" class="mode-screen">
+        <button type="button" class="rules-btn" aria-label="查看游戏规则">?</button>
+        <h1>国际象棋</h1>
+        <p>选择游戏模式</p>
+        <div class="mode-buttons">
+          <button type="button" id="vsFriendBtn" class="mode-btn">
+            <span class="mode-icon">👥</span>
+            双人对战
+          </button>
+          <button type="button" id="vsAiBtn" class="mode-btn">
+            <span class="mode-icon">🤖</span>
+            对战电脑
+          </button>
+        </div>
+      </div>
+
+      <!-- Game screen -->
+      <div id="gameScreen" class="game-screen hidden">
+        <header class="header">
+          <h1>国际象棋</h1>
+          <div class="game-info">
+            <span class="turn-label" id="turnLabel">白方走棋</span>
+            <span class="mode-badge" id="modeBadge">双人对战</span>
+            <button type="button" class="rules-btn" aria-label="查看游戏规则">?</button>
+            <button type="button" id="newGameBtn" class="btn">新游戏</button>
+            <button type="button" id="changeModeBtn" class="btn btn-ghost">切换模式</button>
+          </div>
+        </header>
+
+        <main class="game-container">
+          <div id="board" class="board"></div>
+          <div class="promotion-overlay hidden" id="promotionOverlay">
+            <p>选择兵升变的棋子：</p>
+            <div class="promotion-pieces" id="promotionPieces"></div>
+          </div>
+        </main>
+
+        <div id="gameOverOverlay" class="game-over-overlay hidden">
+          <div class="game-over-box">
+            <h2 id="gameOverTitle">将军！</h2>
+            <p id="gameOverMessage"></p>
+            <button type="button" id="playAgainBtn" class="btn btn-large">再来一局</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="rulesOverlay" class="rules-overlay hidden">
+        <div class="rules-box" role="dialog" aria-modal="true" aria-labelledby="rulesTitle">
+          <div class="rules-header">
+            <h2 id="rulesTitle">游戏规则</h2>
+            <button type="button" id="closeRulesBtn" class="rules-close" aria-label="关闭规则说明">×</button>
+          </div>
+          <div class="rules-content">
+            <h3>目标</h3>
+            <ul>
+              <li>把对方的王逼到无法逃脱将军的状态，即为将死，获得胜利。</li>
+              <li>轮到一方走棋但没有任何合法走法：被将军为将死，未被将军为和棋。</li>
+              <li>点击己方棋子后，棋盘会高亮显示它可以走到的格子，再点击目标格即可落子。</li>
+            </ul>
+
+            <h3>棋子走法</h3>
+            <ul>
+              <li><strong>王 ♔♚</strong>：每次向任意方向走一格，不能走到会被攻击的格子。</li>
+              <li><strong>后 ♕♛</strong>：沿直线或斜线走任意格数，不能越过其他棋子。</li>
+              <li><strong>车 ♖♜</strong>：沿横线或竖线走任意格数，不能越过其他棋子。</li>
+              <li><strong>象 ♗♝</strong>：沿斜线走任意格数，不能越过其他棋子。</li>
+              <li><strong>马 ♘♞</strong>：走“日”字形，可以越过其他棋子。</li>
+              <li><strong>兵 ♙♟</strong>：只能向前走一格，首次可走两格；吃子时走斜前方一格。</li>
+            </ul>
+
+            <h3>特殊规则</h3>
+            <ul>
+              <li><strong>王车易位</strong>：王和车都未移动且路径安全时，王可走两格，车同时跳到王的另一侧。</li>
+              <li><strong>吃过路兵</strong>：对方兵首次走两格并停在你旁边时，你可以像它只走一格一样吃掉它。</li>
+              <li><strong>兵升变</strong>：兵走到对方底线时，可选择升变为后、车、象或马。</li>
+            </ul>
+
+            <h3>模式说明</h3>
+            <ul>
+              <li><strong>双人对战</strong>：双方轮流在同一设备上走棋。</li>
+              <li><strong>对战电脑</strong>：你执白先走，电脑执黑自动应对。</li>
+            </ul>
+          </div>
+          <button type="button" id="rulesOkBtn" class="btn btn-large">知道了</button>
+        </div>
+      </div>
+    </div>
+
+    <script src="script.js"></script>
+  </body>
+</html>

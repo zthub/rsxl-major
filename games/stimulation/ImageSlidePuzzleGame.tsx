@@ -43,7 +43,16 @@ function drawTileNumber(
   ctx.restore();
 }
 
-const IMAGE_BASE_PATH = '/images/image-slide-puzzle';
+const RAW_BASE = (import.meta as { env?: { BASE_URL?: string } }).env?.BASE_URL || '/';
+const BASE_PREFIX = RAW_BASE.endsWith('/') ? RAW_BASE : `${RAW_BASE}/`;
+const IMAGE_BASE_PATH = `${BASE_PREFIX}images/image-slide-puzzle`;
+
+const SHARED_IMAGE_CACHE = new Map<number, HTMLImageElement>();
+const SHARED_IMAGE_RETRIES = new Map<number, number>();
+
+function isImageReady(img?: HTMLImageElement | null): img is HTMLImageElement {
+  return Boolean(img && img.complete && img.naturalWidth > 0 && img.naturalHeight > 0);
+}
 
 // 50 张本地素材，与 SOURCES.md 一一对应；新增图片请同步维护该清单
 const LEVEL_IMAGE_FILES = [
@@ -172,7 +181,6 @@ export const ImageSlidePuzzleGame: React.FC<GameComponentProps> = ({ width, heig
   const visualAcuity = localStorage.getItem('visualAcuity') || '0.2-0.4';
 
   const levels = useMemo(() => buildLevels(), []);
-  const imgCacheRef = useRef<Map<number, HTMLImageElement>>(new Map());
 
   const initial = useMemo(() => loadProgress(), []);
   const [levelId, setLevelId] = useState(initial.currentLevel || 1);
@@ -186,7 +194,12 @@ export const ImageSlidePuzzleGame: React.FC<GameComponentProps> = ({ width, heig
   const emptyRef = useRef(8);
   const movesRef = useRef(0);
   const animatingRef = useRef<{ fromIdx: number; toIdx: number; progress: number } | null>(null);
-  const tileCanvasCacheRef = useRef<HTMLCanvasElement[]>([]);
+  const tileCanvasCacheRef = useRef<{
+    levelId: number;
+    width: number;
+    height: number;
+    tiles: HTMLCanvasElement[];
+  } | null>(null);
 
   const maxCompleted = completedLevels.length ? completedLevels[completedLevels.length - 1] : 0;
   const maxUnlocked = Math.max(FREE_SWITCH_LEVELS, clamp(maxCompleted + 1, 1, TOTAL_LEVELS));
@@ -197,32 +210,49 @@ export const ImageSlidePuzzleGame: React.FC<GameComponentProps> = ({ width, heig
     return id <= maxUnlocked;
   }, [completedLevels, maxUnlocked]);
 
-  const ensureImageLoaded = useCallback((id: number) => {
-    if (imgCacheRef.current.has(id)) return;
-    const def = levels[id - 1];
-    if (!def) return;
+  const loadImageUrl = useCallback((id: number, src: string, baseUrl: string): HTMLImageElement => {
     const img = new Image();
-    img.src = def.imageUrl;
-    imgCacheRef.current.set(id, img);
-  }, [levels]);
+    img.decoding = 'async';
+    img.onload = () => {
+      SHARED_IMAGE_RETRIES.delete(id);
+    };
+    img.onerror = () => {
+      if (SHARED_IMAGE_CACHE.get(id) === img) {
+        SHARED_IMAGE_CACHE.delete(id);
+      }
+      const attempt = (SHARED_IMAGE_RETRIES.get(id) ?? 0) + 1;
+      if (attempt <= 2) {
+        SHARED_IMAGE_RETRIES.set(id, attempt);
+        window.setTimeout(() => {
+          const current = SHARED_IMAGE_CACHE.get(id);
+          if (current && (!current.complete || (current.naturalWidth > 0 && current.naturalHeight > 0))) return;
+          const retrySep = baseUrl.includes('?') ? '&' : '?';
+          loadImageUrl(id, `${baseUrl}${retrySep}retry=${attempt}`, baseUrl);
+        }, 400);
+      }
+    };
+    img.src = src;
+    SHARED_IMAGE_CACHE.set(id, img);
+    return img;
+  }, []);
 
-  const initGame = useCallback((newLevelId: number) => {
-    // 确保关卡ID在有效范围内
-    const safeLevelId = clamp(newLevelId, 1, TOTAL_LEVELS);
-    ensureImageLoaded(safeLevelId);
-    // 立即同步保存到localStorage，防止刷新后丢失
-    saveProgress({ completed: loadProgress().completed, currentLevel: safeLevelId });
-    tilesRef.current = shuffledSolvable();
-    emptyRef.current = tilesRef.current.indexOf(0);
-    movesRef.current = 0;
-    animatingRef.current = null;
-    setCompleted(false);
-    tileCanvasCacheRef.current = [];
-    // 延迟构建tile缓存，确保图片已加载
-    setTimeout(() => buildTileCache(safeLevelId), 100);
-  }, [ensureImageLoaded]);
+  const ensureImageLoaded = useCallback((id: number): HTMLImageElement | null => {
+    const existing = SHARED_IMAGE_CACHE.get(id);
+    if (existing) {
+      if (!existing.complete || (existing.naturalWidth > 0 && existing.naturalHeight > 0)) {
+        return existing;
+      }
+      SHARED_IMAGE_CACHE.delete(id);
+    }
+    const def = levels[id - 1];
+    if (!def) return null;
+    return loadImageUrl(id, def.imageUrl, def.imageUrl);
+  }, [levels, loadImageUrl]);
 
   const buildTileCache = useCallback((lvl: number) => {
+    const img = SHARED_IMAGE_CACHE.get(lvl);
+    if (!isImageReady(img)) return;
+
     const padding = Math.max(14, width * 0.02);
     const previewSize = clamp(Math.floor(Math.min(width, height) * (isMobile ? 0.14 : 0.16)), 52, 110);
     const headerY = isMobile ? (padding + previewSize + 26) : Math.max(86, height * 0.11);
@@ -231,21 +261,23 @@ export const ImageSlidePuzzleGame: React.FC<GameComponentProps> = ({ width, heig
     const cellSize = availSize / GRID_SIZE;
     const gap = 5;
     const w = cellSize - gap * 2;
+    if (w <= 4 || !Number.isFinite(w)) return;
 
-    const img = imgCacheRef.current.get(lvl);
-    const ready = img && img.complete && img.naturalWidth > 0;
-    const srcCell = Math.floor(Math.min(img?.naturalWidth || 300, img?.naturalHeight || 300) / GRID_SIZE);
-    const srcX0 = Math.floor(((img?.naturalWidth || 300) - srcCell * GRID_SIZE) / 2);
-    const srcY0 = Math.floor(((img?.naturalHeight || 300) - srcCell * GRID_SIZE) / 2);
+    const srcCell = Math.floor(Math.min(img.naturalWidth, img.naturalHeight) / GRID_SIZE);
+    const srcX0 = Math.floor((img.naturalWidth - srcCell * GRID_SIZE) / 2);
+    const srcY0 = Math.floor((img.naturalHeight - srcCell * GRID_SIZE) / 2);
+
+    const pixelSize = Math.max(2, Math.round(w * 2));
+    const scale = pixelSize / w;
 
     const caches: HTMLCanvasElement[] = [];
     for (let idx = 0; idx < 9; idx++) {
       const tileCanvas = document.createElement('canvas');
-      tileCanvas.width = w * 2;
-      tileCanvas.height = w * 2;
+      tileCanvas.width = pixelSize;
+      tileCanvas.height = pixelSize;
       const tctx = tileCanvas.getContext('2d');
       if (!tctx) { caches.push(tileCanvas); continue; }
-      tctx.scale(2, 2);
+      tctx.scale(scale, scale);
 
       if (idx === 8) {
         tctx.fillStyle = 'rgba(0,0,0,0.25)';
@@ -261,22 +293,12 @@ export const ImageSlidePuzzleGame: React.FC<GameComponentProps> = ({ width, heig
         tctx.roundRect(0, 0, w, w, 14);
         tctx.clip();
 
-        if (ready) {
-          const val = idx + 1;
-          const sr = Math.floor((val - 1) / GRID_SIZE);
-          const sc = (val - 1) % GRID_SIZE;
-          const sx = srcX0 + sc * srcCell;
-          const sy = srcY0 + sr * srcCell;
-          tctx.drawImage(img, sx, sy, srcCell, srcCell, 0, 0, w, w);
-        } else {
-          tctx.fillStyle = 'rgba(255,255,255,0.18)';
-          tctx.fillRect(0, 0, w, w);
-          tctx.fillStyle = 'rgba(255,255,255,0.65)';
-          tctx.font = `800 ${Math.max(18, w * 0.28)}px ui-sans-serif, system-ui, -apple-system`;
-          tctx.textAlign = 'center';
-          tctx.textBaseline = 'middle';
-          tctx.fillText(String(idx + 1), w / 2, w / 2);
-        }
+        const val = idx + 1;
+        const sr = Math.floor((val - 1) / GRID_SIZE);
+        const sc = (val - 1) % GRID_SIZE;
+        const sx = srcX0 + sc * srcCell;
+        const sy = srcY0 + sr * srcCell;
+        tctx.drawImage(img, sx, sy, srcCell, srcCell, 0, 0, w, w);
         tctx.restore();
 
         tctx.strokeStyle = 'rgba(255,255,255,0.28)';
@@ -288,8 +310,27 @@ export const ImageSlidePuzzleGame: React.FC<GameComponentProps> = ({ width, heig
 
       caches.push(tileCanvas);
     }
-    tileCanvasCacheRef.current = caches;
+    tileCanvasCacheRef.current = {
+      levelId: lvl,
+      width,
+      height,
+      tiles: caches,
+    };
   }, [width, height, isMobile]);
+
+  const initGame = useCallback((newLevelId: number) => {
+    // 确保关卡ID在有效范围内
+    const safeLevelId = clamp(newLevelId, 1, TOTAL_LEVELS);
+    ensureImageLoaded(safeLevelId);
+    // 立即同步保存到localStorage，防止刷新后丢失
+    saveProgress({ completed: loadProgress().completed, currentLevel: safeLevelId });
+    tilesRef.current = shuffledSolvable();
+    emptyRef.current = tilesRef.current.indexOf(0);
+    movesRef.current = 0;
+    animatingRef.current = null;
+    setCompleted(false);
+    tileCanvasCacheRef.current = null;
+  }, [ensureImageLoaded]);
 
   useEffect(() => {
     if (!isPlaying) return;
@@ -341,8 +382,12 @@ export const ImageSlidePuzzleGame: React.FC<GameComponentProps> = ({ width, heig
     if (completed) {
       const next = clamp(levelId + 1, 1, TOTAL_LEVELS);
       if (isUnlocked(next)) {
-        setLevelId(next);
-        initGame(next);
+        ensureImageLoaded(next);
+        if (next !== levelId) {
+          setLevelId(next);
+        } else {
+          initGame(next);
+        }
       } else {
         setShowLevelSelect(true);
       }
@@ -402,8 +447,8 @@ export const ImageSlidePuzzleGame: React.FC<GameComponentProps> = ({ width, heig
     ctx.fillText(`第${levelId}关  |  步数: ${movesRef.current}`, width / 2, topOffset - 18);
 
     // Full image preview (place just left of the board on mobile/compact)
-    const img = imgCacheRef.current.get(levelId);
-    const ready = img && img.complete && img.naturalWidth > 0;
+    const img = SHARED_IMAGE_CACHE.get(levelId) ?? ensureImageLoaded(levelId);
+    const ready = isImageReady(img);
     const srcCell = Math.floor(Math.min(img?.naturalWidth || 300, img?.naturalHeight || 300) / GRID_SIZE);
     const srcX0 = Math.floor(((img?.naturalWidth || 300) - srcCell * GRID_SIZE) / 2);
     const srcY0 = Math.floor(((img?.naturalHeight || 300) - srcCell * GRID_SIZE) / 2);
@@ -451,8 +496,17 @@ export const ImageSlidePuzzleGame: React.FC<GameComponentProps> = ({ width, heig
     ctx.fill();
 
     const w = cellSize - gap * 2;
-    const caches = tileCanvasCacheRef.current;
-    const useCache = caches.length === 9;
+    let cache = tileCanvasCacheRef.current;
+    if (
+      ready &&
+      w > 4 &&
+      (!cache || cache.levelId !== levelId || cache.width !== width || cache.height !== height)
+    ) {
+      buildTileCache(levelId);
+      cache = tileCanvasCacheRef.current;
+    }
+    const caches = cache && cache.levelId === levelId ? cache.tiles : null;
+    const useCache = Boolean(caches && caches.length === 9);
 
     for (let r = 0; r < GRID_SIZE; r++) {
       for (let c = 0; c < GRID_SIZE; c++) {
@@ -533,9 +587,7 @@ export const ImageSlidePuzzleGame: React.FC<GameComponentProps> = ({ width, heig
       const fx = gridX + ec * cellSize + gap;
       const fy = gridY + er * cellSize + gap;
 
-      if (useCache && caches[8]) {
-        ctx.drawImage(caches[8], fx, fy, w, w);
-      } else if (ready) {
+      if (ready) {
         const srcSize = Math.min(img.naturalWidth, img.naturalHeight);
         const srcX0 = Math.floor((img.naturalWidth - srcSize) / 2);
         const srcY0 = Math.floor((img.naturalHeight - srcSize) / 2);
@@ -587,7 +639,7 @@ export const ImageSlidePuzzleGame: React.FC<GameComponentProps> = ({ width, heig
     }
 
     requestRef.current = requestAnimationFrame(animate);
-  }, [width, height, visualAcuity, levelId, completed, showNumbers]);
+  }, [width, height, isMobile, visualAcuity, levelId, completed, showNumbers, ensureImageLoaded, buildTileCache]);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -620,25 +672,24 @@ export const ImageSlidePuzzleGame: React.FC<GameComponentProps> = ({ width, heig
   const goNext = useCallback(() => {
     const next = clamp(levelId + 1, 1, TOTAL_LEVELS);
     if (!isUnlocked(next)) return;
-    // 先更新状态和存储，确保同步
-    setLevelId(next);
-    // 使用setTimeout确保状态更新后再初始化游戏
-    setTimeout(() => {
-      saveProgress({ completed: loadProgress().completed, currentLevel: next });
+    ensureImageLoaded(next);
+    if (next !== levelId) {
+      setLevelId(next);
+    } else {
       initGame(next);
-    }, 0);
-  }, [levelId, initGame, isUnlocked]);
+    }
+  }, [levelId, initGame, isUnlocked, ensureImageLoaded]);
 
   const selectLevel = useCallback((id: number) => {
     if (!isUnlocked(id)) return;
     setShowLevelSelect(false);
-    setLevelId(id);
-    // 确保关卡选择后立即同步
-    setTimeout(() => {
-      saveProgress({ completed: loadProgress().completed, currentLevel: id });
+    ensureImageLoaded(id);
+    if (id !== levelId) {
+      setLevelId(id);
+    } else {
       initGame(id);
-    }, 0);
-  }, [initGame, isUnlocked]);
+    }
+  }, [levelId, initGame, isUnlocked, ensureImageLoaded]);
 
   const progressText = `${completedLevels.length}/${TOTAL_LEVELS}`;
 

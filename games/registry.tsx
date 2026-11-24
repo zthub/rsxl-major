@@ -61,6 +61,14 @@ import { NinjaSliceGame } from './stimulation/NinjaSliceGame';
 import { JumpAdventureGame } from './stimulation/JumpAdventureGame';
 import { BubbleShooterGame } from './stimulation/BubbleShooterGame';
 import { SolitaireGame } from './stimulation/SolitaireGame';
+import { Racing3DGame } from './stimulation/Racing3DGame';
+
+// 新增经典休闲游戏（原版源码移植：public/games/ 下的 HTML/CSS/JS）
+import {
+  PacManLegacy, ChessLegacy, CrossyRoadLegacy, RockPaperScissorsLegacy,
+  FlappyBirdLegacy, NumberGuessingLegacy, PingPongLegacy, TiltingMazeLegacy,
+  BlackjackLegacy, MastermindLegacy, FroggerLegacy, LightsOutLegacy,
+} from './stimulation/LegacyGameMap';
 
 // Registry mapping game IDs to their implementation components
 export const GameRegistry: Record<string, React.FC<GameComponentProps>> = {
@@ -92,6 +100,19 @@ export const GameRegistry: Record<string, React.FC<GameComponentProps>> = {
     'g1-28': JumpAdventureGame, // 跳跃大冒险
     'g1-30': BubbleShooterGame, // 泡泡神射手
     'g1-31': SolitaireGame,     // 经典纸牌
+    'g1-32': Racing3DGame,      // 极速3D赛车
+    'g1-33': PacManLegacy,        // 疯狂吃豆人（原版源码）
+    'g1-34': ChessLegacy,         // 国际象棋（原版源码）
+    'g1-35': CrossyRoadLegacy,    // 过马路（原版源码，保留像素风格）
+    'g1-36': RockPaperScissorsLegacy, // 石头剪刀布（原版源码）
+    'g1-37': FlappyBirdLegacy,    // 飞鸟大冒险（原版源码）
+    'g1-38': NumberGuessingLegacy,// 猜数字（原版源码）
+    'g1-39': PingPongLegacy,      // 乒乓球（原版源码）
+    'g1-40': TiltingMazeLegacy,   // 倾斜迷宫（原版源码）
+    'g1-41': BlackjackLegacy,     // 二十一点（原版源码）
+    'g1-42': MastermindLegacy,    // 猜颜色密码（原版源码）
+    'g1-43': FroggerLegacy,       // 青蛙过河（原版源码）
+    'g1-44': LightsOutLegacy,     // 关灯游戏（原版源码）
 
     // Fine Motor
     'g2-1': TraceContourGame, // 连点成画

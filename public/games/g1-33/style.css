@@ -1,0 +1,172 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(circle at top, #06142e 0%, #01010a 55%, #000 100%);
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+    sans-serif;
+  color: #f8f8ff;
+}
+
+.wrapper {
+  width: 100%;
+  max-width: 620px;
+  padding: 16px;
+}
+
+.header {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-items: center;
+  margin-bottom: 12px;
+}
+
+.title {
+  font-size: 1.8rem;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  text-align: center;
+}
+
+.scoreboard {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: center;
+  align-items: center;
+  font-size: 0.95rem;
+}
+
+.score-label,
+.lives-label,
+.level-label {
+  background: rgba(0, 0, 0, 0.4);
+  padding: 6px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+}
+
+.restart-btn {
+  border: none;
+  border-radius: 999px;
+  padding: 6px 14px;
+  background: #f5c33b;
+  color: #1b1b1b;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.3),
+    0 4px 12px rgba(0, 0, 0, 0.4);
+  transition: transform 0.1s ease, box-shadow 0.1s ease,
+    background 0.15s ease;
+}
+
+.restart-btn:hover {
+  background: #ffd54a;
+}
+
+.restart-btn:active {
+  transform: translateY(1px);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.5);
+}
+
+.game-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+canvas {
+  border-radius: 8px;
+  border: 2px solid #0ff;
+  background: #000016;
+  box-shadow: 0 0 18px rgba(0, 255, 255, 0.3);
+  max-width: 100%;
+}
+
+body canvas#gameCanvas {
+  width: min(48vw, 440px) !important;
+  height: auto !important;
+  max-height: calc(100vh - 210px) !important;
+}
+
+.hint {
+  font-size: 0.8rem;
+  opacity: 0.75;
+  text-align: center;
+}
+
+.game-message[hidden] {
+  display: none;
+}
+
+.game-message {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(1, 4, 16, 0.72);
+}
+
+.message-card {
+  width: min(90vw, 380px);
+  padding: 24px 20px;
+  border: 1px solid rgba(0, 255, 255, 0.5);
+  border-radius: 16px;
+  background: linear-gradient(160deg, rgba(8, 24, 58, 0.98), rgba(2, 8, 24, 0.98));
+  box-shadow: 0 16px 48px rgba(0, 0, 0, 0.55), 0 0 24px rgba(0, 255, 255, 0.18);
+  text-align: center;
+}
+
+.message-card h2 {
+  margin-bottom: 12px;
+  font-size: 1.6rem;
+  color: #ffd966;
+}
+
+.message-card p {
+  margin-bottom: 18px;
+  font-size: 0.95rem;
+  line-height: 1.6;
+  color: #e8f4ff;
+}
+
+.message-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  justify-content: center;
+}
+
+.message-actions button[hidden] {
+  display: none;
+}
+
+@media (max-width: 520px) {
+  .title {
+    font-size: 1.4rem;
+  }
+
+  body canvas#gameCanvas {
+    width: min(80vw, 360px) !important;
+    max-height: calc(100vh - 230px) !important;
+  }
+
+  .message-actions {
+    flex-direction: column;
+  }
+}
+

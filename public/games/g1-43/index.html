@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>青蛙过河</title>
+
+    <!-- 👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻-->
+    <!-- Also uploaded the demo of this code in a gif : https://c.tenor.com/x8v1oNUOmg4AAAAd/tenor.gif-->
+    <!-- 👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻-->
+
+    <!-- 👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻-->
+    <!-- More html-css-js Games Calculators Games Cards Elements Projects on https://www.github.com/he-is-talha -->
+    <!-- 👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻-->
+
+    <link rel="icon" href="https://i.ibb.co/M6KTWnf/pic.jpg" />
+    <link rel="stylesheet" href="style.css" />
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700&display=swap" rel="stylesheet" />
+      <script>window.__GAME_CFG__={"touchPad":false};</script>
+    <script src="../grating-bridge.js"></script>
+  </head>
+  <body>
+    <div class="wrapper">
+      <div id="levelScreen" class="level-screen">
+        <div class="level-header">
+          <h1>青蛙过河</h1>
+          <button type="button" id="helpBtnLevel" class="help-btn" aria-label="玩法说明">?</button>
+        </div>
+        <p>选择难度</p>
+        <div class="level-buttons">
+          <button type="button" data-level="easy" class="level-btn">
+            <span class="level-name">简单</span>
+            <span class="level-desc">5 条命 · 3/5 个窝 · 45 秒 · 车流较慢</span>
+          </button>
+          <button type="button" data-level="medium" class="level-btn">
+            <span class="level-name">中等</span>
+            <span class="level-desc">3 条命 · 5/5 个窝 · 35 秒 · 海龟会下潜</span>
+          </button>
+          <button type="button" data-level="hard" class="level-btn">
+            <span class="level-name">困难</span>
+            <span class="level-desc">3 条命 · 5/5 个窝 ×2 轮 · 28 秒 · 下潜 + 蛇</span>
+          </button>
+        </div>
+      </div>
+
+      <div id="gameScreen" class="game-screen hidden">
+        <header class="header">
+          <h1>青蛙过河</h1>
+          <button type="button" id="helpBtnGame" class="help-btn" aria-label="玩法说明">?</button>
+          <span class="level-badge" id="levelBadge">简单</span>
+          <div class="header-actions">
+            <span id="hud" class="hud">得分： 0 · 生命： 5 · 时间： 45 · 小窝： 0/3</span>
+            <button type="button" id="changeLevelBtn" class="btn btn-ghost">切换难度</button>
+            <button type="button" id="newGameBtn" class="btn">新游戏</button>
+          </div>
+        </header>
+
+        <canvas id="gameCanvas" width="520" height="520" aria-label="青蛙过河游戏区域"></canvas>
+        <div id="hitToast" class="hit-toast hidden" aria-live="polite"></div>
+
+        <div class="touch-controls" aria-label="方向键">
+          <div class="dpad">
+            <button type="button" class="ctrl-btn dpad-up" data-dir="up" aria-label="Up">▲</button>
+            <button type="button" class="ctrl-btn dpad-left" data-dir="left" aria-label="Left">◀</button>
+            <button type="button" class="ctrl-btn dpad-down" data-dir="down" aria-label="Down">▼</button>
+            <button type="button" class="ctrl-btn dpad-right" data-dir="right" aria-label="Right">▶</button>
+          </div>
+        </div>
+
+        <div id="resultOverlay" class="result-overlay hidden">
+          <div class="result-box">
+            <h2 id="resultTitle"></h2>
+            <p id="resultMsg"></p>
+            <div class="result-actions">
+              <button type="button" id="playAgainBtn" class="btn btn-large">再来一局</button>
+              <button type="button" id="changeLevelFromResultBtn" class="btn btn-ghost">切换难度</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="helpOverlay" class="help-overlay hidden" aria-hidden="true">
+      <div class="help-modal" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
+        <div class="help-header">
+          <h2 id="helpTitle">玩法说明</h2>
+          <button type="button" id="helpClose" class="help-close" aria-label="关闭">&times;</button>
+        </div>
+        <div class="help-body">
+          <p>引导青蛙从下方草地穿过马路和河流，到达空的小窝。这是经典的固定画面玩法，不是无尽模式。</p>
+          <ul>
+            <li><strong>移动：</strong>方向键或 WASD（按一次跳一格），手机可用屏幕方向键。</li>
+            <li><strong>马路：</strong>碰到车辆就会失败。</li>
+            <li><strong>河流：</strong>必须站在木头或乌龟上，落水或离开屏幕会失败，乘坐的物体会带你横向移动。</li>
+            <li><strong>小窝：</strong>从河流进入空的小窝，在时间耗尽前填满所有小窝。</li>
+            <li><strong>计时：</strong>每条命重新开始计时，超时损失一条命，生命耗尽则游戏结束。</li>
+            <li><strong>困难：</strong>会出现下潜的乌龟、中央的蛇，填满所有小窝后还有更快的第二轮。</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <script src="script.js"></script>
+  </body>
+</html>

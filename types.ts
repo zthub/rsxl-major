@@ -36,7 +36,9 @@ export interface GameComponentProps {
   height: number;
   isPlaying: boolean;
   onScore: (points: number) => void;
+  onSetScore?: (points: number) => void; // Optional absolute score setter
   onGameOver: () => void;
+  onBackToList?: () => void; // Optional for games with in-page return button
   onUpdateAmmo?: (ammo: number) => void; // Optional for shooter games
   difficulty?: string;
   gameId: string; // Needed for sub-variants (like g1-1 vs g1-2)

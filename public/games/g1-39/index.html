@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <title>乒乓球</title>
+    <link rel="icon" href="https://i.ibb.co/M6KTWnf/pic.jpg" />
+
+    <!-- 👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻-->
+    <!-- Also uploaded the demo of this code in a gif : https://c.tenor.com/x8v1oNUOmg4AAAAd/tenor.gif-->
+    <!-- 👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻-->
+
+    <!-- 👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻-->
+    <!-- More html-css-js Games Calculators Games Cards Elements Projects on https://www.github.com/he-is-talha -->
+    <!-- 👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻-->
+
+    <!-- Add the Bootstrap JavaScript file -->
+
+    <link rel="stylesheet" href="style.css" />
+    <script>window.__GAME_CFG__={"touchPad":"pong"};</script>
+    <script src="../grating-bridge.js"></script>
+  </head>
+  <body>
+    <div class="container">
+      <div class="scoreboard" aria-live="polite">
+        <div class="score-card score-left">
+          <span class="score-label">左侧玩家</span>
+          <strong id="leftScore">0</strong>
+          <span class="score-unit">分</span>
+        </div>
+        <div id="scoreStatus" class="score-status">先得 10 分获胜</div>
+        <div class="score-card score-right">
+          <span class="score-label">右侧玩家</span>
+          <strong id="rightScore">0</strong>
+          <span class="score-unit">分</span>
+        </div>
+      </div>
+      <canvas id="canvas" width="600" height="400"></canvas>
+    </div>
+    <div class="button">
+      <button id="start-btn" class="btn">开始</button>
+      <button id="pause-btn" class="btn">暂停</button>
+      <button id="restart-btn" class="btn">重新开始</button>
+    </div>
+    <p class="control">控制：左侧玩家（W/S）｜右侧玩家（↑/↓）</p>
+    <div id="winOverlay" class="win-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="winTitle">
+      <div class="win-card">
+        <div id="winIcon" class="win-icon" aria-hidden="true">🏆</div>
+        <h2 id="winTitle" class="win-title">恭喜获胜！</h2>
+        <p id="winScore" class="win-score">左侧得分：0　右侧得分：0</p>
+        <p id="winTip" class="win-tip">先得 10 分者获胜</p>
+        <div class="win-actions">
+          <button type="button" id="winRestartBtn" class="btn win-restart-btn">继续游戏</button>
+          <button type="button" id="winBackBtn" class="btn win-back-btn">返回列表</button>
+        </div>
+      </div>
+    </div>
+
+    <script src="script.js"></script>
+  </body>
+</html>
