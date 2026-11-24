@@ -87,6 +87,8 @@ export const TRAINING_MODULES: TrainingModule[] = [
       { id: 'g3-2', title: '红蓝贪吃蛇', description: '红色小蛇吃蓝色小点，紫色背景同时视训练', difficulty: 'Medium' },
       { id: 'g3-3', title: '红蓝配对消除', description: '同时看到红蓝图案进行配对消除，强化双眼同时感知', difficulty: 'Medium' },
       { id: 'g3-4', title: '接苹果', description: '移动红篮子接住掉落的蓝苹果，锻炼双眼同时视', difficulty: 'Medium' },
+      { id: 'g3-5', title: '乒乓球·红蓝', description: '粉色背景下红蓝双色对战，跟随红蓝球左右移动挡板，训练双眼同时追踪', difficulty: 'Medium' },
+      { id: 'g3-6', title: '疯狂吃豆人·红蓝', description: '粉色背景下红蓝双色迷宫，同时辨认目标与危险，训练双眼同时感知', difficulty: 'Medium' },
     ]
   },
   {

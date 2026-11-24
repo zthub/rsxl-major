@@ -262,7 +262,7 @@ body {
 .dpad {
   display: grid;
   grid-template-columns: 56px 56px 56px;
-  grid-template-rows: 56px 56px 56px;
+  grid-template-rows: 56px 56px;
   gap: 6px;
   justify-items: center;
   align-items: center;
@@ -475,4 +475,27 @@ body .level-screen > p,
 body .status-text,
 body .hint-text {
   text-shadow: 0 2px 8px rgba(0, 0, 0, 0.85);
+}
+
+/* 平板横屏或较矮窗口：压缩画布与方向键，确保四个方向都可见 */
+@media (min-width: 521px) and (max-height: 860px) {
+  #gameCanvas {
+    max-width: min(54vh, 400px) !important;
+    max-height: calc(100vh - 320px) !important;
+  }
+  body .header {
+    margin-bottom: 4px !important;
+  }
+  .touch-controls {
+    margin-top: 4px;
+  }
+  .dpad {
+    grid-template-columns: repeat(3, 48px);
+    grid-template-rows: repeat(2, 48px);
+    gap: 5px;
+  }
+  .ctrl-btn {
+    width: 48px;
+    height: 48px;
+  }
 }

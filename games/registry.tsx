@@ -31,6 +31,7 @@ import { SimultaneousTetrisGame } from './simultaneous/SimultaneousTetrisGame';
 import { SnakeGame } from './simultaneous/SnakeGame';
 import { ColorMatchGame } from './simultaneous/ColorMatchGame';
 import { CatchApplesGame } from './simultaneous/CatchApplesGame';
+import { SimultaneousPingPongLegacy, SimultaneousPacManLegacy } from './simultaneous/LegacySimultaneousGames';
 import { FusionEChartGame } from './fusion/FusionEChartGame';
 import { DiecocoGame } from './fusion/DiecocoGame';
 import { DogFusionGame } from './fusion/DogFusionGame';
@@ -134,6 +135,8 @@ export const GameRegistry: Record<string, React.FC<GameComponentProps>> = {
     'g3-2': SnakeGame,
     'g3-3': ColorMatchGame, // 红蓝配对消除
     'g3-4': CatchApplesGame, // 接苹果
+    'g3-5': SimultaneousPingPongLegacy, // 乒乓球·红蓝同时视
+    'g3-6': SimultaneousPacManLegacy, // 疯狂吃豆人·红蓝同时视
 
     // Fusion
     'g4-3': FusionEChartGame, // 融合之E字表

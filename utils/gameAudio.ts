@@ -112,7 +112,7 @@ const MODULE_DEFAULT_TRACK: Record<string, MusicTrackId | null> = {
 };
 
 // 按玩法风味单独分组的游戏
-const GAME_TRACK_MAP: Record<string, MusicTrackId> = {
+const GAME_TRACK_MAP: Record<string, MusicTrackId | null> = {
     // 视觉刺激：动作 / 街机类
     'g1-7': 'happy-adventure',
     'g1-9': 'happy-adventure',
@@ -152,13 +152,18 @@ const GAME_TRACK_MAP: Record<string, MusicTrackId> = {
     'g3-1': 'summer-sunday',
     'g3-2': 'happy-adventure',
     'g3-4': 'green-hills',
+    'g3-5': 'winter-synths',
+    // 吃豆人红蓝版沿用原版设定，不叠加背景音乐
+    'g3-6': null,
 
     // 融合视
     'g4-3': 'little-adventure',
     'g4-4': 'flowerbed-bounce',
 
+    // 疯狂吃豆人：原版音效已较丰富，关闭额外背景音乐
+    'g1-33': null,
+
     // 疯狂吃豆人及之后新增：街机动作类
-    'g1-33': 'happy-adventure',
     'g1-37': 'little-adventure',
     'g1-43': 'happy-adventure',
     'g1-39': 'summer-sunday',
@@ -188,8 +193,9 @@ export function resolveMusicTrack(
     gameId: string | undefined | null,
     moduleId: string | undefined | null,
 ): MusicTrack | null {
-    if (gameId && GAME_TRACK_MAP[gameId]) {
-        return MUSIC_TRACKS[GAME_TRACK_MAP[gameId]];
+    if (gameId && Object.prototype.hasOwnProperty.call(GAME_TRACK_MAP, gameId)) {
+        const trackId = GAME_TRACK_MAP[gameId];
+        return trackId ? MUSIC_TRACKS[trackId] : null;
     }
     if (!moduleId) return null;
 

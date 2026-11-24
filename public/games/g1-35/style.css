@@ -213,6 +213,26 @@ body > canvas:not(#__gratingBg) {
   pointer-events: auto;
 }
 
+@media (min-width: 521px) and (max-width: 1100px) {
+  body > canvas:not(#__gratingBg) {
+    width: min(66vw, 620px) !important;
+    max-height: calc(100vh - 240px) !important;
+  }
+  #controlls div {
+    grid-template-columns: repeat(3, 54px);
+    grid-template-rows: repeat(2, 54px);
+    gap: 7px;
+  }
+  #controlls button {
+    width: 54px;
+    height: 54px;
+  }
+  #controlls button svg {
+    width: 28px;
+    height: 28px;
+  }
+}
+
 @media (max-width: 520px) {
   #controlls div {
     grid-template-columns: repeat(3, 52px);

@@ -7,6 +7,7 @@ var pauseBtn = document.getElementById("pause-btn");
 var restartBtn = document.getElementById("restart-btn");
 var winOverlay = document.getElementById("winOverlay");
 var winTitle = document.getElementById("winTitle");
+var winPointer = document.getElementById("winPointer");
 var winScore = document.getElementById("winScore");
 var winTip = document.getElementById("winTip");
 var winRestartBtn = document.getElementById("winRestartBtn");
@@ -43,8 +44,10 @@ addEventListener("load", (event) => {
 var ballRadius = 10;
 var ballX = canvas.width / 2;
 var ballY = canvas.height / 2;
-var ballSpeedX = 5;
-var ballSpeedY = 5;
+var ballSpeedX = 3;
+var ballSpeedY = 2.2;
+var maxBallSpeedX = 6;
+var maxBallSpeedY = 4.5;
 
 // Define paddle properties
 var paddleHeight = 80;
@@ -63,7 +66,9 @@ function updateScoreboard(winnerName) {
   rightScoreEl.textContent = rightPlayerScore;
 
   if (winnerName) {
-    winnerText = winnerName + "获胜！";
+    if (winnerName === "左侧玩家") winnerText = "👈 " + winnerName + "获胜！";
+    else if (winnerName === "右侧玩家") winnerText = winnerName + "获胜！ 👉";
+    else winnerText = winnerName + "获胜！";
     scoreStatusEl.textContent = winnerText;
     scoreStatusEl.classList.add("winner");
     return;
@@ -155,7 +160,7 @@ function update() {
     ballY > leftPaddleY &&
     ballY < leftPaddleY + paddleHeight
   ) {
-    ballSpeedX = -ballSpeedX;
+    bounceOffPaddle();
   }
 
   // 检查 if ball collides with right paddle
@@ -164,7 +169,7 @@ function update() {
     ballY > rightPaddleY &&
     ballY < rightPaddleY + paddleHeight
   ) {
-    ballSpeedX = -ballSpeedX;
+    bounceOffPaddle();
   }
 
   // 检查 if ball goes out of bounds on left or right side of canvas
@@ -189,9 +194,16 @@ function update() {
 function playerWin(player) {
   gameRunning = false;
   cancelAnimationFrame(animationId);
-  var playerName = player === "Left player" ? "左侧玩家" : "右侧玩家";
-  winTitle.textContent = "恭喜！" + playerName + "获胜";
-  winScore.textContent = "左侧得分：" + leftPlayerScore + "　右侧得分：" + rightPlayerScore;
+  var isLeft = player === "Left player";
+  var playerName = isLeft ? "左侧玩家" : "右侧玩家";
+  var pointer = isLeft ? "👈" : "👉";
+  winPointer.textContent = pointer;
+  winTitle.textContent = isLeft
+    ? pointer + " 恭喜！" + playerName + "获胜"
+    : "恭喜！" + playerName + "获胜 " + pointer;
+  winScore.innerHTML = isLeft
+    ? '<span class="winner-score">左侧得分：' + leftPlayerScore + '</span>　右侧得分：' + rightPlayerScore
+    : '左侧得分：' + leftPlayerScore + '　<span class="winner-score">右侧得分：' + rightPlayerScore + '</span>';
   winTip.textContent = playerName + "以 " + leftPlayerScore + " : " + rightPlayerScore + " 赢得本局！";
   updateScoreboard(playerName);
   winOverlay.classList.remove("hidden");
@@ -200,12 +212,26 @@ function playerWin(player) {
   }
 }
 
+function bounceOffPaddle() {
+  ballSpeedX = -ballSpeedX * 1.03;
+  ballSpeedY *= 1.02;
+  if (Math.abs(ballSpeedX) > maxBallSpeedX) {
+    ballSpeedX = Math.sign(ballSpeedX) * maxBallSpeedX;
+  }
+  if (Math.abs(ballSpeedY) > maxBallSpeedY) {
+    ballSpeedY = Math.sign(ballSpeedY) * maxBallSpeedY;
+  }
+}
+
 // Reset ball to center of screen
 function reset() {
   ballX = canvas.width / 2;
   ballY = canvas.height / 2;
   ballSpeedX = -ballSpeedX;
-  ballSpeedY = Math.random() * 10 - 5;
+  ballSpeedY = Math.random() * 4.4 - 2.2;
+  if (Math.abs(ballSpeedY) < 0.8) {
+    ballSpeedY = ballSpeedY >= 0 ? 0.8 : -0.8;
+  }
 }
 
 // Draw objects on canvas

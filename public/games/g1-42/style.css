@@ -262,6 +262,35 @@ body {
   flex: 0 0 auto;
 }
 
+.help-body {
+  max-height: 70vh;
+  overflow-y: auto;
+}
+
+.help-example {
+  margin: 14px 0 10px;
+  padding: 10px 12px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 10px;
+  background: rgba(0, 0, 0, 0.2);
+}
+
+.help-example p { margin: 6px 0; line-height: 1.5; }
+.example-title { font-weight: 700; color: #93c5fd; }
+.ex-row { display: flex; align-items: center; gap: 6px; margin: 5px 0; }
+.ex-label { font-size: 0.85rem; opacity: 0.8; width: 30px; flex: 0 0 auto; }
+.ex-peg {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.25);
+  flex: 0 0 auto;
+}
+.ex-result .fb-peg { display: inline-block; vertical-align: middle; margin-right: 3px; }
+.ex-notes { margin: 8px 0 6px; padding-left: 20px; }
+.ex-notes li { margin-bottom: 4px; line-height: 1.4; }
+.ex-warn { color: #ffd166; font-size: 0.85rem; }
+
 .tip-line {
   color: #ffd166;
   font-size: 0.9rem;

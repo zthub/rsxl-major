@@ -82,11 +82,27 @@ const joystickElement = document.getElementById("joystick");
 const joystickHeadElement = document.getElementById("joystick-head");
 const noteTextElement = document.getElementById("noteText"); // 提示文字、成功和失败文案
 const modeToggleBtn = document.getElementById("modeToggleBtn");
+const MODE_STORAGE_KEY = "rsxl_tilting_maze_hard_mode";
 
-let hardMode = false;
+function readSavedHardMode() {
+  try {
+    return localStorage.getItem(MODE_STORAGE_KEY) === "1";
+  } catch (_) {
+    return false;
+  }
+}
+
+function saveHardMode(value) {
+  try {
+    localStorage.setItem(MODE_STORAGE_KEY, value ? "1" : "0");
+  } catch (_) {}
+}
+
+let hardMode = readSavedHardMode();
 
 function setMode(nextHardMode) {
   hardMode = nextHardMode;
+  saveHardMode(hardMode);
   resetGame();
 }
 
@@ -113,18 +129,6 @@ const debugMode = false;
 let balls = [];
 let ballElements = [];
 let holeElements = [];
-
-resetGame();
-
-// Draw balls for the first time
-balls.forEach(({ x, y }) => {
-  const ball = document.createElement("div");
-  ball.setAttribute("class", "ball");
-  ball.style.cssText = `left: ${x}px; top: ${y}px; `;
-
-  mazeElement.appendChild(ball);
-  ballElements.push(ball);
-});
 
 // Wall metadata
 const walls = [
@@ -247,6 +251,18 @@ const holes = [
   x: hole.column * (wallW + pathW) + (wallW / 2 + pathW / 2),
   y: hole.row * (wallW + pathW) + (wallW / 2 + pathW / 2),
 }));
+
+resetGame();
+
+// Draw balls for the first time
+balls.forEach(({ x, y }) => {
+  const ball = document.createElement("div");
+  ball.setAttribute("class", "ball");
+  ball.style.cssText = `left: ${x}px; top: ${y}px; `;
+
+  mazeElement.appendChild(ball);
+  ballElements.push(ball);
+});
 
 function startJoystick(clientX, clientY) {
   if (gameInProgress) return;

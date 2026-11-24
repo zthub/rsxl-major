@@ -108,6 +108,31 @@
               <span><strong>空心点</strong>：这个位置没有匹配的颜色。</span>
             </div>
           </div>
+          <div class="help-example">
+            <p class="example-title">举个例子</p>
+            <p>假设密码是「红 黄 蓝 绿」，你猜「红 绿 蓝 紫」：</p>
+            <div class="ex-row">
+              <span class="ex-label">密码</span>
+              <span class="ex-peg" style="background:#e74c3c"></span>
+              <span class="ex-peg" style="background:#f1c40f"></span>
+              <span class="ex-peg" style="background:#3498db"></span>
+              <span class="ex-peg" style="background:#2ecc71"></span>
+            </div>
+            <div class="ex-row">
+              <span class="ex-label">猜测</span>
+              <span class="ex-peg" style="background:#e74c3c"></span>
+              <span class="ex-peg" style="background:#2ecc71"></span>
+              <span class="ex-peg" style="background:#3498db"></span>
+              <span class="ex-peg" style="background:#9b59b6"></span>
+            </div>
+            <p class="ex-result">提示：<span class="fb-peg black"></span><span class="fb-peg black"></span><span class="fb-peg white"></span><span class="fb-peg empty"></span>　即 2 黑 1 白 1 空</p>
+            <ul class="ex-notes">
+              <li>红、蓝颜色和位置都对 → 2 个黑点</li>
+              <li>绿颜色对但位置不对 → 1 个白点</li>
+              <li>紫不在密码里 → 1 个空点</li>
+            </ul>
+            <p class="ex-warn">黑点只是“有 2 个全对”的计数，并不是说第 1、2 位对了。</p>
+          </div>
           <p class="tip-line">提示点只表示数量，不表示对应位置；先找出颜色，再调整顺序。</p>
           <p>简单：4 颗 / 4 色 / 12 次；中等：4 颗 / 6 色 / 10 次；困难：5 颗 / 8 色 / 8 次。</p>
         </div>

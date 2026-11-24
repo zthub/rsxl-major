@@ -1,9 +1,9 @@
 var ctx = myCanvas.getContext("2d");
 var FPS = 40;
-var jump_amount = -10;
-var max_fall_speed = +10;
-var acceleration = 1;
-var pipe_speed = -2;
+var jump_amount = -7.6;
+var max_fall_speed = 6.5;
+var acceleration = 0.72;
+var pipe_speed = -1.6;
 var game_mode = "prestart";
 var time_game_last_running;
 var bottom_bar_offset = 0;
@@ -27,24 +27,36 @@ MySprite.prototype.Do_Frame_Things = function () {
   ctx.rotate((this.angle * Math.PI) / 180);
   if (this.flipV) ctx.scale(1, -1);
   if (this.flipH) ctx.scale(-1, 1);
-  if (this.visible)
-    ctx.drawImage(this.MyImg, -this.MyImg.width / 2, -this.MyImg.height / 2);
+  if (this.visible) {
+    if (typeof this.draw === "function") this.draw(this);
+    else ctx.drawImage(this.MyImg, -this.MyImg.width / 2, -this.MyImg.height / 2);
+  }
   this.x = this.x + this.velocity_x;
   this.y = this.y + this.velocity_y;
   ctx.restore();
 };
+function spriteWidth(sprite) {
+  return sprite.MyImg ? sprite.MyImg.width : sprite.width;
+}
+function spriteHeight(sprite) {
+  return sprite.MyImg ? sprite.MyImg.height : sprite.height;
+}
+function getHitbox(sprite) {
+  var w = sprite.hitW || spriteWidth(sprite);
+  var h = sprite.hitH || spriteHeight(sprite);
+  return {
+    x: sprite.x + (spriteWidth(sprite) - w) / 2,
+    y: sprite.y + (spriteHeight(sprite) - h) / 2,
+    w: w,
+    h: h,
+  };
+}
 function ImagesTouching(thing1, thing2) {
   if (!thing1.visible || !thing2.visible) return false;
-  if (
-    thing1.x >= thing2.x + thing2.MyImg.width ||
-    thing1.x + thing1.MyImg.width <= thing2.x
-  )
-    return false;
-  if (
-    thing1.y >= thing2.y + thing2.MyImg.height ||
-    thing1.y + thing1.MyImg.height <= thing2.y
-  )
-    return false;
+  var a = getHitbox(thing1);
+  var b = getHitbox(thing2);
+  if (a.x >= b.x + b.w || a.x + a.w <= b.x) return false;
+  if (a.y >= b.y + b.h || a.y + a.h <= b.y) return false;
   return true;
 }
 function Got_Player_Input(MyEvent) {
@@ -73,25 +85,45 @@ function make_bird_slow_and_fall() {
   if (bird.velocity_y < max_fall_speed) {
     bird.velocity_y = bird.velocity_y + acceleration;
   }
-  if (bird.y > myCanvas.height - bird.MyImg.height) {
+  if (bird.y > myCanvas.height - bird.height) {
     bird.velocity_y = 0;
     game_mode = "over";
   }
-  if (bird.y < 0 - bird.MyImg.height) {
+  if (bird.y < 0 - bird.height) {
     bird.velocity_y = 0;
     game_mode = "over";
   }
 }
 
+function drawPipe(sprite) {
+  var w = sprite.MyImg.width;
+  var h = sprite.MyImg.height;
+  var grad = ctx.createLinearGradient(-w / 2, 0, w / 2, 0);
+  grad.addColorStop(0, "#14532d");
+  grad.addColorStop(0.25, "#22c55e");
+  grad.addColorStop(0.6, "#16a34a");
+  grad.addColorStop(1, "#14532d");
+  ctx.fillStyle = grad;
+  ctx.fillRect(-w / 2, -h / 2, w, h);
+  ctx.fillStyle = "rgba(255,255,255,0.22)";
+  ctx.fillRect(-w / 2 + 7, -h / 2 + 4, 8, h - 8);
+  ctx.fillStyle = "#14532d";
+  ctx.fillRect(-w / 2 - 5, h / 2 - 18, w + 10, 18);
+  ctx.fillStyle = "rgba(255,255,255,0.28)";
+  ctx.fillRect(-w / 2 - 5, h / 2 - 18, w + 10, 4);
+}
+
 function add_pipe(x_pos, top_of_gap, gap_width) {
   var top_pipe = new MySprite();
   top_pipe.MyImg = pipe_piece;
+  top_pipe.draw = drawPipe;
   top_pipe.x = x_pos;
   top_pipe.y = top_of_gap - pipe_piece.height;
   top_pipe.velocity_x = pipe_speed;
   pipes.push(top_pipe);
   var bottom_pipe = new MySprite();
   bottom_pipe.MyImg = pipe_piece;
+  bottom_pipe.draw = drawPipe;
   bottom_pipe.flipV = true;
   bottom_pipe.x = x_pos;
   bottom_pipe.y = top_of_gap + gap_width;
@@ -151,27 +183,24 @@ function reset_game() {
   add_all_my_pipes(); // and load them back in their starting positions
 }
 function add_all_my_pipes() {
-  add_pipe(500, 100, 140);
-  add_pipe(800, 50, 140);
-  add_pipe(1000, 250, 140);
-  add_pipe(1200, 150, 120);
-  add_pipe(1600, 100, 120);
-  add_pipe(1800, 150, 120);
-  add_pipe(2000, 200, 120);
-  add_pipe(2200, 250, 120);
-  add_pipe(2400, 30, 100);
-  add_pipe(2700, 300, 100);
-  add_pipe(3000, 100, 80);
-  add_pipe(3300, 250, 80);
-  add_pipe(3600, 50, 60);
+  add_pipe(520, 120, 175);
+  add_pipe(880, 80, 170);
+  add_pipe(1240, 245, 170);
+  add_pipe(1600, 160, 165);
+  add_pipe(1960, 110, 165);
+  add_pipe(2320, 185, 160);
+  add_pipe(2680, 245, 160);
+  add_pipe(3040, 70, 155);
+  add_pipe(3400, 160, 155);
+  add_pipe(3760, 230, 150);
+  add_pipe(4120, 115, 150);
   var finish_line = new MySprite("http://s2js.com/img/etc/flappyend.png");
-  finish_line.x = 3900;
+  finish_line.x = 4500;
   finish_line.velocity_x = pipe_speed;
   pipes.push(finish_line);
 }
-var pipe_piece = new Image();
-pipe_piece.onload = add_all_my_pipes;
-pipe_piece.src = "http://s2js.com/img/etc/flappypipe.png";
+var pipe_piece = { width: 54, height: 600 };
+add_all_my_pipes();
 function Do_a_Frame() {
   ctx.clearRect(0, 0, myCanvas.width, myCanvas.height);
   bird.Do_Frame_Things();
@@ -200,9 +229,92 @@ function Do_a_Frame() {
 var bottom_bar = new Image();
 bottom_bar.src = "http://s2js.com/img/etc/flappybottom.png";
 
-var bird = new MySprite("http://s2js.com/img/etc/flappybird.png");
-bird.x = myCanvas.width / 3;
-bird.y = myCanvas.height / 2;
+function drawCuteBird() {
+  var w = bird.width;
+  var h = bird.height;
+  var flap = Math.sin(bird.flapTime / 3) * 0.5;
+  ctx.save();
+  ctx.translate(bird.x + w / 2, bird.y + h / 2);
+  ctx.rotate((bird.angle * Math.PI) / 180);
+
+  ctx.fillStyle = "#fb923c";
+  ctx.beginPath();
+  ctx.moveTo(-16, 1);
+  ctx.lineTo(-27, -9);
+  ctx.lineTo(-25, 9);
+  ctx.closePath();
+  ctx.fill();
+
+  var body = ctx.createLinearGradient(-16, -14, 16, 14);
+  body.addColorStop(0, "#ffe08a");
+  body.addColorStop(1, "#fb923c");
+  ctx.fillStyle = body;
+  ctx.beginPath();
+  ctx.ellipse(0, 0, 18, 14, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.fillStyle = "#fff7ed";
+  ctx.beginPath();
+  ctx.ellipse(4, 5, 11, 8, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.save();
+  ctx.translate(-4, -2);
+  ctx.rotate(flap + (bird.velocity_y < 0 ? -0.45 : 0.2));
+  ctx.fillStyle = "#f97316";
+  ctx.beginPath();
+  ctx.ellipse(0, 0, 10, 6, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+
+  ctx.fillStyle = "#ffffff";
+  ctx.beginPath();
+  ctx.arc(9, -5, 5, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = "#111827";
+  ctx.beginPath();
+  ctx.arc(11, -5, 2.4, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = "#ffffff";
+  ctx.beginPath();
+  ctx.arc(11.8, -5.8, 0.9, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.fillStyle = "#f97316";
+  ctx.beginPath();
+  ctx.moveTo(16, -1);
+  ctx.lineTo(27, 2);
+  ctx.lineTo(16, 6);
+  ctx.closePath();
+  ctx.fill();
+
+  ctx.fillStyle = "rgba(244, 63, 94, 0.45)";
+  ctx.beginPath();
+  ctx.arc(3, 4, 3, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.restore();
+}
+
+var bird = {
+  x: myCanvas.width / 3,
+  y: myCanvas.height / 2,
+  visible: true,
+  velocity_x: 0,
+  velocity_y: 0,
+  width: 44,
+  height: 34,
+  hitW: 26,
+  hitH: 22,
+  angle: 0,
+  flapTime: 0,
+  Do_Frame_Things: function () {
+    drawCuteBird();
+    this.x += this.velocity_x;
+    this.y += this.velocity_y;
+    this.flapTime += 1;
+  },
+};
 
 setInterval(Do_a_Frame, 1000 / FPS);
 

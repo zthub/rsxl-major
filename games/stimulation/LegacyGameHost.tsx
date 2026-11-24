@@ -4,6 +4,10 @@ import { GameComponentProps } from '../../types';
 interface LegacyGameHostProps extends GameComponentProps {
   /** public/games 下的游戏目录名，例如 g1-33 */
   gameFolder: string;
+  /** 可选：用于同时视红蓝分视等场景的 iframe 样式 */
+  iframeStyle?: React.CSSProperties;
+  /** 可选：隐藏通用光栅背景，便于使用自定义背景 */
+  hideGrating?: boolean;
 }
 
 /**
@@ -21,6 +25,8 @@ export const LegacyGameHost: React.FC<LegacyGameHostProps> = ({
   onGameOver,
   onBackToList,
   gameFolder,
+  iframeStyle,
+  hideGrating,
 }) => {
   const iframeRef = useRef<HTMLIFrameElement>(null);
 
@@ -96,6 +102,19 @@ export const LegacyGameHost: React.FC<LegacyGameHostProps> = ({
     };
   }, [isPlaying]);
 
+  const handleLoad = useCallback(() => {
+    if (!hideGrating) return;
+    const doc = iframeRef.current?.contentDocument;
+    if (!doc || !doc.head) return;
+    const style = doc.createElement('style');
+    style.textContent = [
+      '#__gratingBg{display:none!important;}',
+      'html,body{background:transparent!important;}',
+      'canvas:not(#__gratingBg){background:transparent!important;}',
+    ].join('');
+    doc.head.appendChild(style);
+  }, [hideGrating]);
+
   const src = `${import.meta.env.BASE_URL}games/${gameFolder}/index.html`;
 
   return (
@@ -107,9 +126,10 @@ export const LegacyGameHost: React.FC<LegacyGameHostProps> = ({
         ref={iframeRef}
         key={gameFolder}
         src={src}
+        onLoad={handleLoad}
         title={gameFolder}
         className="w-full h-full border-0 bg-transparent"
-        style={{ width: '100%', height: '100%', display: 'block' }}
+        style={{ width: '100%', height: '100%', display: 'block', ...iframeStyle }}
         allow="fullscreen; autoplay"
         allowFullScreen
         scrolling="yes"

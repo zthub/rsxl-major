@@ -322,7 +322,7 @@ export const SnakeGame: React.FC<GameComponentProps> = ({
         const isHead = index === 0;
 
         ctx.beginPath();
-        ctx.fillStyle = isHead ? '#ff3030' : '#ff5050';
+        ctx.fillStyle = isHead ? '#EF4444' : '#F87171';
         ctx.arc(cx, cy, radius, 0, Math.PI * 2);
         ctx.fill();
 

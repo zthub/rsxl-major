@@ -156,10 +156,26 @@ canvas {
   animation: win-icon-pop 0.5s cubic-bezier(0.2, 1.6, 0.4, 1) both;
 }
 
+.win-pointer {
+  margin-top: 8px;
+  font-size: 42px;
+  line-height: 1;
+  color: #ffd166;
+  filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.5));
+  animation: win-pointer-bounce 0.9s ease-in-out infinite alternate;
+}
+
 .win-title {
-  margin: 14px 0 8px;
+  margin: 10px 0 8px;
   font-size: 1.6rem;
   color: #ffd166;
+}
+
+.winner-score {
+  color: #ffd166;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 4px;
 }
 
 .win-score {
@@ -199,6 +215,11 @@ canvas {
   0% { transform: scale(0.2) rotate(-20deg); }
   70% { transform: scale(1.2) rotate(8deg); }
   100% { transform: scale(1) rotate(0); }
+}
+
+@keyframes win-pointer-bounce {
+  from { transform: translateX(-5px); }
+  to { transform: translateX(5px); }
 }
 
 @keyframes win-sparkle {
