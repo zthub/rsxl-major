@@ -50,6 +50,20 @@ export const TRAINING_MODULES: TrainingModule[] = [
       { id: 'g1-42', title: '猜颜色密码', description: '在八种颜色中猜出四色秘密组合，根据黑白提示进行逻辑推理', difficulty: 'Hard' },
       { id: 'g1-43', title: '青蛙过河', description: '操控青蛙跳过马路与河流到达安全窝点，避开车辆与深水', difficulty: 'Hard' },
       { id: 'g1-44', title: '关灯游戏', description: '点击灯泡同时切换它和相邻灯的状态，用最少步数把所有灯关掉', difficulty: 'Medium' },
+      { id: 'g1-45', title: '集合大小·动物', description: '快速目测动物的数量并点选对应数字，不用逐个数，训练整体感知', difficulty: 'Easy' },
+      { id: 'g1-46', title: '规律侦探', description: '观察颜色、形状和大小的排列规律，选出下一个应出现的图形；10 个关卡可选，难度逐级提升', difficulty: 'Medium' },
+      { id: 'g1-47', title: '小猫路径任务', description: '组合上下左右指令，帮助小猫绕过障碍走到目标位置', difficulty: 'Medium' },
+      { id: 'g1-48', title: '颜色顺序记忆', description: '记住彩色按钮闪烁顺序并按顺序重复，挑战更长序列', difficulty: 'Medium' },
+      { id: 'g1-49', title: '海战棋', description: '布置舰队后与电脑轮流开火，根据命中提示击沉对方全部战舰', difficulty: 'Medium' },
+      { id: 'g1-50', title: '数织·逻辑填格', description: '根据行列数字提示填充格子，最终显现隐藏图案', difficulty: 'Hard' },
+      { id: 'g1-51', title: '麻将连连看', description: '寻找可配对的相同麻将牌并依次消除，清空整个牌阵', difficulty: 'Medium' },
+      { id: 'g1-52', title: '策略塔防', description: '在光栅战场上建造并升级防御塔，规划路线拦截一波波来袭怪物', difficulty: 'Hard' },
+      { id: 'g1-53', title: '别踩白块', description: '跟着节奏快速点击下落的黑色钢琴块，避开白块冲刺高连击', difficulty: 'Medium' },
+      { id: 'g1-54', title: '叠高楼', description: '在光栅背景中看准时机点击落下移动方块，精准对齐层层叠高', difficulty: 'Medium' },
+      { id: 'g1-55', title: '糖果三消', description: '滑动或点击交换相邻糖果，凑齐三个及以上同色消除拿高分', difficulty: 'Easy' },
+      { id: 'g1-56', title: '形状点击挑战', description: '等待随机图形出现并第一时间点击，锻炼视觉反应速度', difficulty: 'Easy' },
+      { id: 'g1-58', title: '射箭挑战', description: '按住拉弓瞄准靶心松开发射，在光栅空间中锻炼视觉追踪与准度', difficulty: 'Medium' },
+      { id: 'g1-59', title: '井字棋', description: '支持双人与人机对战的经典三连棋，率先连成一线即可获胜', difficulty: 'Easy' },
     ]
   },
   {
@@ -89,6 +103,9 @@ export const TRAINING_MODULES: TrainingModule[] = [
       { id: 'g3-4', title: '接苹果', description: '移动红篮子接住掉落的蓝苹果，锻炼双眼同时视', difficulty: 'Medium' },
       { id: 'g3-5', title: '乒乓球·红蓝', description: '粉色背景下红蓝双色对战，跟随红蓝球左右移动挡板，训练双眼同时追踪', difficulty: 'Medium' },
       { id: 'g3-6', title: '疯狂吃豆人·红蓝', description: '粉色背景下红蓝双色迷宫，同时辨认目标与危险，训练双眼同时感知', difficulty: 'Medium' },
+      { id: 'g3-7', title: '别踩白块·红蓝', description: '粉色背景下红蓝交替下落钢琴块，双眼同时辨识红块与蓝块并点击', difficulty: 'Medium' },
+      { id: 'g3-8', title: '叠高楼·红蓝', description: '粉色背景下红蓝交替叠放3D方块，借助双眼同时感知精准对齐每一层', difficulty: 'Medium' },
+      { id: 'g3-9', title: '井字棋·红蓝', description: '粉色背景下红叉与蓝圈经典对弈，同时看清双方落子布局连线获胜', difficulty: 'Easy' },
     ]
   },
   {

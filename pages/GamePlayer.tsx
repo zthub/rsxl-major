@@ -257,14 +257,14 @@ export const GamePlayer: React.FC = () => {
   return (
     <div className="fixed inset-0 z-[100] flex flex-col bg-slate-900" ref={containerRef}>
       {/* Control Bar - Added pointer-events-none to container, auto to children to prevent blocking game clicks */}
-      <div className="absolute top-0 left-0 right-0 z-20 flex items-center justify-between p-4 transition-opacity duration-300 pointer-events-none">
-        <div className="flex items-center gap-4 pointer-events-auto">
-          <button onClick={goBack} className="p-2 hover:bg-white/50 rounded-full text-slate-600 transition-colors">
+      <div className="absolute top-0 left-0 right-0 z-20 flex items-center justify-between p-3 md:p-4 transition-opacity duration-300 pointer-events-none">
+        <div className="flex items-center gap-3 md:gap-4 pointer-events-auto bg-slate-900/45 backdrop-blur-sm rounded-2xl px-2 md:px-3 py-1.5 shadow-lg">
+          <button onClick={goBack} className="p-2 hover:bg-white/30 rounded-full text-white transition-colors" title="返回">
             <ArrowLeft className="w-6 h-6" />
           </button>
           <div>
-            <h2 className="font-bold text-slate-800 text-sm md:text-base">{game?.title}</h2>
-            <div className="flex items-center gap-2 text-xs md:text-sm text-slate-600 font-medium">
+            <h2 className="font-bold text-white text-sm md:text-base drop-shadow">{game?.title}</h2>
+            <div className="flex items-center gap-2 text-xs md:text-sm text-slate-100 font-medium">
               <span>分数: {score}</span>
 
               {/* 仅当启用倒计时时显示时间 */}
@@ -287,7 +287,7 @@ export const GamePlayer: React.FC = () => {
           </div>
         </div>
 
-        <div className="flex items-center gap-2 pointer-events-auto">
+        <div className="flex items-center gap-2 pointer-events-auto bg-slate-900/45 backdrop-blur-sm rounded-2xl px-2 py-1.5 shadow-lg">
           {musicTrack && (
             <button
               onClick={toggleMuted}

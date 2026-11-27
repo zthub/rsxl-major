@@ -122,6 +122,80 @@ export function playStageUpSfx(): void {
   playTone(783.99, 1046.5, 0.24, 'sine', 0.09, 0.18);
 }
 
+export function playRampJumpSfx(): void {
+  playTone(260, 720, 0.26, 'triangle', 0.085);
+  playTone(520, 1080, 0.24, 'sine', 0.075, 0.05);
+}
+
+export function playRamSmashSfx(): void {
+  playTone(185, 52, 0.24, 'sawtooth', 0.11);
+  playTone(520, 960, 0.18, 'triangle', 0.08, 0.03);
+}
+
+export function playPowerupSfx(): void {
+  playTone(587.33, 783.99, 0.14, 'sine', 0.08);
+  playTone(783.99, 1174.66, 0.22, 'triangle', 0.075, 0.05);
+}
+
+export function playStarCoinSfx(): void {
+  playTone(880, 1318.5, 0.14, 'sine', 0.085);
+  playTone(1318.5, 1760, 0.18, 'sine', 0.07, 0.05);
+}
+
+export function playItemBoxSfx(): void {
+  playTone(659.25, 880, 0.09, 'triangle', 0.075, 0);
+  playTone(880, 1174.66, 0.09, 'triangle', 0.075, 0.07);
+  playTone(1174.66, 1567.98, 0.16, 'sine', 0.085, 0.14);
+}
+
+export function playMissileLaunchSfx(): void {
+  playTone(340, 980, 0.24, 'sawtooth', 0.08);
+  playTone(680, 1480, 0.2, 'triangle', 0.06, 0.03);
+}
+
+export function playExplosionSfx(): void {
+  playTone(180, 42, 0.34, 'sawtooth', 0.15);
+  playTone(115, 32, 0.28, 'triangle', 0.13, 0.02);
+}
+
+export function playBananaDropSfx(): void {
+  playTone(460, 260, 0.11, 'sine', 0.065);
+}
+
+export function playSlipSfx(): void {
+  playTone(980, 340, 0.14, 'sine', 0.09, 0);
+  playTone(760, 280, 0.18, 'triangle', 0.075, 0.11);
+}
+
+export function playWaterTrapSfx(): void {
+  playTone(360, 620, 0.16, 'sine', 0.085, 0);
+  playTone(540, 860, 0.2, 'sine', 0.075, 0.08);
+}
+
+export function playLightningSfx(): void {
+  playTone(1850, 190, 0.28, 'sawtooth', 0.1);
+  playTone(1240, 140, 0.24, 'square', 0.055, 0.05);
+}
+
+export function playAngelShieldSfx(): void {
+  playTone(659.25, 830.61, 0.14, 'sine', 0.075, 0);
+  playTone(987.77, 1318.51, 0.22, 'triangle', 0.075, 0.06);
+}
+
+export function playWarningBeepSfx(): void {
+  playTone(940, 940, 0.07, 'square', 0.045, 0);
+  playTone(1180, 1180, 0.08, 'square', 0.045, 0.11);
+}
+
+export function playCountdownBeepSfx(isGo: boolean): void {
+  if (isGo) {
+    playTone(1046.5, 1318.51, 0.24, 'triangle', 0.11, 0);
+    playTone(1318.51, 1567.98, 0.26, 'sine', 0.1, 0.04);
+  } else {
+    playTone(523.25, 523.25, 0.14, 'triangle', 0.09, 0);
+  }
+}
+
 interface EngineProfile {
   baseHz: number;
   maxHz: number;

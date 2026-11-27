@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pattern Detective - Logic Games</title>
+    <link rel="stylesheet" href="styles.css">
+    <script>window.__GAME_CFG__={"touchPad":false};</script>
+    <script src="../grating-bridge.js"></script>
+      <link rel="stylesheet" href="../stimulation-import.css" />
+      <script src="../imported-game-zh.js"></script>
+  </head>
+<body>
+    <div class="container">
+        <div class="game-container">
+            <button class="back-button" onclick="location.href='../../index.html'">← Back to Menu</button>
+
+            <div class="level-bar">
+                <span class="level-bar-label">选择关卡：</span>
+                <div class="level-buttons" id="levelButtons"></div>
+            </div>
+
+            <div class="game-header">
+                <div class="score">
+                    Score: <span id="score">0</span> 🌟
+                </div>
+                <div class="level-indicator">
+                    Level: <span id="level">1</span>
+                </div>
+            </div>
+
+            <h2 class="instruction">What comes next in the pattern?</h2>
+            <div class="rule-hint" id="ruleHint"></div>
+
+            <div class="pattern-sequence" id="patternSequence">
+                <!-- Pattern items will be generated here -->
+            </div>
+
+            <div class="drop-zone" id="dropZone">
+                <div class="drop-placeholder">把答案拖到这里</div>
+            </div>
+
+            <div class="feedback" id="feedback"></div>
+
+            <div class="choices-container">
+                <h3 class="choices-title">Choose from:</h3>
+                <div class="choices" id="choicesArea">
+                    <!-- Choice items will be generated here -->
+                </div>
+            </div>
+
+            <button class="hint-button" id="hintButton">💡 提示</button>
+        </div>
+    </div>
+
+    <script src="game.js"></script>
+</body>
+</html>

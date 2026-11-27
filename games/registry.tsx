@@ -31,7 +31,13 @@ import { SimultaneousTetrisGame } from './simultaneous/SimultaneousTetrisGame';
 import { SnakeGame } from './simultaneous/SnakeGame';
 import { ColorMatchGame } from './simultaneous/ColorMatchGame';
 import { CatchApplesGame } from './simultaneous/CatchApplesGame';
-import { SimultaneousPingPongLegacy, SimultaneousPacManLegacy } from './simultaneous/LegacySimultaneousGames';
+import {
+  SimultaneousPingPongLegacy,
+  SimultaneousPacManLegacy,
+  SimultaneousPianoTilesLegacy,
+  SimultaneousTowerBlocksLegacy,
+  SimultaneousTicTacToeLegacy,
+} from './simultaneous/LegacySimultaneousGames';
 import { FusionEChartGame } from './fusion/FusionEChartGame';
 import { DiecocoGame } from './fusion/DiecocoGame';
 import { DogFusionGame } from './fusion/DogFusionGame';
@@ -69,6 +75,10 @@ import {
   PacManLegacy, ChessLegacy, CrossyRoadLegacy, RockPaperScissorsLegacy,
   FlappyBirdLegacy, NumberGuessingLegacy, PingPongLegacy, TiltingMazeLegacy,
   BlackjackLegacy, MastermindLegacy, FroggerLegacy, LightsOutLegacy,
+  SetSizesAnimalsLegacy, PatternDetectiveLegacy, CatQuestLegacy, SimonSaysLegacy,
+  BattleshipLegacy, NonogramLegacy, MahjongSolitaireLegacy,
+  DefenderLegacy, PianoTilesLegacy, TowerBlocksLegacy, CandyCrushLegacy,
+  ShapeClickerLegacy, ArcheryLegacy, TicTacToeLegacy,
 } from './stimulation/LegacyGameMap';
 
 // Registry mapping game IDs to their implementation components
@@ -114,6 +124,20 @@ export const GameRegistry: Record<string, React.FC<GameComponentProps>> = {
     'g1-42': MastermindLegacy,    // 猜颜色密码（原版源码）
     'g1-43': FroggerLegacy,       // 青蛙过河（原版源码）
     'g1-44': LightsOutLegacy,     // 关灯游戏（原版源码）
+    'g1-45': SetSizesAnimalsLegacy, // 集合大小·动物（原版源码）
+    'g1-46': PatternDetectiveLegacy, // 规律侦探（原版源码）
+    'g1-47': CatQuestLegacy,      // 小猫路径任务（原版源码）
+    'g1-48': SimonSaysLegacy,     // 颜色顺序记忆（原版源码）
+    'g1-49': BattleshipLegacy,    // 海战棋（原版源码）
+    'g1-50': NonogramLegacy,      // 数织·逻辑填格（原版源码）
+    'g1-51': MahjongSolitaireLegacy, // 麻将连连看（原版源码）
+    'g1-52': DefenderLegacy,      // 策略塔防（原版源码）
+    'g1-53': PianoTilesLegacy,    // 别踩白块（原版源码）
+    'g1-54': TowerBlocksLegacy,   // 叠高楼（原版源码）
+    'g1-55': CandyCrushLegacy,    // 糖果三消（原版源码）
+    'g1-56': ShapeClickerLegacy,  // 形状点击挑战（原版源码）
+    'g1-58': ArcheryLegacy,       // 射箭挑战（原版源码）
+    'g1-59': TicTacToeLegacy,     // 井字棋（原版源码）
 
     // Fine Motor
     'g2-1': TraceContourGame, // 连点成画
@@ -137,6 +161,9 @@ export const GameRegistry: Record<string, React.FC<GameComponentProps>> = {
     'g3-4': CatchApplesGame, // 接苹果
     'g3-5': SimultaneousPingPongLegacy, // 乒乓球·红蓝同时视
     'g3-6': SimultaneousPacManLegacy, // 疯狂吃豆人·红蓝同时视
+    'g3-7': SimultaneousPianoTilesLegacy, // 别踩白块·红蓝同时视
+    'g3-8': SimultaneousTowerBlocksLegacy, // 叠高楼·红蓝同时视
+    'g3-9': SimultaneousTicTacToeLegacy, // 井字棋·红蓝同时视
 
     // Fusion
     'g4-3': FusionEChartGame, // 融合之E字表

@@ -180,6 +180,15 @@ const GAME_TRACK_MAP: Record<string, MusicTrackId | null> = {
     'g1-42': 'green-hills',
     'g1-44': 'bell-lullaby',
 
+    // 第二批新增：刺激类视觉观察/记忆游戏
+    'g1-45': 'green-hills',
+    'g1-46': 'town-theme',
+    'g1-47': 'happy-adventure',
+    'g1-48': 'winter-synths',
+    'g1-49': 'summer-sunday',
+    'g1-50': 'town-theme',
+    'g1-51': 'flowerbed-bounce',
+
     // 疯狂吃豆人及之后新增：融合视记忆/观察类
     'g4-5': 'sunny-picnic',
     'g4-6': 'happy-adventure',

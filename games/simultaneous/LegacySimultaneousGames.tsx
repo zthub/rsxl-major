@@ -56,3 +56,18 @@ export const SimultaneousPingPongLegacy = wrap('g1-39-rb', {
   background: '#e15ad9',
 });
 export const SimultaneousPacManLegacy = wrap('g1-33');
+
+// 别踩白块 / 叠高楼 / 井字棋：源码自带纯红纯蓝分视配色 + 粉色背景，无需 SVG 滤镜
+const PINK_BG = 'radial-gradient(circle at 25% 18%, #ffe4f3 0%, #fbcfe8 45%, #f9a8d4 100%)';
+export const SimultaneousPianoTilesLegacy = wrap('g1-53-rb', {
+  filter: false,
+  background: PINK_BG,
+});
+export const SimultaneousTowerBlocksLegacy = wrap('g1-54-rb', {
+  filter: false,
+  background: PINK_BG,
+});
+export const SimultaneousTicTacToeLegacy = wrap('g1-59-rb', {
+  filter: false,
+  background: PINK_BG,
+});

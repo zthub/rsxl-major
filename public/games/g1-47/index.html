@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cat Quest - Logic Games</title>
+    <link rel="stylesheet" href="styles.css">
+    <script>window.__GAME_CFG__={"touchPad":false};</script>
+    <script src="../grating-bridge.js"></script>
+      <link rel="stylesheet" href="../stimulation-import.css" />
+      <script src="../imported-game-zh.js"></script>
+  </head>
+<body>
+    <div class="container-fluid">
+        <div class="game-container catquest-game">
+            <div class="game-header">
+                <div class="level-indicator">
+                    Level: <span id="level">1</span>
+                </div>
+                <div class="score">
+                    Moves: <span id="moveCount">0</span> 🐾
+                </div>
+            </div>
+
+            <h2 class="instruction">Help the cat reach the plate!</h2>
+
+            <div class="catquest-layout">
+                <div class="game-area">
+                    <div class="game-grid" id="gameGrid">
+                        <!-- Grid will be generated here -->
+                    </div>
+
+                    <div class="feedback" id="feedback"></div>
+                </div>
+
+                <div class="controls-section">
+                    <h4 class="step-title">1. Choose Direction:</h4>
+                    <div class="direction-buttons">
+                        <div class="button-row">
+                            <button class="dir-btn" data-direction="up">⬆️ Up</button>
+                        </div>
+                        <div class="button-row">
+                            <button class="dir-btn" data-direction="left">⬅️ Left</button>
+                            <button class="dir-btn" data-direction="down">⬇️ Down</button>
+                            <button class="dir-btn" data-direction="right">➡️ Right</button>
+                        </div>
+                    </div>
+
+                    <h4 class="step-title">2. Choose Steps:</h4>
+                    <div class="number-buttons" id="numberButtons">
+                        <button class="num-btn" data-number="1">1</button>
+                        <button class="num-btn" data-number="2">2</button>
+                        <button class="num-btn" data-number="3">3</button>
+                        <button class="num-btn" data-number="4">4</button>
+                        <button class="num-btn" data-number="5">5</button>
+                        <button class="num-btn" data-number="6">6</button>
+                        <button class="num-btn" data-number="7">7</button>
+                        <button class="num-btn" data-number="8">8</button>
+                    </div>
+
+                    <div class="action-buttons">
+                        <button class="action-btn execute-btn" id="executeBtn">🚀 GO!</button>
+                        <button class="action-btn clear-btn" id="clearBtn">🗑️ Clear</button>
+                        <button class="action-btn undo-btn" id="undoBtn">↩️ Undo</button>
+                    </div>
+
+                    <h3 class="controls-title">Your Commands:</h3>
+
+                    <div class="command-display" id="commandDisplay">
+                        <div class="command-placeholder">Add commands below...</div>
+                    </div>
+
+                    <div class="current-selection" id="currentSelection">
+                        <span class="selection-label">Building:</span>
+                        <span class="selection-value" id="selectionValue">Choose direction and steps</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="game.js"></script>
+</body>
+</html>

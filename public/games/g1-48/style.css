@@ -1,0 +1,343 @@
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: Arial, Helvetica, sans-serif;
+  background-color: #f4f4f9;
+  text-align: center;
+  padding: 50px;
+}
+
+h1 {
+  font-size: 3rem;
+  margin-bottom: 30px;
+  color: #333;
+}
+
+#game-container {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 30px;
+}
+
+.color-btn {
+  width: 100px;
+  height: 100px;
+  border-radius: 10px;
+  margin: 10px;
+  cursor: pointer;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+  transition: transform 0.12s ease, box-shadow 0.12s ease, filter 0.12s ease;
+}
+
+#green {
+  background-color: green;
+}
+
+#red {
+  background-color: red;
+}
+
+#yellow {
+  background-color: yellow;
+}
+
+#blue {
+  background-color: blue;
+}
+
+.color-btn.active {
+  transform: scale(1.28);
+  box-shadow: 0 0 0 6px #fff, 0 0 32px 12px rgba(255, 255, 255, 0.95);
+  filter: brightness(1.7) saturate(1.5);
+}
+
+#game-status {
+  margin-top: 20px;
+  font-size: 1.2rem;
+  color: #333;
+}
+
+#start-btn {
+  margin-top: 20px;
+  padding: 10px 20px;
+  font-size: 1.2rem;
+  background-color: #4caf50;
+  color: white;
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+  transition: background-color 0.3s;
+}
+
+#start-btn:hover {
+  background-color: #45a049;
+}
+
+#status {
+  font-weight: bold;
+}
+
+#level-message {
+  font-size: 24px;
+  font-weight: bold;
+  color: green;
+  text-align: center;
+  margin-top: 20px;
+  opacity: 0; /* Initially hidden */
+  transition: opacity 0.5s ease-in-out;
+  display: none; /* Make sure it's hidden initially */
+}
+
+#level-message.show {
+  opacity: 1; /* Fade in the message */
+  display: block; /* Make it visible */
+}
+
+/* 关卡选择 */
+.start-screen {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 16px;
+  padding: 14px 16px;
+  border-radius: 16px;
+  background: rgba(8, 15, 35, 0.42);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+}
+
+.start-screen[hidden] {
+  display: none !important;
+}
+
+.start-title {
+  font-size: 18px;
+  font-weight: 700;
+  color: #fff;
+}
+
+.start-tip {
+  font-size: 13px;
+  color: rgba(255, 255, 255, 0.82);
+  text-align: center;
+}
+
+.level-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(44px, 1fr));
+  gap: 8px;
+  width: min(92vw, 340px);
+}
+
+.level-btn {
+  min-height: 46px;
+  padding: 0;
+  border-radius: 12px;
+  border: 2px solid rgba(255, 255, 255, 0.35);
+  background: rgba(255, 255, 255, 0.12);
+  color: #fff;
+  font-size: 18px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.2s, transform 0.1s;
+}
+
+.level-btn:hover {
+  background: rgba(255, 255, 255, 0.24);
+}
+
+.level-btn:active {
+  transform: scale(0.95);
+}
+
+.start-screen #start-btn {
+  margin-top: 0;
+  border-radius: 12px;
+  padding: 10px 26px;
+}
+
+/* 结算面板：正确答案 / 玩家回答 / 重新开始 */
+.result-panel {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  margin-top: 14px;
+  padding: 14px 16px;
+  border-radius: 16px;
+  background: rgba(8, 15, 35, 0.62);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  max-width: min(94vw, 440px);
+}
+
+.result-panel[hidden] {
+  display: none !important;
+}
+
+.result-title {
+  font-size: 20px;
+  font-weight: 800;
+  color: #fca5a5;
+}
+
+.result-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.result-label {
+  font-size: 14px;
+  color: rgba(255, 255, 255, 0.85);
+}
+
+.seq {
+  display: inline-flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.seq-item {
+  width: 24px;
+  height: 24px;
+  border-radius: 6px;
+  border: 2px solid rgba(255, 255, 255, 0.75);
+  display: inline-block;
+}
+
+.seq-green {
+  background: green;
+}
+
+.seq-red {
+  background: red;
+}
+
+.seq-yellow {
+  background: yellow;
+}
+
+.seq-blue {
+  background: blue;
+}
+
+.result-note {
+  font-size: 14px;
+  color: #fde68a;
+  text-align: center;
+}
+
+.retry-btn {
+  min-height: 44px;
+  padding: 10px 22px;
+  border: none;
+  border-radius: 12px;
+  background-color: #4caf50;
+  color: #fff;
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.retry-btn:hover {
+  background-color: #45a049;
+}
+
+/* 常驻的“选关”按钮 */
+.toolbar {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 10px;
+}
+
+.tool-btn {
+  min-height: 40px;
+  padding: 8px 22px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  background: rgba(255, 255, 255, 0.12);
+  color: #fff;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.2s, transform 0.1s;
+}
+
+.tool-btn:hover {
+  background: rgba(255, 255, 255, 0.24);
+}
+
+.tool-btn:active {
+  transform: scale(0.96);
+}
+
+/* 关卡选择弹层 */
+.level-panel {
+  position: fixed;
+  inset: 0;
+  z-index: 300;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(2, 6, 23, 0.62);
+}
+
+.level-panel[hidden] {
+  display: none !important;
+}
+
+.level-panel-inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 18px;
+  border-radius: 18px;
+  background: rgba(10, 18, 40, 0.95);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5);
+  max-width: min(94vw, 420px);
+}
+
+.level-panel-title {
+  font-size: 18px;
+  font-weight: 700;
+  color: #fff;
+}
+
+.level-close {
+  min-height: 40px;
+  padding: 8px 24px;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  background: rgba(255, 255, 255, 0.12);
+  color: #fff;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.level-close:hover {
+  background: rgba(255, 255, 255, 0.24);
+}
+
+.my-text {
+  font-size: 1.5rem;
+  margin-top: 20px;
+  color: #333;
+  opacity: 0;
+  transition: opacity 0.5s ease-in-out;
+  display: none;
+}
+.my-text.show {
+  opacity: 1;
+  display: block;
+  transition: opacity 0.5s ease-in-out;
+}

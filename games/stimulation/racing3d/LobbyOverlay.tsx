@@ -1,6 +1,10 @@
 import React from 'react';
 import { Eye, Lock, Play, Zap } from 'lucide-react';
 import {
+  ACHIEVEMENT_CATALOG,
+  BATTLE_DIFFICULTY_SPECS,
+  BATTLE_ITEM_LIST,
+  BATTLE_ITEM_META,
   CAR_CATALOG,
   computeCarPerformance,
   getCarSpec,
@@ -14,18 +18,36 @@ import {
   UPGRADE_STAT_META,
 } from './catalog';
 import {
+  BattleItemIcon,
+  BattleModeIcon,
   GarageIcon,
   GoldCoinIcon,
   MapTrackIcon,
+  MedalIcon,
   MissionIcon,
   StarBadgeIcon,
   TrophyIcon,
 } from './RacingIcons';
 import { getCarPreviewImageUrl } from './modelLoader';
-import { getCarSelectedPaint, getTotalStars, isMapUnlocked, isPaintUnlockedForCar } from './storage';
-import { CarId, MapId, PaintId, RaceMode, RacingSaveData, UpgradeStatKey } from './types';
+import {
+  getAchievementMetric,
+  getCarSelectedPaint,
+  getTotalStars,
+  isMapUnlocked,
+  isPaintUnlockedForCar,
+} from './storage';
+import {
+  AchievementId,
+  BattleDifficulty,
+  CarId,
+  MapId,
+  PaintId,
+  RaceMode,
+  RacingSaveData,
+  UpgradeStatKey,
+} from './types';
 
-export type LobbyTab = 'maps' | 'garage' | 'records' | 'missions';
+export type LobbyTab = 'maps' | 'garage' | 'records' | 'missions' | 'achievements';
 
 interface LobbyOverlayProps {
   width: number;
@@ -42,12 +64,14 @@ interface LobbyOverlayProps {
   onSelectMap: (mapId: MapId) => void;
   onUnlockMapWithCoins: (mapId: MapId) => void;
   onSelectMode: (mode: RaceMode) => void;
+  onSelectBattleDifficulty: (difficulty: BattleDifficulty) => void;
   onSelectCar: (carId: CarId) => void;
   onBuyCar: (carId: CarId) => void;
   onSelectPaint: (carId: CarId, paintId: PaintId) => void;
   onBuyPaint: (carId: CarId, paintId: PaintId) => void;
   onUpgradeStat: (carId: CarId, stat: UpgradeStatKey) => void;
   onClaimMission: (missionId: string) => void;
+  onClaimAchievement: (id: AchievementId) => void;
   onStartRace: () => void;
 }
 
@@ -66,16 +90,22 @@ export const LobbyOverlay: React.FC<LobbyOverlayProps> = ({
   onSelectMap,
   onUnlockMapWithCoins,
   onSelectMode,
+  onSelectBattleDifficulty,
   onSelectCar,
   onBuyCar,
   onSelectPaint,
   onBuyPaint,
   onUpgradeStat,
   onClaimMission,
+  onClaimAchievement,
   onStartRace,
 }) => {
   const totalStars = getTotalStars(saveData);
   const claimableCount = saveData.dailyMissions.filter((m) => !m.claimed && m.progress >= m.target).length;
+  const claimableAchievements = ACHIEVEMENT_CATALOG.filter((spec) => {
+    const entry = saveData.achievements[spec.id];
+    return entry?.unlocked && !entry.claimed;
+  }).length;
   const activeCarId = previewCarId ?? saveData.selectedCarId;
   const activeCarOwned = saveData.unlockedCars.includes(activeCarId);
   const equippedPaintForActiveCar = getCarSelectedPaint(saveData, activeCarId);
@@ -187,17 +217,22 @@ export const LobbyOverlay: React.FC<LobbyOverlayProps> = ({
             }`}
           >
             <Play className="w-4 h-4 fill-current" />
-            <span>立即出发 · {equippedMapSpec.title}</span>
+            <span>
+              {saveData.selectedMode === 'battle'
+                ? `立即对局 · ${equippedMapSpec.title}`
+                : `立即出发 · ${equippedMapSpec.title}`}
+            </span>
           </button>
         </div>
 
         {/* Navigation Tabs */}
-        <div className="grid grid-cols-4 border-b border-slate-800 bg-slate-900/80 shrink-0">
+        <div className="grid grid-cols-5 border-b border-slate-800 bg-slate-900/80 shrink-0">
           {[
             { id: 'maps' as const, label: '赛道', Icon: MapTrackIcon },
             { id: 'garage' as const, label: '车库', Icon: GarageIcon },
             { id: 'records' as const, label: '纪录', Icon: TrophyIcon },
             { id: 'missions' as const, label: '任务', Icon: MissionIcon, badge: claimableCount },
+            { id: 'achievements' as const, label: '成就', Icon: MedalIcon, badge: claimableAchievements },
           ].map((tab) => {
             const active = activeTab === tab.id;
             return (
@@ -205,16 +240,16 @@ export const LobbyOverlay: React.FC<LobbyOverlayProps> = ({
                 key={tab.id}
                 type="button"
                 onClick={() => onTabChange(tab.id)}
-                className={`relative flex items-center justify-center gap-1.5 py-2 text-xs font-bold transition-colors ${
+                className={`relative flex items-center justify-center gap-1 py-2 text-[11px] sm:text-xs font-bold transition-colors ${
                   active
                     ? 'bg-cyan-500/20 text-cyan-300 border-b-2 border-cyan-400'
                     : 'text-slate-300 hover:text-white hover:bg-slate-800/60'
                 }`}
               >
-                <tab.Icon className="w-4 h-4" />
+                <tab.Icon className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
                 <span>{tab.label}</span>
                 {tab.badge ? (
-                  <span className="ml-0.5 inline-flex items-center justify-center min-w-[16px] h-4 px-1 rounded-full bg-amber-400 text-slate-950 text-[10px] font-black">
+                  <span className="ml-0.5 inline-flex items-center justify-center min-w-[15px] h-4 px-1 rounded-full bg-amber-400 text-slate-950 text-[10px] font-black">
                     {tab.badge}
                   </span>
                 ) : null}
@@ -228,10 +263,11 @@ export const LobbyOverlay: React.FC<LobbyOverlayProps> = ({
           {activeTab === 'maps' && (
             <>
               {/* Mode Switcher */}
-              <div className="grid grid-cols-2 gap-2">
+              <div className="grid grid-cols-3 gap-1.5 sm:gap-2">
                 {[
-                  { id: 'time_trial' as const, title: '限时闯关', sub: '过检查点加时 · 冲线赢星级' },
-                  { id: 'endless' as const, title: '无尽狂飙', sub: '无限路程 · 刷金币冲高分' },
+                  { id: 'time_trial' as const, title: '限时闯关', sub: '过点加时 · 冲星' },
+                  { id: 'battle' as const, title: '道具对局', sub: '4车AI · 卡丁道具' },
+                  { id: 'endless' as const, title: '无尽狂飙', sub: '无限赛道 · 刷币' },
                 ].map((m) => {
                   const selected = saveData.selectedMode === m.id;
                   return (
@@ -239,18 +275,73 @@ export const LobbyOverlay: React.FC<LobbyOverlayProps> = ({
                       key={m.id}
                       type="button"
                       onClick={() => onSelectMode(m.id)}
-                      className={`text-left rounded-xl border-2 px-2.5 py-2 transition-all ${
+                      className={`text-left rounded-xl border-2 px-2 sm:px-2.5 py-2 transition-all ${
                         selected
-                          ? 'bg-cyan-500/20 border-cyan-400 text-white shadow'
+                          ? m.id === 'battle'
+                            ? 'bg-amber-400/20 border-amber-400 text-white shadow'
+                            : 'bg-cyan-500/20 border-cyan-400 text-white shadow'
                           : 'bg-slate-900/80 border-slate-700/80 text-slate-300 hover:border-slate-500'
                       }`}
                     >
-                      <div className="text-xs font-extrabold">{m.title}</div>
-                      <div className="text-[10px] text-slate-300/90 mt-0.5">{m.sub}</div>
+                      <div className="flex items-center gap-1 text-[11px] sm:text-xs font-extrabold">
+                        {m.id === 'battle' && <BattleModeIcon className="w-3.5 h-3.5 text-amber-300 shrink-0" />}
+                        <span>{m.title}</span>
+                      </div>
+                      <div className="text-[10px] text-slate-300/90 mt-0.5 leading-tight">{m.sub}</div>
                     </button>
                   );
                 })}
               </div>
+
+              {/* Battle Mode AI Difficulty + KartRider Item Preview */}
+              {saveData.selectedMode === 'battle' && (
+                <div className="rounded-xl bg-slate-900/90 border border-amber-400/60 p-2.5 space-y-2">
+                  <div className="flex items-center justify-between gap-2 text-[11px]">
+                    <span className="font-extrabold text-amber-300">电脑对手难度（含AI失误与道具攻防）</span>
+                    <span className="text-slate-400">4 车同台竞速</span>
+                  </div>
+                  <div className="grid grid-cols-3 gap-1.5">
+                    {BATTLE_DIFFICULTY_SPECS.map((diff) => {
+                      const active = saveData.selectedBattleDifficulty === diff.id;
+                      return (
+                        <button
+                          key={diff.id}
+                          type="button"
+                          onClick={() => onSelectBattleDifficulty(diff.id)}
+                          className={`rounded-lg border px-2 py-1.5 text-center transition-all ${
+                            active
+                              ? 'bg-amber-400 text-slate-950 border-white font-black shadow'
+                              : 'bg-slate-800/80 border-slate-700 text-slate-200 hover:border-slate-500 font-bold'
+                          }`}
+                        >
+                          <div className="text-xs leading-tight">{diff.label}</div>
+                          <div className={`text-[10px] mt-0.5 ${active ? 'text-slate-900' : 'text-amber-300'}`}>
+                            冠军奖 +{diff.winBonusCoins}币
+                          </div>
+                        </button>
+                      );
+                    })}
+                  </div>
+                  <div className="text-[10px] text-slate-300 leading-snug">
+                    {BATTLE_DIFFICULTY_SPECS.find((d) => d.id === saveData.selectedBattleDifficulty)?.desc}
+                  </div>
+                  <div className="flex flex-wrap items-center gap-1 pt-0.5">
+                    {BATTLE_ITEM_LIST.map((itemId) => {
+                      const meta = BATTLE_ITEM_META[itemId];
+                      return (
+                        <span
+                          key={itemId}
+                          title={meta.shortDesc}
+                          className="inline-flex items-center gap-1 rounded-full bg-slate-800 border border-slate-700 px-1.5 py-0.5 text-[10px] font-bold text-slate-200"
+                        >
+                          <BattleItemIcon item={itemId} className="w-3 h-3" />
+                          <span>{meta.label}</span>
+                        </span>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
 
               {/* Map Cards */}
               <div className="space-y-2">
@@ -618,6 +709,11 @@ export const LobbyOverlay: React.FC<LobbyOverlayProps> = ({
                   { label: '历史极速', value: `${saveData.stats.topSpeedKmh} km/h` },
                   { label: '最高连击', value: `x${saveData.stats.bestCombo}` },
                   { label: '完赛场次', value: `${saveData.stats.totalRaces} 场` },
+                  { label: '跳台飞跃', value: `${saveData.stats.totalRampJumps} 次` },
+                  { label: '无敌撞飞', value: `${saveData.stats.totalRamSmashes} 辆` },
+                  { label: '超越幽灵', value: `${saveData.stats.totalGhostBeats} 次` },
+                  { label: '对局冠军', value: `${saveData.stats.totalBattleWins} 次` },
+                  { label: '累计道具', value: `${saveData.stats.totalItemsUsed} 次` },
                 ].map((stat) => (
                   <div
                     key={stat.label}
@@ -649,7 +745,7 @@ export const LobbyOverlay: React.FC<LobbyOverlayProps> = ({
                       </div>
                       <div className="flex flex-wrap items-center gap-2.5 text-slate-300 tabular-nums text-[11px]">
                         <span>最快: {rec?.bestTimeSec ? `${rec.bestTimeSec.toFixed(1)}s` : '--'}</span>
-                        <span>最高分: {rec?.bestScore || 0}</span>
+                        <span>对局最佳: {rec?.battleBestRank ? `第${rec.battleBestRank}名` : '--'}</span>
                         <span>无尽: {rec?.endlessBestDistM || 0}m</span>
                         <span>通关: {rec?.clears || 0}次</span>
                       </div>
@@ -707,6 +803,101 @@ export const LobbyOverlay: React.FC<LobbyOverlayProps> = ({
                     >
                       <GoldCoinIcon className="w-3.5 h-3.5" />
                       <span>{m.claimed ? '已领取' : done ? `领 ${m.rewardCoins}` : `${m.rewardCoins}`}</span>
+                    </button>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+
+          {activeTab === 'achievements' && (
+            <div className="space-y-2">
+              <div className="flex items-center justify-between text-xs text-slate-300">
+                <span className="inline-flex items-center gap-1.5 font-bold text-white">
+                  <MedalIcon className="w-4 h-4 text-amber-300" />
+                  荣誉成就勋章墙
+                </span>
+                <span className="text-amber-300 font-bold tabular-nums">
+                  {ACHIEVEMENT_CATALOG.filter((spec) => saveData.achievements[spec.id]?.unlocked).length} /{' '}
+                  {ACHIEVEMENT_CATALOG.length} 已达成
+                </span>
+              </div>
+
+              {ACHIEVEMENT_CATALOG.map((spec) => {
+                const entry = saveData.achievements[spec.id];
+                const unlocked = Boolean(entry?.unlocked);
+                const claimed = Boolean(entry?.claimed);
+                const current = getAchievementMetric(saveData, spec.id);
+                const shownVal = unlocked ? spec.target : Math.min(current, spec.target);
+                const pct = Math.min(100, Math.round((shownVal / Math.max(1, spec.target)) * 100));
+
+                return (
+                  <div
+                    key={spec.id}
+                    className={`flex items-center justify-between gap-3 rounded-xl px-3 py-2 border ${
+                      unlocked && !claimed
+                        ? 'bg-amber-950/30 border-amber-400/80'
+                        : unlocked
+                          ? 'bg-slate-900/90 border-emerald-500/50'
+                          : 'bg-slate-900/85 border-slate-700/80'
+                    }`}
+                  >
+                    <div className="flex items-center gap-2.5 flex-1 min-w-0">
+                      <div
+                        className={`w-9 h-9 rounded-lg flex items-center justify-center shrink-0 border ${
+                          unlocked
+                            ? 'bg-amber-400/20 border-amber-400 text-amber-300'
+                            : 'bg-slate-800 border-slate-700 text-slate-500'
+                        }`}
+                      >
+                        <MedalIcon className="w-5 h-5" />
+                      </div>
+                      <div className="flex-1 min-w-0">
+                        <div className="flex items-center gap-1.5 flex-wrap">
+                          <span className="text-xs sm:text-sm font-extrabold text-white truncate">
+                            {spec.title}
+                          </span>
+                          <span
+                            className={`text-[10px] font-bold px-1.5 py-0.5 rounded ${
+                              claimed
+                                ? 'bg-emerald-500/20 text-emerald-300'
+                                : unlocked
+                                  ? 'bg-amber-400/25 text-amber-300'
+                                  : 'bg-slate-800 text-slate-400'
+                            }`}
+                          >
+                            {claimed ? '已领取' : unlocked ? '待领取' : '进行中'}
+                          </span>
+                        </div>
+                        <div className="text-[11px] text-slate-300 mt-0.5">{spec.desc}</div>
+                        <div className="flex items-center gap-2 mt-1">
+                          <div className="h-1.5 flex-1 rounded-full bg-slate-800 overflow-hidden">
+                            <div
+                              className={`h-full ${unlocked ? 'bg-amber-400' : 'bg-cyan-400'}`}
+                              style={{ width: `${pct}%` }}
+                            />
+                          </div>
+                          <span className="text-[10px] font-bold text-slate-300 tabular-nums shrink-0">
+                            {shownVal} / {spec.target}
+                          </span>
+                        </div>
+                      </div>
+                    </div>
+
+                    <button
+                      type="button"
+                      disabled={!unlocked || claimed}
+                      onClick={() => onClaimAchievement(spec.id)}
+                      className={`inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-extrabold shrink-0 ${
+                        claimed
+                          ? 'bg-slate-800 text-slate-400'
+                          : unlocked
+                            ? 'bg-amber-400 text-slate-950 hover:brightness-105'
+                            : 'bg-slate-800/80 text-slate-400 cursor-not-allowed'
+                      }`}
+                    >
+                      <GoldCoinIcon className="w-3.5 h-3.5" />
+                      <span>{claimed ? '已领' : unlocked ? `领 ${spec.rewardCoins}` : `${spec.rewardCoins}`}</span>
                     </button>
                   </div>
                 );

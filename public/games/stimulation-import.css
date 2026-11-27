@@ -1,0 +1,2434 @@
+/* 第二批导入游戏的刺激类背景适配 */
+html,
+body {
+  background: transparent !important;
+}
+
+body {
+  min-height: 100vh;
+}
+
+body[data-game] {
+  justify-content: flex-start !important;
+  overflow-x: hidden !important;
+  overflow-y: auto !important;
+  padding-top: 10px !important;
+}
+
+body h1,
+body h2,
+body h3,
+body .title,
+body .hud,
+body #score,
+body #time-left {
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.85);
+}
+
+body canvas:not(#__gratingBg) {
+  max-width: 100%;
+  height: auto;
+}
+
+body button {
+  touch-action: manipulation;
+}
+
+/* 七个新增游戏：保留核心内容，背景改为透明光栅，去掉外层边框 */
+body[data-game] > div:not(#__gratingBg) {
+  box-sizing: border-box;
+}
+
+body[data-game="g1-45"] > div:not(#__gratingBg):not(#copyright) {
+  width: min(92vw, 620px) !important;
+  max-width: min(92vw, 620px) !important;
+  height: auto !important;
+  max-height: none !important;
+  overflow: visible !important;
+  margin: 10px auto !important;
+  padding: 12px !important;
+  background: transparent !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  color: #fff !important;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.9) !important;
+}
+
+body[data-game="g1-45"] #copyright {
+  width: min(94vw, 900px) !important;
+  margin: 4px auto !important;
+  color: #fff !important;
+  text-shadow: 0 2px 6px #000 !important;
+}
+
+body[data-game="g1-46"] .container,
+body[data-game="g1-47"] .container-fluid,
+body[data-game="g1-46"] .game-container,
+body[data-game="g1-47"] .game-container {
+  width: min(94vw, 900px) !important;
+  max-width: min(94vw, 900px) !important;
+  max-height: none !important;
+  overflow: visible !important;
+  margin: 8px auto !important;
+  padding: 12px !important;
+  background: transparent !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  color: #fff !important;
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.9) !important;
+}
+
+body[data-game="g1-46"] .game-container *,
+body[data-game="g1-47"] .game-container * {
+  color: #fff !important;
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.9) !important;
+}
+
+/* 规律侦探：整体收窄一档，宽屏下不再铺得太开 */
+body[data-game="g1-46"] .container,
+body[data-game="g1-46"] .game-container {
+  width: min(78vw, 620px) !important;
+  max-width: min(78vw, 620px) !important;
+  padding: 10px !important;
+}
+
+body[data-game="g1-46"] .score,
+body[data-game="g1-46"] .level-indicator {
+  font-size: 1.5em !important;
+}
+
+body[data-game="g1-46"] .instruction {
+  font-size: 16px !important;
+  margin: 6px 0 !important;
+}
+
+/* 反馈语原来沿用 3em 的大字号，缩小后与整体比例一致 */
+body[data-game="g1-46"] .feedback {
+  font-size: 1.35em !important;
+  min-height: 2em !important;
+  margin: 6px 0 !important;
+}
+
+body[data-game="g1-46"] .choices-title {
+  font-size: 15px !important;
+}
+
+body[data-game="g1-46"] .level-btn {
+  width: 34px !important;
+  height: 34px !important;
+  min-height: 34px !important;
+  font-size: 0.95em !important;
+  border-radius: 10px !important;
+}
+
+body[data-game="g1-46"] .level-bar {
+  padding: 8px 12px !important;
+  gap: 8px !important;
+  margin-bottom: 12px !important;
+}
+
+@media (max-width: 700px) {
+  body[data-game="g1-46"] .container,
+  body[data-game="g1-46"] .game-container {
+    width: min(94vw, 480px) !important;
+    max-width: min(94vw, 480px) !important;
+  }
+
+  body[data-game="g1-46"] .level-btn {
+    width: 30px !important;
+    height: 30px !important;
+    min-height: 30px !important;
+    font-size: 0.85em !important;
+  }
+}
+
+body[data-game="g1-46"] .pattern-sequence,
+body[data-game="g1-46"] .drop-zone,
+body[data-game="g1-46"] .choices-container,
+body[data-game="g1-47"] .controls-section,
+body[data-game="g1-47"] .current-selection,
+body[data-game="g1-47"] .command-display,
+body[data-game="g1-47"] .command-drop-zone {
+  background: rgba(8, 15, 35, 0.42) !important;
+  border: 1px solid rgba(255, 255, 255, 0.28) !important;
+  border-radius: 16px !important;
+}
+
+body[data-game="g1-48"] {
+  justify-content: safe center !important;
+}
+
+body[data-game="g1-48"] h1 {
+  font-size: 26px !important;
+  margin: 10px 0 !important;
+}
+
+body[data-game="g1-48"] #game-container {
+  width: min(94vw, 420px) !important;
+  height: auto !important;
+  display: flex !important;
+  flex-wrap: wrap !important;
+  gap: 10px !important;
+  justify-content: center !important;
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  margin: 0 auto !important;
+}
+
+body[data-game="g1-48"] .color-btn {
+  width: 100px !important;
+  height: 100px !important;
+  border-radius: 16px !important;
+}
+
+body[data-game="g1-48"] #game-status .my-text {
+  margin: 6px auto !important;
+  color: #fff !important;
+}
+
+body[data-game="g1-49"] .wrapper,
+body[data-game="g1-50"] .wrapper,
+body[data-game="g1-51"] .wrapper {
+  width: min(94vw, 900px) !important;
+  max-width: min(94vw, 900px) !important;
+  min-height: 0 !important;
+  max-height: none !important;
+  overflow: visible !important;
+  margin: 8px auto !important;
+  padding: 8px !important;
+  background: transparent !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+
+body[data-game] button {
+  min-height: 44px;
+}
+
+@media (max-width: 700px), (max-height: 700px) {
+  body[data-game="g1-48"] .color-btn {
+    width: 82px !important;
+    height: 82px !important;
+  }
+}
+
+/* 集合大小·动物：说明文字与难度按钮分层，避免挤在一起 */
+body[data-game="g1-45"] > div:nth-of-type(2) {
+  height: min(36vh, 280px) !important;
+  max-height: none !important;
+  overflow: visible !important;
+  margin: 8px auto !important;
+}
+
+body[data-game="g1-45"] #message {
+  position: relative !important;
+  height: 100% !important;
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+
+body[data-game="g1-45"] #messageText {
+  width: 90% !important;
+  height: auto !important;
+  left: 5% !important;
+  top: 6% !important;
+  font-size: 1rem !important;
+  line-height: 1.45 !important;
+  color: #fff !important;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.95) !important;
+}
+
+body[data-game="g1-45"] #buttons,
+body[data-game="g1-45"] #results {
+  height: auto !important;
+  min-height: 72px !important;
+  margin: 8px auto !important;
+  display: flex !important;
+  flex-wrap: wrap !important;
+  justify-content: center !important;
+  align-items: center !important;
+  gap: 8px !important;
+}
+
+body[data-game="g1-45"] #buttons button {
+  width: min(28vw, 180px) !important;
+  height: 56px !important;
+  min-height: 56px !important;
+  margin: 0 !important;
+  font-size: 15px !important;
+}
+
+/* 规律侦探：紧凑布局、隐藏返回按钮、缩小图形 */
+body[data-game="g1-46"] .back-button {
+  display: none !important;
+}
+
+body[data-game="g1-46"] .game-container {
+  padding: 8px !important;
+  font-size: 14px !important;
+}
+
+body[data-game="g1-46"] .game-header {
+  margin-bottom: 8px !important;
+}
+
+body[data-game="g1-46"] .instruction {
+  font-size: 18px !important;
+  margin: 8px 0 !important;
+}
+
+body[data-game="g1-46"] .pattern-sequence {
+  gap: 8px !important;
+  padding: 8px !important;
+}
+
+body[data-game="g1-46"] .pattern-item.small .pattern-shape:not(.triangle) {
+  width: 30px !important;
+  height: 30px !important;
+  font-size: 1.5em !important;
+}
+
+body[data-game="g1-46"] .pattern-item.medium .pattern-shape:not(.triangle),
+body[data-game="g1-46"] .pattern-shape:not(.triangle) {
+  width: 38px !important;
+  height: 38px !important;
+  font-size: 1.8em !important;
+}
+
+body[data-game="g1-46"] .pattern-item.large .pattern-shape:not(.triangle) {
+  width: 46px !important;
+  height: 46px !important;
+  font-size: 2.2em !important;
+}
+
+body[data-game="g1-46"] .pattern-shape.triangle {
+  border-left-width: 19px !important;
+  border-right-width: 19px !important;
+  border-bottom-width: 38px !important;
+}
+
+body[data-game="g1-46"] .pattern-item.small .pattern-shape.triangle {
+  border-left-width: 15px !important;
+  border-right-width: 15px !important;
+  border-bottom-width: 30px !important;
+}
+
+body[data-game="g1-46"] .pattern-item.large .pattern-shape.triangle {
+  border-left-width: 23px !important;
+  border-right-width: 23px !important;
+  border-bottom-width: 46px !important;
+}
+
+body[data-game="g1-46"] .question-item .pattern-shape {
+  font-size: 1.6em !important;
+}
+
+body[data-game="g1-46"] .drop-zone {
+  min-height: 64px !important;
+  margin: 10px auto !important;
+  padding: 8px !important;
+  max-width: 140px !important;
+}
+
+body[data-game="g1-46"] .choices-container {
+  margin-top: 10px !important;
+}
+
+body[data-game="g1-46"] .choices-title {
+  font-size: 16px !important;
+  margin-bottom: 6px !important;
+}
+
+body[data-game="g1-46"] .choices {
+  gap: 8px !important;
+  padding: 8px !important;
+}
+
+body[data-game="g1-46"] .hint-button {
+  margin: 10px auto 0 !important;
+  padding: 8px 18px !important;
+  font-size: 14px !important;
+}
+
+/* 小猫路径任务：整体缩小并尽量上下居中 */
+body[data-game="g1-47"] {
+  justify-content: safe center !important;
+}
+
+body[data-game="g1-47"] .game-container {
+  padding: 8px !important;
+  font-size: 14px !important;
+}
+
+body[data-game="g1-47"] .game-header {
+  margin-bottom: 8px !important;
+}
+
+body[data-game="g1-47"] .instruction {
+  font-size: 18px !important;
+  margin: 8px 0 !important;
+}
+
+body[data-game="g1-47"] .game-grid {
+  max-width: 300px !important;
+  padding: 10px !important;
+  gap: 4px !important;
+}
+
+body[data-game="g1-47"] .grid-cell {
+  border-radius: 8px !important;
+  font-size: 1.2em !important;
+}
+
+body[data-game="g1-47"] .controls-section {
+  padding: 12px !important;
+  margin-top: 12px !important;
+}
+
+body[data-game="g1-47"] .controls-title {
+  font-size: 16px !important;
+  margin-bottom: 10px !important;
+}
+
+body[data-game="g1-47"] .current-selection {
+  padding: 10px !important;
+  margin-bottom: 12px !important;
+  font-size: 15px !important;
+}
+
+body[data-game="g1-47"] .step-title {
+  font-size: 15px !important;
+  margin: 12px 0 8px !important;
+}
+
+body[data-game="g1-47"] .command-display {
+  min-height: 70px !important;
+  padding: 10px !important;
+  margin-bottom: 12px !important;
+  gap: 6px !important;
+}
+
+body[data-game="g1-47"] .command-placeholder {
+  padding: 16px !important;
+  font-size: 14px !important;
+}
+
+body[data-game="g1-47"] .command-item {
+  padding: 8px 12px !important;
+  font-size: 14px !important;
+}
+
+body[data-game="g1-47"] .direction-buttons {
+  gap: 6px !important;
+  margin-bottom: 12px !important;
+}
+
+body[data-game="g1-47"] .button-row {
+  gap: 6px !important;
+}
+
+body[data-game="g1-47"] .dir-btn {
+  padding: 10px 16px !important;
+  min-width: 90px !important;
+  font-size: 15px !important;
+  border-radius: 12px !important;
+}
+
+body[data-game="g1-47"] .number-buttons {
+  gap: 6px !important;
+  margin-bottom: 12px !important;
+}
+
+body[data-game="g1-47"] .num-btn {
+  padding: 10px !important;
+  font-size: 16px !important;
+  border-radius: 10px !important;
+}
+
+body[data-game="g1-47"] .action-buttons {
+  gap: 8px !important;
+}
+
+body[data-game="g1-47"] .action-btn {
+  padding: 10px 18px !important;
+  font-size: 15px !important;
+  border-radius: 12px !important;
+}
+
+/* 海战棋、数织、麻将：整体上下居中 */
+body[data-game="g1-49"],
+body[data-game="g1-50"],
+body[data-game="g1-51"] {
+  justify-content: safe center !important;
+}
+
+/* 海战棋、数织、麻将：难度页参考关灯游戏 */
+body[data-game="g1-49"] .level-screen,
+body[data-game="g1-50"] .level-screen,
+body[data-game="g1-51"] .level-screen {
+  width: min(92vw, 400px) !important;
+  max-width: min(92vw, 400px) !important;
+  min-height: 0 !important;
+  max-height: 88vh !important;
+  margin: 0 auto !important;
+  padding: 18px !important;
+  background: rgba(14, 22, 48, 0.88) !important;
+  border: 2px solid rgba(120, 170, 255, 0.5) !important;
+  border-radius: 20px !important;
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.5) !important;
+  box-sizing: border-box !important;
+}
+
+body[data-game="g1-49"] .level-screen > p,
+body[data-game="g1-50"] .level-screen > p,
+body[data-game="g1-51"] .level-screen > p {
+  margin: 6px 0 18px !important;
+  font-size: 15px !important;
+}
+
+body[data-game="g1-49"] .level-btn,
+body[data-game="g1-50"] .level-btn,
+body[data-game="g1-51"] .level-btn {
+  width: 100% !important;
+  padding: 14px 12px !important;
+  background: linear-gradient(135deg, rgba(79, 172, 254, 0.95), rgba(43, 108, 176, 0.95)) !important;
+  border: 2px solid rgba(255, 255, 255, 0.55) !important;
+  border-radius: 14px !important;
+  color: #fff !important;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.4) !important;
+  transition: transform 0.12s, filter 0.12s !important;
+}
+
+body[data-game="g1-49"] .level-btn:hover,
+body[data-game="g1-50"] .level-btn:hover,
+body[data-game="g1-51"] .level-btn:hover {
+  filter: brightness(1.12);
+  transform: translateY(-2px);
+}
+
+body[data-game="g1-49"] .level-btn:active,
+body[data-game="g1-50"] .level-btn:active,
+body[data-game="g1-51"] .level-btn:active {
+  transform: scale(0.97);
+}
+
+body[data-game="g1-49"] .level-name,
+body[data-game="g1-50"] .level-name,
+body[data-game="g1-51"] .level-name {
+  font-size: 20px !important;
+  font-weight: 700 !important;
+}
+
+body[data-game="g1-49"] .level-desc,
+body[data-game="g1-50"] .level-desc,
+body[data-game="g1-51"] .level-desc {
+  font-size: 13px !important;
+  opacity: 0.92 !important;
+}
+
+/* 海战棋：棋盘和顶部操作区缩小 */
+body[data-game="g1-49"] .game-screen {
+  width: min(94vw, 760px) !important;
+  margin: 0 auto !important;
+}
+
+body[data-game="g1-49"] .boards {
+  gap: 12px !important;
+}
+
+body[data-game="g1-49"] .board-panel {
+  flex: 1 1 260px !important;
+  max-width: 300px !important;
+}
+
+body[data-game="g1-49"] .header h1,
+body[data-game="g1-49"] .level-header h1 {
+  font-size: 22px !important;
+}
+
+body[data-game="g1-49"] .placement-bar {
+  padding: 6px 10px !important;
+  gap: 8px !important;
+}
+
+body[data-game="g1-47"] {
+  padding-top: 4px !important;
+}
+
+body[data-game="g1-47"] .game-container {
+  margin: 0 !important;
+  padding: 6px !important;
+}
+
+body[data-game="g1-47"] .game-header {
+  margin-bottom: 4px !important;
+}
+
+body[data-game="g1-47"] .catquest-layout {
+  gap: 8px !important;
+  margin-top: 8px !important;
+}
+
+body[data-game="g1-47"] .game-area {
+  gap: 8px !important;
+}
+
+body[data-game="g1-47"] .feedback {
+  margin: 0 !important;
+  min-height: 0 !important;
+  font-size: 14px !important;
+}
+
+body[data-game="g1-47"] .restart-button {
+  margin-top: 4px !important;
+}
+
+body[data-game="g1-47"] .action-buttons {
+  flex-direction: row !important;
+  flex-wrap: wrap !important;
+}
+
+body[data-game="g1-47"] .action-btn {
+  flex: 1 1 25% !important;
+  width: auto !important;
+}
+
+@media (max-width: 900px) {
+  body[data-game="g1-47"] .game-container {
+    zoom: 0.9;
+  }
+
+  body[data-game="g1-47"] .game-grid {
+    max-width: 200px !important;
+    padding: 8px !important;
+    gap: 3px !important;
+  }
+
+  body[data-game="g1-47"] .grid-cell {
+    font-size: 1em !important;
+    border-radius: 6px !important;
+  }
+}
+
+body[data-game="g1-49"] .cell {
+  min-width: 0 !important;
+  min-height: 0 !important;
+}
+
+@media (max-width: 520px) {
+  body[data-game="g1-47"] {
+    padding-top: 0 !important;
+  }
+
+  body[data-game="g1-47"] .game-container {
+    padding: 4px !important;
+    zoom: 0.86;
+  }
+
+  body[data-game="g1-47"] .game-header {
+    margin-bottom: 2px !important;
+  }
+
+  body[data-game="g1-47"] .instruction {
+    font-size: 14px !important;
+    margin: 2px 0 !important;
+  }
+
+  body[data-game="g1-47"] .command-display {
+    min-height: 32px !important;
+  }
+
+  body[data-game="g1-47"] .game-grid {
+    max-width: 240px !important;
+    padding: 8px !important;
+    gap: 3px !important;
+  }
+
+  body[data-game="g1-47"] .grid-cell {
+    font-size: 1em !important;
+    border-radius: 6px !important;
+  }
+
+  body[data-game="g1-47"] .instruction {
+    font-size: 16px !important;
+    margin: 6px 0 !important;
+  }
+
+  body[data-game="g1-47"] .back-button {
+    padding: 6px 12px !important;
+    font-size: 12px !important;
+  }
+
+  body[data-game="g1-47"] .controls-section {
+    padding: 8px !important;
+    margin-top: 8px !important;
+  }
+
+  body[data-game="g1-47"] .controls-title,
+  body[data-game="g1-47"] .step-title {
+    font-size: 14px !important;
+    margin: 8px 0 6px !important;
+  }
+
+  body[data-game="g1-47"] .current-selection {
+    padding: 8px !important;
+    margin-bottom: 8px !important;
+    font-size: 13px !important;
+  }
+
+  body[data-game="g1-47"] .command-display {
+    min-height: 54px !important;
+    padding: 8px !important;
+    margin-bottom: 8px !important;
+  }
+
+  body[data-game="g1-47"] .command-placeholder {
+    padding: 12px !important;
+    font-size: 13px !important;
+  }
+
+  body[data-game="g1-47"] .direction-buttons,
+  body[data-game="g1-47"] .number-buttons {
+    gap: 5px !important;
+    margin-bottom: 8px !important;
+  }
+
+  body[data-game="g1-47"] .dir-btn {
+    min-width: 72px !important;
+    padding: 8px 10px !important;
+    font-size: 13px !important;
+  }
+
+  body[data-game="g1-47"] .num-btn {
+    padding: 8px !important;
+    font-size: 14px !important;
+  }
+
+  body[data-game="g1-47"] .action-btn {
+    padding: 8px 12px !important;
+    font-size: 13px !important;
+  }
+
+  body[data-game="g1-47"] .restart-button {
+    margin-top: 8px !important;
+  }
+
+  body[data-game="g1-49"] .header h1 {
+    font-size: 18px !important;
+  }
+
+  body[data-game="g1-49"] .hud {
+    font-size: 12px !important;
+  }
+
+  body[data-game="g1-49"] .board-panel {
+    flex: 1 1 260px !important;
+    max-width: min(72vw, 260px) !important;
+  }
+
+  body[data-game="g1-49"] .board {
+    gap: 1px !important;
+  }
+
+  body[data-game="g1-49"] .cell {
+    border-radius: 3px !important;
+  }
+
+  body[data-game="g1-47"] .game-grid {
+    max-width: 180px !important;
+    padding: 6px !important;
+    gap: 2px !important;
+  }
+
+  body[data-game="g1-47"] .grid-cell {
+    font-size: 0.9em !important;
+    border-radius: 5px !important;
+  }
+
+  body[data-game="g1-47"] .controls-section {
+    padding: 6px !important;
+    margin-top: 4px !important;
+  }
+
+  body[data-game="g1-47"] .step-title {
+    font-size: 12px !important;
+    margin: 4px 0 !important;
+  }
+
+  body[data-game="g1-47"] .current-selection {
+    padding: 6px !important;
+    margin-bottom: 4px !important;
+    font-size: 12px !important;
+  }
+
+  body[data-game="g1-47"] .command-display {
+    min-height: 44px !important;
+    padding: 6px !important;
+    margin-bottom: 4px !important;
+  }
+
+  body[data-game="g1-47"] .command-placeholder {
+    padding: 8px !important;
+    font-size: 12px !important;
+  }
+
+  body[data-game="g1-47"] .direction-buttons,
+  body[data-game="g1-47"] .number-buttons {
+    gap: 4px !important;
+    margin-bottom: 4px !important;
+  }
+
+  body[data-game="g1-47"] .dir-btn {
+    min-width: 60px !important;
+    padding: 6px 8px !important;
+    font-size: 12px !important;
+  }
+
+  body[data-game="g1-47"] .num-btn {
+    padding: 6px !important;
+    font-size: 13px !important;
+  }
+
+  body[data-game="g1-47"] .action-buttons {
+    gap: 4px !important;
+  }
+
+  body[data-game="g1-47"] .action-btn {
+    padding: 6px 10px !important;
+    font-size: 12px !important;
+  }
+
+  body[data-game="g1-49"] .ship-chip {
+    padding: 4px 6px !important;
+    font-size: 11px !important;
+  }
+
+  body[data-game="g1-49"] .board-panel {
+    max-width: 240px !important;
+    flex-basis: 240px !important;
+  }
+}
+
+/* 集合大小·动物：整体居中、统一按钮网格、底部保留来源说明 */
+body[data-game="g1-45"] {
+  justify-content: center !important;
+  align-items: center !important;
+  gap: 10px !important;
+  padding: 8px !important;
+}
+
+body[data-game="g1-45"] #copyright {
+  position: fixed !important;
+  left: 50% !important;
+  right: auto !important;
+  bottom: 6px !important;
+  top: auto !important;
+  width: auto !important;
+  max-width: 92vw !important;
+  height: auto !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  transform: translateX(-50%) !important;
+  text-align: center !important;
+  font-size: 11px !important;
+  opacity: 0.72 !important;
+  pointer-events: none !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+}
+
+body[data-game="g1-45"] > div:nth-of-type(2) {
+  width: min(92vw, 620px) !important;
+  max-width: min(92vw, 620px) !important;
+  height: auto !important;
+  min-height: 140px !important;
+  margin: 0 !important;
+  padding: 12px !important;
+  background: rgba(8, 15, 35, 0.42) !important;
+  border: 1px solid rgba(255, 255, 255, 0.28) !important;
+  border-radius: 16px !important;
+  box-sizing: border-box !important;
+}
+
+body[data-game="g1-45"] #canvas {
+  position: relative !important;
+  left: auto !important;
+  right: auto !important;
+  top: 0 !important;
+  width: 100% !important;
+  height: 116px !important;
+  margin: 0 !important;
+  overflow: hidden !important;
+  background: transparent !important;
+}
+
+body[data-game="g1-45"] #message {
+  position: absolute !important;
+  left: 0 !important;
+  right: 0 !important;
+  top: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+
+body[data-game="g1-45"] #messageText {
+  position: absolute !important;
+  left: 0 !important;
+  top: 50% !important;
+  width: 100% !important;
+  height: auto !important;
+  margin: 0 !important;
+  padding: 0 12px !important;
+  transform: translateY(-50%) !important;
+  text-align: center !important;
+  font-size: 15px !important;
+  line-height: 1.5 !important;
+}
+
+body[data-game="g1-45"] #buttons,
+body[data-game="g1-45"] #results {
+  width: min(92vw, 620px) !important;
+  max-width: min(92vw, 620px) !important;
+  height: auto !important;
+  min-height: 0 !important;
+  margin: 0 !important;
+  padding: 10px !important;
+  display: grid !important;
+  grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+  justify-content: center !important;
+  justify-items: center !important;
+  align-items: center !important;
+  gap: 8px !important;
+  box-sizing: border-box !important;
+}
+
+body[data-game="g1-45"] #buttons {
+  background: rgba(8, 15, 35, 0.42) !important;
+  border: 1px solid rgba(255, 255, 255, 0.28) !important;
+  border-radius: 16px !important;
+}
+
+body[data-game="g1-45"] #buttons button {
+  width: 100% !important;
+  max-width: 140px !important;
+  height: 50px !important;
+  min-height: 50px !important;
+  margin: 0 !important;
+  font-size: 14px !important;
+  /* 原版按钮带有 left:1%~9% / top:5% 的相对偏移，放进网格后会出现阶梯状错位，这里归零 */
+  left: 0 !important;
+  top: 0 !important;
+}
+
+body[data-game="g1-45"] .result {
+  width: 100% !important;
+  max-width: 110px !important;
+  margin: 0 !important;
+  padding: 8px 4px !important;
+  border-radius: 10px !important;
+  background: rgba(15, 23, 42, 0.72) !important;
+  color: #fff !important;
+  text-align: center !important;
+  box-sizing: border-box !important;
+}
+
+@media (max-width: 520px) {
+  body[data-game="g1-45"] > div:nth-of-type(2) {
+    min-height: 130px !important;
+    padding: 10px !important;
+  }
+
+  body[data-game="g1-45"] #canvas {
+    height: 106px !important;
+  }
+
+  body[data-game="g1-45"] #messageText {
+    font-size: 13px !important;
+  }
+
+  body[data-game="g1-45"] #buttons,
+  body[data-game="g1-45"] #results {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+
+  body[data-game="g1-45"] #buttons button {
+    max-width: none !important;
+    height: 48px !important;
+    min-height: 48px !important;
+  }
+}
+
+
+/* ==================== 第三批导入游戏（g1-52 ~ g1-59）：居中 + 光栅透出 + 顶部/右上安全区避让 + 全端触控 ==================== */
+
+/* g1-52 策略塔防 (Defender) */
+body[data-game="g1-52"] {
+  overflow: hidden !important;
+  padding: 0 !important;
+  display: block !important;
+  background: transparent !important;
+}
+
+body[data-game="g1-52"] #container > h1 {
+  display: none !important;
+}
+
+body[data-game="g1-52"] .board {
+  background-color: rgba(244, 244, 244, 0.54) !important;
+  touch-action: none !important;
+}
+
+body[data-game="g1-52"] .sidebar {
+  background-color: rgba(10, 15, 32, 0.72) !important;
+  border-radius: 10px !important;
+}
+
+body[data-game="g1-52"] .menu {
+  background-color: rgba(15, 23, 42, 0.9) !important;
+  border-radius: 14px !important;
+}
+
+/* g1-53 别踩白块 (Piano-Tiles) — 游戏区居中，左右精简侧栏（窄屏上下紧凑） */
+body[data-game="g1-53"] {
+  justify-content: center !important;
+  align-items: center !important;
+  min-height: 100vh !important;
+  padding: 68px 16px 14px !important;
+  background: transparent !important;
+  overflow-x: hidden !important;
+  overflow-y: auto !important;
+}
+
+body[data-game="g1-53"] .container {
+  width: min(94vw, 760px) !important;
+  max-width: min(94vw, 760px) !important;
+  margin: 0 auto !important;
+  padding: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  border: 0 !important;
+  display: grid !important;
+  grid-template-columns: 176px minmax(260px, 340px) 176px !important;
+  grid-template-rows: 1fr auto auto 1fr !important;
+  column-gap: 16px !important;
+  row-gap: 10px !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+
+body[data-game="g1-53"] .game-header,
+body[data-game="g1-53"] .game-instructions {
+  display: none !important;
+}
+
+/* 左侧：精简统计面板 */
+body[data-game="g1-53"] .stats-container {
+  grid-column: 1 !important;
+  grid-row: 2 / span 2 !important;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 8px !important;
+  margin: 0 !important;
+  padding: 10px !important;
+  background: rgba(15, 23, 42, 0.74) !important;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1px solid rgba(255, 255, 255, 0.24) !important;
+  border-radius: 16px !important;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.32) !important;
+}
+
+body[data-game="g1-53"] .stat-card {
+  background: rgba(255, 255, 255, 0.08) !important;
+  box-shadow: none !important;
+  border-radius: 10px !important;
+  padding: 7px 10px !important;
+  gap: 10px !important;
+  display: flex !important;
+  align-items: center !important;
+}
+
+body[data-game="g1-53"] .stat-card:hover {
+  transform: none !important;
+  box-shadow: none !important;
+}
+
+body[data-game="g1-53"] .stat-icon {
+  font-size: 1.25rem !important;
+  line-height: 1 !important;
+  flex-shrink: 0 !important;
+}
+
+body[data-game="g1-53"] .stat-label {
+  font-size: 11px !important;
+  line-height: 1.2 !important;
+  color: rgba(226, 232, 240, 0.82) !important;
+  margin-bottom: 2px !important;
+  white-space: nowrap !important;
+}
+
+body[data-game="g1-53"] .stat-value {
+  font-size: 1.3rem !important;
+  line-height: 1.15 !important;
+  color: #fff !important;
+}
+
+body[data-game="g1-53"] #combo {
+  color: #fbbf24 !important;
+}
+
+/* 中间：核心游戏区域 */
+body[data-game="g1-53"] .game-area {
+  grid-column: 2 !important;
+  grid-row: 1 / -1 !important;
+  width: 100% !important;
+  background: transparent !important;
+  padding: 0 !important;
+  margin: 0 auto !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+}
+
+body[data-game="g1-53"] #game-container {
+  width: 100% !important;
+  max-width: 340px !important;
+  height: min(70vh, 480px) !important;
+  min-height: 300px !important;
+  margin: 0 auto !important;
+  border-radius: 16px !important;
+  overflow: hidden !important;
+  border: 2px solid rgba(255, 255, 255, 0.72) !important;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.48) !important;
+}
+
+body[data-game="g1-53"] .game-canvas {
+  background: rgba(255, 255, 255, 0.78) !important;
+  height: 100% !important;
+}
+
+body[data-game="g1-53"] .speed-indicator {
+  width: 100% !important;
+  max-width: 340px !important;
+  margin: 8px auto 0 !important;
+  padding: 7px 12px !important;
+  display: flex !important;
+  align-items: center !important;
+  gap: 10px !important;
+  background: rgba(15, 23, 42, 0.74) !important;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1px solid rgba(255, 255, 255, 0.24) !important;
+  border-radius: 12px !important;
+}
+
+body[data-game="g1-53"] .speed-label {
+  color: rgba(241, 245, 249, 0.92) !important;
+  font-size: 12px !important;
+  margin: 0 !important;
+  white-space: nowrap !important;
+}
+
+body[data-game="g1-53"] .speed-bar {
+  flex: 1 !important;
+  height: 8px !important;
+  background: rgba(255, 255, 255, 0.2) !important;
+  border-radius: 999px !important;
+}
+
+/* 右侧：难度选择与控制按钮 */
+body[data-game="g1-53"] .difficulty-container {
+  grid-column: 3 !important;
+  grid-row: 2 !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: stretch !important;
+  gap: 8px !important;
+  margin: 0 !important;
+  padding: 10px !important;
+  background: rgba(15, 23, 42, 0.74) !important;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1px solid rgba(255, 255, 255, 0.24) !important;
+  border-radius: 16px !important;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.32) !important;
+}
+
+body[data-game="g1-53"] .difficulty-label {
+  color: rgba(226, 232, 240, 0.9) !important;
+  font-size: 12px !important;
+  font-weight: 600 !important;
+  text-align: center !important;
+  white-space: nowrap !important;
+}
+
+body[data-game="g1-53"] .difficulty-buttons {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 6px !important;
+}
+
+body[data-game="g1-53"] .difficulty-btn {
+  width: 100% !important;
+  min-height: 34px !important;
+  padding: 6px 10px !important;
+  font-size: 13px !important;
+  border-radius: 10px !important;
+  border: 1.5px solid rgba(255, 255, 255, 0.2) !important;
+  background: rgba(255, 255, 255, 0.92) !important;
+  color: #1e293b !important;
+  white-space: nowrap !important;
+}
+
+body[data-game="g1-53"] .difficulty-btn.active {
+  background: linear-gradient(135deg, #38bdf8, #2563eb) !important;
+  color: #fff !important;
+  border-color: rgba(255, 255, 255, 0.72) !important;
+  box-shadow: 0 4px 12px rgba(37, 99, 235, 0.45) !important;
+}
+
+body[data-game="g1-53"] .controls {
+  grid-column: 3 !important;
+  grid-row: 3 !important;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 8px !important;
+  margin: 0 !important;
+}
+
+body[data-game="g1-53"] .controls .btn {
+  width: 100% !important;
+  min-width: 0 !important;
+  min-height: 40px !important;
+  padding: 9px 12px !important;
+  font-size: 14px !important;
+  border-radius: 12px !important;
+}
+
+/* 窄屏 / 竖屏：顶部精简栏 + 中间大游戏区 + 底部控制栏，一屏完整展示 */
+@media (max-width: 739px) {
+  body[data-game="g1-53"] {
+    padding: 66px 10px 10px !important;
+  }
+
+  body[data-game="g1-53"] .container {
+    width: min(94vw, 380px) !important;
+    max-width: min(94vw, 380px) !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 6px !important;
+  }
+
+  body[data-game="g1-53"] .stats-container {
+    display: grid !important;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    gap: 6px !important;
+    padding: 6px 8px !important;
+    border-radius: 12px !important;
+  }
+
+  body[data-game="g1-53"] .stat-card {
+    padding: 4px 6px !important;
+    gap: 6px !important;
+    justify-content: center !important;
+  }
+
+  body[data-game="g1-53"] .stat-icon {
+    font-size: 1rem !important;
+  }
+
+  body[data-game="g1-53"] .stat-label {
+    font-size: 10px !important;
+    margin-bottom: 1px !important;
+  }
+
+  body[data-game="g1-53"] .stat-value {
+    font-size: 1.05rem !important;
+  }
+
+  body[data-game="g1-53"] .difficulty-container {
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 8px !important;
+    padding: 5px 8px !important;
+    border-radius: 12px !important;
+  }
+
+  body[data-game="g1-53"] .difficulty-label {
+    font-size: 12px !important;
+    flex-shrink: 0 !important;
+  }
+
+  body[data-game="g1-53"] .difficulty-buttons {
+    flex-direction: row !important;
+    flex-wrap: nowrap !important;
+    flex: 1 !important;
+    gap: 5px !important;
+  }
+
+  body[data-game="g1-53"] .difficulty-btn {
+    flex: 1 !important;
+    min-height: 32px !important;
+    padding: 4px 6px !important;
+    font-size: 12px !important;
+  }
+
+  body[data-game="g1-53"] #game-container {
+    width: min(88vw, 340px) !important;
+    height: min(56vh, 420px) !important;
+    min-height: 240px !important;
+  }
+
+  body[data-game="g1-53"] .speed-indicator {
+    max-width: min(88vw, 340px) !important;
+    padding: 5px 10px !important;
+    margin-top: 6px !important;
+  }
+
+  body[data-game="g1-53"] .controls {
+    flex-direction: row !important;
+    justify-content: center !important;
+    gap: 8px !important;
+  }
+
+  body[data-game="g1-53"] .controls .btn {
+    flex: 1 !important;
+    max-width: 165px !important;
+    min-height: 38px !important;
+    padding: 7px 12px !important;
+    font-size: 13px !important;
+  }
+}
+
+/* 手机横屏：保持游戏区居中，左右精简控制 */
+@media (max-height: 500px) {
+  body[data-game="g1-53"] {
+    padding: 64px 12px 8px !important;
+  }
+
+  body[data-game="g1-53"] .container {
+    width: min(94vw, 680px) !important;
+    max-width: min(94vw, 680px) !important;
+    display: grid !important;
+    grid-template-columns: 156px minmax(200px, 280px) 156px !important;
+    grid-template-rows: 1fr auto auto 1fr !important;
+    column-gap: 12px !important;
+    row-gap: 6px !important;
+  }
+
+  body[data-game="g1-53"] .stats-container {
+    grid-column: 1 !important;
+    grid-row: 2 / span 2 !important;
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 4px !important;
+    padding: 6px 8px !important;
+  }
+
+  body[data-game="g1-53"] .stat-card {
+    padding: 4px 6px !important;
+    gap: 6px !important;
+  }
+
+  body[data-game="g1-53"] .stat-icon {
+    font-size: 0.95rem !important;
+  }
+
+  body[data-game="g1-53"] .stat-value {
+    font-size: 1rem !important;
+  }
+
+  body[data-game="g1-53"] .game-area {
+    grid-column: 2 !important;
+    grid-row: 1 / -1 !important;
+  }
+
+  body[data-game="g1-53"] #game-container {
+    width: 100% !important;
+    height: calc(100vh - 116px) !important;
+    min-height: 190px !important;
+  }
+
+  body[data-game="g1-53"] .speed-indicator {
+    margin-top: 5px !important;
+    padding: 4px 10px !important;
+  }
+
+  body[data-game="g1-53"] .difficulty-container {
+    grid-column: 3 !important;
+    grid-row: 2 !important;
+    padding: 6px 8px !important;
+    gap: 4px !important;
+  }
+
+  body[data-game="g1-53"] .difficulty-btn {
+    min-height: 28px !important;
+    padding: 3px 6px !important;
+    font-size: 12px !important;
+  }
+
+  body[data-game="g1-53"] .controls {
+    grid-column: 3 !important;
+    grid-row: 3 !important;
+    gap: 5px !important;
+  }
+
+  body[data-game="g1-53"] .controls .btn {
+    min-height: 32px !important;
+    padding: 5px 10px !important;
+    font-size: 12px !important;
+  }
+}
+
+/* g1-54 叠高楼 (Tower-Blocks) */
+body[data-game="g1-54"] {
+  padding: 0 !important;
+  overflow: hidden !important;
+  background: transparent !important;
+}
+
+body[data-game="g1-54"] .game-header,
+body[data-game="g1-54"] #rules {
+  display: none !important;
+}
+
+body[data-game="g1-54"] #container,
+body[data-game="g1-54"] #game {
+  position: fixed !important;
+  inset: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  background: transparent !important;
+}
+
+body[data-game="g1-54"] #game canvas {
+  max-height: none !important;
+  width: 100% !important;
+  height: 100% !important;
+  border-radius: 0 !important;
+}
+
+body[data-game="g1-54"] #score-container {
+  position: fixed !important;
+  top: 76px !important;
+  left: 16px !important;
+  right: auto !important;
+  transform: none !important;
+  background: rgba(15, 23, 42, 0.68) !important;
+  border: 1px solid rgba(255, 255, 255, 0.28) !important;
+  border-radius: 14px !important;
+  padding: 8px 14px !important;
+  color: #fff !important;
+  z-index: 20 !important;
+}
+
+body[data-game="g1-54"] #score,
+body[data-game="g1-54"] .score-label,
+body[data-game="g1-54"] #high-score-display {
+  color: #fff !important;
+}
+
+body[data-game="g1-54"] .game-ready .ready-content,
+body[data-game="g1-54"] .game-over .game-over-content {
+  background: rgba(15, 23, 42, 0.82) !important;
+  border: 2px solid rgba(255, 255, 255, 0.35) !important;
+  border-radius: 20px !important;
+  padding: 18px 24px !important;
+  color: #fff !important;
+  max-width: min(88vw, 360px) !important;
+}
+
+body[data-game="g1-54"] .quick-tips {
+  display: none !important;
+}
+
+/* g1-55 糖果三消 (Candy-Crush) — 模式页与棋盘居中，8×8 网格严格贴合背景容器 */
+body[data-game="g1-55"] {
+  justify-content: center !important;
+  align-items: center !important;
+  min-height: 100vh !important;
+  padding: 68px 16px 14px !important;
+  background: transparent !important;
+  overflow-x: hidden !important;
+  overflow-y: auto !important;
+}
+
+body[data-game="g1-55"] .particles {
+  display: none !important;
+}
+
+body[data-game="g1-55"] .game-container {
+  width: min(94vw, 840px) !important;
+  max-width: min(94vw, 840px) !important;
+  margin: 0 auto !important;
+  padding: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  display: flex !important;
+  justify-content: center !important;
+  align-items: center !important;
+}
+
+body[data-game="g1-55"] .mode-selection {
+  position: relative !important;
+  top: auto !important;
+  left: auto !important;
+  right: auto !important;
+  bottom: auto !important;
+  width: min(88vw, 440px) !important;
+  max-width: min(88vw, 440px) !important;
+  min-height: 0 !important;
+  height: auto !important;
+  max-height: calc(100vh - 96px) !important;
+  margin: 0 auto !important;
+  padding: 20px 22px !important;
+  background: rgba(15, 23, 42, 0.82) !important;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1.5px solid rgba(255, 255, 255, 0.3) !important;
+  border-radius: 20px !important;
+  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.48) !important;
+}
+
+body[data-game="g1-55"] .mode-selection .game-title {
+  font-size: 24px !important;
+  margin: 0 0 6px !important;
+  color: #fff !important;
+}
+
+body[data-game="g1-55"] .mode-selection .mode-subtitle {
+  font-size: 15px !important;
+  margin: 0 0 16px !important;
+  color: #e2e8f0 !important;
+}
+
+body[data-game="g1-55"] .mode-buttons {
+  display: flex !important;
+  flex-direction: row !important;
+  justify-content: center !important;
+  gap: 12px !important;
+}
+
+body[data-game="g1-55"] .mode-btn {
+  padding: 14px 16px !important;
+  min-width: 0 !important;
+  flex: 1 !important;
+}
+
+body[data-game="g1-55"] .mode-btn .btn-text {
+  font-size: 1.15rem !important;
+}
+
+body[data-game="g1-55"] .mode-btn .btn-desc {
+  font-size: 0.8rem !important;
+}
+
+body[data-game="g1-55"] .game-board {
+  display: none;
+  flex-direction: row !important;
+  flex-wrap: nowrap !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 16px !important;
+  background: transparent !important;
+  padding: 0 !important;
+}
+
+/* 右侧透明占位，使中间棋盘在宽屏下绝对居中且避开右上角按钮 */
+body[data-game="g1-55"] .game-board::after {
+  content: "";
+  width: 156px;
+  flex-shrink: 0;
+}
+
+body[data-game="g1-55"] .scoreboard {
+  width: 156px !important;
+  min-width: 156px !important;
+  flex-shrink: 0 !important;
+  background: rgba(15, 23, 42, 0.78) !important;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1px solid rgba(255, 255, 255, 0.26) !important;
+  border-radius: 16px !important;
+  padding: 12px !important;
+  color: #fff !important;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.36) !important;
+}
+
+body[data-game="g1-55"] .score-container {
+  margin-bottom: 10px !important;
+}
+
+body[data-game="g1-55"] .score-label {
+  font-size: 0.85rem !important;
+  margin-bottom: 2px !important;
+}
+
+body[data-game="g1-55"] .score-value {
+  font-size: 2.2rem !important;
+  line-height: 1.15 !important;
+}
+
+body[data-game="g1-55"] .timer-container {
+  padding: 7px 8px !important;
+  margin-bottom: 10px !important;
+  font-size: 0.85rem !important;
+  border-radius: 10px !important;
+}
+
+body[data-game="g1-55"] .timer-container:empty {
+  display: none !important;
+}
+
+body[data-game="g1-55"] .game-controls {
+  gap: 8px !important;
+}
+
+body[data-game="g1-55"] .control-btn {
+  padding: 8px 10px !important;
+  min-height: 38px !important;
+  font-size: 0.9rem !important;
+  border-radius: 12px !important;
+}
+
+body[data-game="g1-55"] .grid-wrapper {
+  background: rgba(15, 23, 42, 0.62) !important;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 2px solid rgba(255, 255, 255, 0.38) !important;
+  border-radius: 18px !important;
+  padding: 8px !important;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45) !important;
+  box-sizing: border-box !important;
+  overflow: hidden !important;
+  flex-shrink: 0 !important;
+}
+
+body[data-game="g1-55"] .grid {
+  display: grid !important;
+  grid-template-columns: repeat(8, minmax(0, 1fr)) !important;
+  grid-template-rows: repeat(8, minmax(0, 1fr)) !important;
+  gap: 4px !important;
+  padding: 6px !important;
+  width: min(64vw, calc(100vh - 116px), 460px) !important;
+  height: min(64vw, calc(100vh - 116px), 460px) !important;
+  min-width: 240px !important;
+  min-height: 240px !important;
+  box-sizing: border-box !important;
+  overflow: hidden !important;
+  border-radius: 12px !important;
+  touch-action: none !important;
+}
+
+body[data-game="g1-55"] .grid div,
+body[data-game="g1-55"] .candy-square {
+  width: 100% !important;
+  height: 100% !important;
+  min-width: 0 !important;
+  min-height: 0 !important;
+  background-size: 86% 86% !important;
+  background-position: center !important;
+  background-repeat: no-repeat !important;
+  border-radius: 8px !important;
+  background-color: rgba(255, 255, 255, 0.14) !important;
+  cursor: pointer !important;
+}
+
+body[data-game="g1-55"] .candy-square.candy-selected {
+  outline: 3px solid #fde047 !important;
+  background-color: rgba(253, 224, 71, 0.28) !important;
+  transform: scale(1.06);
+  z-index: 2;
+}
+
+@media (max-width: 739px) {
+  body[data-game="g1-55"] {
+    padding: 66px 10px 10px !important;
+  }
+
+  body[data-game="g1-55"] .game-board {
+    flex-direction: column !important;
+    gap: 8px !important;
+  }
+
+  body[data-game="g1-55"] .game-board::after {
+    display: none !important;
+  }
+
+  body[data-game="g1-55"] .scoreboard {
+    width: min(90vw, 380px) !important;
+    min-width: 0 !important;
+    padding: 8px 10px !important;
+    display: flex !important;
+    flex-wrap: nowrap !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 8px !important;
+  }
+
+  body[data-game="g1-55"] .score-container {
+    margin-bottom: 0 !important;
+    display: flex !important;
+    align-items: baseline !important;
+    gap: 6px !important;
+  }
+
+  body[data-game="g1-55"] .score-value {
+    font-size: 1.5rem !important;
+  }
+
+  body[data-game="g1-55"] .timer-container {
+    margin-bottom: 0 !important;
+    padding: 4px 8px !important;
+    font-size: 0.78rem !important;
+    white-space: nowrap !important;
+  }
+
+  body[data-game="g1-55"] .game-controls {
+    flex-direction: row !important;
+    gap: 6px !important;
+  }
+
+  body[data-game="g1-55"] .control-btn {
+    padding: 6px 10px !important;
+    min-height: 34px !important;
+    font-size: 0.8rem !important;
+    white-space: nowrap !important;
+  }
+
+  body[data-game="g1-55"] .grid {
+    width: min(88vw, calc(100vh - 176px), 380px) !important;
+    height: min(88vw, calc(100vh - 176px), 380px) !important;
+  }
+}
+
+@media (max-height: 500px) {
+  body[data-game="g1-55"] {
+    padding: 64px 12px 8px !important;
+  }
+
+  body[data-game="g1-55"] .game-board {
+    flex-direction: row !important;
+    gap: 12px !important;
+  }
+
+  body[data-game="g1-55"] .game-board::after {
+    display: block !important;
+    width: 140px !important;
+  }
+
+  body[data-game="g1-55"] .scoreboard {
+    width: 140px !important;
+    min-width: 140px !important;
+    padding: 8px 10px !important;
+    display: block !important;
+  }
+
+  body[data-game="g1-55"] .score-container {
+    display: block !important;
+    margin-bottom: 6px !important;
+  }
+
+  body[data-game="g1-55"] .score-value {
+    font-size: 1.6rem !important;
+  }
+
+  body[data-game="g1-55"] .game-controls {
+    flex-direction: column !important;
+    gap: 6px !important;
+  }
+
+  body[data-game="g1-55"] .control-btn {
+    min-height: 32px !important;
+    padding: 5px 8px !important;
+    font-size: 0.8rem !important;
+  }
+
+  body[data-game="g1-55"] .grid-wrapper {
+    padding: 6px !important;
+  }
+
+  body[data-game="g1-55"] .grid {
+    width: min(56vw, calc(100vh - 96px), 320px) !important;
+    height: min(56vw, calc(100vh - 96px), 320px) !important;
+    min-width: 200px !important;
+    min-height: 200px !important;
+    gap: 3px !important;
+    padding: 4px !important;
+  }
+}
+
+/* g1-56 形状点击挑战 (Shape-Clicker) — 三模式合一居中布局 */
+body[data-game="g1-56"] {
+  justify-content: center !important;
+  align-items: center !important;
+  min-height: 100vh !important;
+  padding: 68px 14px 12px !important;
+  background: transparent !important;
+  overflow-x: hidden !important;
+  overflow-y: auto !important;
+}
+
+body[data-game="g1-56"] .container {
+  width: min(92vw, 700px) !important;
+  max-width: min(92vw, 700px) !important;
+  margin: 0 auto !important;
+  padding: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  border: 0 !important;
+}
+
+body[data-game="g1-56"] .game-area {
+  width: 100% !important;
+  height: min(54vh, 380px) !important;
+  min-height: 200px !important;
+}
+
+@media (max-height: 500px) {
+  body[data-game="g1-56"] {
+    padding: 62px 12px 6px !important;
+  }
+  body[data-game="g1-56"] .game-area {
+    height: calc(100vh - 210px) !important;
+    min-height: 150px !important;
+  }
+}
+
+/* g1-58 射箭挑战 (Archery) */
+body[data-game="g1-58"] {
+  display: flex !important;
+  justify-content: center !important;
+  align-items: center !important;
+  padding: 120px 16px 68px !important;
+  overflow: hidden !important;
+  background: transparent !important;
+}
+
+body[data-game="g1-58"] svg#game {
+  position: relative !important;
+  width: min(94vw, 960px) !important;
+  height: auto !important;
+  max-height: calc(100vh - 196px) !important;
+  background: rgba(15, 23, 42, 0.26) !important;
+  border: 2px solid rgba(255, 255, 255, 0.34) !important;
+  border-radius: 18px !important;
+  touch-action: none !important;
+  user-select: none !important;
+  -webkit-user-select: none !important;
+}
+
+@media (max-height: 500px) {
+  body[data-game="g1-58"] {
+    padding: 108px 12px 46px !important;
+  }
+  body[data-game="g1-58"] svg#game {
+    max-height: calc(100vh - 154px) !important;
+  }
+}
+
+/* g1-59 井字棋 (Tic-Tac-Toe) — 3×3 棋盘居中贴合容器、深色毛玻璃配色、全端自适应 */
+body[data-game="g1-59"] {
+  justify-content: center !important;
+  align-items: center !important;
+  min-height: 100vh !important;
+  padding: 68px 16px 14px !important;
+  background: transparent !important;
+  overflow-x: hidden !important;
+  overflow-y: auto !important;
+}
+
+body[data-game="g1-59"] .game-header {
+  display: none !important;
+}
+
+body[data-game="g1-59"] .game-layout {
+  flex: 0 0 auto !important;
+  width: min(94vw, 820px) !important;
+  max-width: min(94vw, 820px) !important;
+  margin: 0 auto !important;
+  padding: 0 !important;
+  display: flex !important;
+  flex-direction: row !important;
+  flex-wrap: nowrap !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 18px !important;
+  background: transparent !important;
+}
+
+/* 右侧透明占位，使中间棋盘区在宽屏下绝对居中且避开右上角按钮 */
+body[data-game="g1-59"] .game-layout::after {
+  content: "";
+  width: 186px;
+  flex-shrink: 0;
+}
+
+body[data-game="g1-59"] .sidebar {
+  position: static !important;
+  width: 186px !important;
+  min-width: 186px !important;
+  flex-shrink: 0 !important;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 10px !important;
+  background: transparent !important;
+  border: 0 !important;
+  padding: 0 !important;
+  box-shadow: none !important;
+}
+
+body[data-game="g1-59"] .mode-section,
+body[data-game="g1-59"] .stats-section {
+  background: rgba(15, 23, 42, 0.78) !important;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1px solid rgba(255, 255, 255, 0.24) !important;
+  border-radius: 16px !important;
+  padding: 12px !important;
+  color: #fff !important;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.34) !important;
+}
+
+body[data-game="g1-59"] .section-title {
+  font-size: 13px !important;
+  letter-spacing: 0.5px !important;
+  color: rgba(226, 232, 240, 0.92) !important;
+  margin-bottom: 8px !important;
+}
+
+body[data-game="g1-59"] .mode-buttons {
+  gap: 6px !important;
+}
+
+body[data-game="g1-59"] .mode-btn {
+  padding: 8px 10px !important;
+  min-height: 38px !important;
+  gap: 8px !important;
+  border-radius: 10px !important;
+  background: rgba(255, 255, 255, 0.9) !important;
+  border: 1.5px solid transparent !important;
+}
+
+body[data-game="g1-59"] .mode-btn .mode-emoji {
+  font-size: 1.1rem !important;
+}
+
+body[data-game="g1-59"] .mode-btn .mode-name {
+  font-size: 13px !important;
+  color: #1e293b !important;
+  white-space: nowrap !important;
+}
+
+body[data-game="g1-59"] .mode-btn.active {
+  background: linear-gradient(135deg, #6366f1, #8b5cf6) !important;
+  border-color: rgba(255, 255, 255, 0.65) !important;
+}
+
+body[data-game="g1-59"] .mode-btn.active .mode-name {
+  color: #fff !important;
+}
+
+body[data-game="g1-59"] .stat-item {
+  background: rgba(255, 255, 255, 0.09) !important;
+  border: 1px solid rgba(255, 255, 255, 0.14) !important;
+  border-radius: 9px !important;
+  padding: 6px 10px !important;
+  margin-bottom: 6px !important;
+  box-shadow: none !important;
+}
+
+body[data-game="g1-59"] .stat-item:last-of-type {
+  margin-bottom: 8px !important;
+}
+
+body[data-game="g1-59"] .stat-label {
+  font-size: 12px !important;
+  color: rgba(226, 232, 240, 0.9) !important;
+  white-space: nowrap !important;
+}
+
+body[data-game="g1-59"] .stat-value {
+  font-size: 15px !important;
+  color: #fff !important;
+}
+
+body[data-game="g1-59"] .reset-stats-btn {
+  width: 100% !important;
+  padding: 6px 10px !important;
+  min-height: 34px !important;
+  font-size: 12px !important;
+  border-radius: 9px !important;
+  background: rgba(239, 68, 68, 0.18) !important;
+  color: #fca5a5 !important;
+  border: 1px solid rgba(248, 113, 113, 0.6) !important;
+}
+
+body[data-game="g1-59"] .reset-stats-btn:hover {
+  background: #ef4444 !important;
+  color: #fff !important;
+  transform: none !important;
+}
+
+/* 中间：核心棋盘区域 */
+body[data-game="g1-59"] .game-main {
+  flex: 0 1 auto !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  gap: 10px !important;
+  padding: 14px !important;
+  background: rgba(15, 23, 42, 0.78) !important;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1.5px solid rgba(255, 255, 255, 0.28) !important;
+  border-radius: 20px !important;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.44) !important;
+}
+
+body[data-game="g1-59"] .player-display {
+  width: 100% !important;
+  max-width: none !important;
+  background: transparent !important;
+  border: 0 !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  box-shadow: none !important;
+}
+
+body[data-game="g1-59"] .player-indicator {
+  background: rgba(255, 255, 255, 0.1) !important;
+  border: 1px solid rgba(255, 255, 255, 0.18) !important;
+  border-radius: 12px !important;
+  padding: 8px 16px !important;
+  gap: 8px !important;
+  box-shadow: none !important;
+}
+
+body[data-game="g1-59"] .current-player-label {
+  font-size: 14px !important;
+  color: rgba(241, 245, 249, 0.95) !important;
+}
+
+body[data-game="g1-59"] .current-player-symbol {
+  font-size: 1.45rem !important;
+  line-height: 1 !important;
+}
+
+body[data-game="g1-59"] .game-board {
+  background: transparent !important;
+  border: 0 !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  box-shadow: none !important;
+}
+
+body[data-game="g1-59"] .board-container {
+  display: grid !important;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  grid-template-rows: repeat(3, minmax(0, 1fr)) !important;
+  gap: 8px !important;
+  padding: 10px !important;
+  width: min(56vw, calc(100vh - 245px), 320px) !important;
+  height: min(56vw, calc(100vh - 245px), 320px) !important;
+  min-width: 210px !important;
+  min-height: 210px !important;
+  margin: 0 auto !important;
+  background: linear-gradient(135deg, rgba(99, 102, 241, 0.85), rgba(139, 92, 246, 0.85)) !important;
+  border-radius: 16px !important;
+  box-sizing: border-box !important;
+  overflow: hidden !important;
+}
+
+body[data-game="g1-59"] .cell {
+  width: 100% !important;
+  height: 100% !important;
+  min-width: 0 !important;
+  min-height: 0 !important;
+  background: rgba(255, 255, 255, 0.94) !important;
+  color: #0f172a !important;
+  border-radius: 10px !important;
+  font-size: clamp(2rem, 6vw, 3.2rem) !important;
+  line-height: 1 !important;
+}
+
+body[data-game="g1-59"] .cell:hover:not(.cell-taken) {
+  background: #ffffff !important;
+  transform: scale(1.03) !important;
+}
+
+body[data-game="g1-59"] .cell.win-cell {
+  background: linear-gradient(135deg, #bbf7d0, #a5f3fc) !important;
+}
+
+body[data-game="g1-59"] .game-status {
+  width: 100% !important;
+  min-width: 0 !important;
+  padding: 7px 14px !important;
+  background: rgba(255, 255, 255, 0.1) !important;
+  border: 1px solid rgba(255, 255, 255, 0.18) !important;
+  border-radius: 10px !important;
+  box-shadow: none !important;
+  font-size: 14px !important;
+  color: #f8fafc !important;
+}
+
+body[data-game="g1-59"] .game-status.status-win {
+  color: #4ade80 !important;
+}
+
+body[data-game="g1-59"] .game-status.status-draw {
+  color: #fbbf24 !important;
+}
+
+body[data-game="g1-59"] .new-game-btn {
+  padding: 8px 20px !important;
+  min-height: 38px !important;
+  font-size: 14px !important;
+  border-radius: 10px !important;
+  background: linear-gradient(135deg, #38bdf8, #2563eb) !important;
+  color: #fff !important;
+  border: 1px solid rgba(255, 255, 255, 0.35) !important;
+  box-shadow: 0 4px 14px rgba(37, 99, 235, 0.4) !important;
+}
+
+body[data-game="g1-59"] .new-game-btn:hover {
+  color: #fff !important;
+  border-color: rgba(255, 255, 255, 0.7) !important;
+}
+
+@media (max-width: 739px) {
+  body[data-game="g1-59"] {
+    padding: 66px 10px 10px !important;
+  }
+
+  body[data-game="g1-59"] .game-layout {
+    flex-direction: column !important;
+    gap: 8px !important;
+    width: min(94vw, 380px) !important;
+    max-width: min(94vw, 380px) !important;
+  }
+
+  body[data-game="g1-59"] .game-layout::after {
+    display: none !important;
+  }
+
+  body[data-game="g1-59"] .sidebar {
+    width: 100% !important;
+    min-width: 0 !important;
+    flex-direction: row !important;
+    align-items: stretch !important;
+    gap: 8px !important;
+  }
+
+  body[data-game="g1-59"] .mode-section,
+  body[data-game="g1-59"] .stats-section {
+    flex: 1 !important;
+    padding: 8px !important;
+    border-radius: 14px !important;
+  }
+
+  body[data-game="g1-59"] .section-title {
+    font-size: 12px !important;
+    margin-bottom: 6px !important;
+  }
+
+  body[data-game="g1-59"] .mode-btn {
+    padding: 6px 8px !important;
+    min-height: 32px !important;
+    gap: 5px !important;
+  }
+
+  body[data-game="g1-59"] .mode-btn .mode-name {
+    font-size: 12px !important;
+  }
+
+  body[data-game="g1-59"] .stat-item {
+    padding: 4px 7px !important;
+    margin-bottom: 4px !important;
+  }
+
+  body[data-game="g1-59"] .stat-label,
+  body[data-game="g1-59"] .stat-value {
+    font-size: 11px !important;
+  }
+
+  body[data-game="g1-59"] .reset-stats-btn {
+    min-height: 28px !important;
+    padding: 4px 6px !important;
+    font-size: 11px !important;
+  }
+
+  body[data-game="g1-59"] .game-main {
+    width: 100% !important;
+    padding: 10px !important;
+    gap: 8px !important;
+  }
+
+  body[data-game="g1-59"] .player-indicator {
+    flex-direction: row !important;
+    padding: 6px 12px !important;
+  }
+
+  body[data-game="g1-59"] .board-container {
+    width: min(76vw, calc(100vh - 340px), 280px) !important;
+    height: min(76vw, calc(100vh - 340px), 280px) !important;
+    min-width: 196px !important;
+    min-height: 196px !important;
+    gap: 6px !important;
+    padding: 8px !important;
+  }
+}
+
+@media (max-height: 500px) {
+  body[data-game="g1-59"] {
+    padding: 64px 12px 8px !important;
+  }
+
+  body[data-game="g1-59"] .game-layout {
+    flex-direction: row !important;
+    gap: 12px !important;
+  }
+
+  body[data-game="g1-59"] .game-layout::after {
+    display: block !important;
+    width: 164px !important;
+  }
+
+  body[data-game="g1-59"] .sidebar {
+    width: 164px !important;
+    min-width: 164px !important;
+    flex-direction: column !important;
+    gap: 6px !important;
+  }
+
+  body[data-game="g1-59"] .mode-section,
+  body[data-game="g1-59"] .stats-section {
+    padding: 7px 8px !important;
+  }
+
+  body[data-game="g1-59"] .section-title {
+    font-size: 11px !important;
+    margin-bottom: 4px !important;
+  }
+
+  body[data-game="g1-59"] .mode-btn {
+    min-height: 28px !important;
+    padding: 4px 6px !important;
+  }
+
+  body[data-game="g1-59"] .stat-item {
+    padding: 3px 6px !important;
+    margin-bottom: 3px !important;
+  }
+
+  body[data-game="g1-59"] .reset-stats-btn {
+    min-height: 26px !important;
+    padding: 3px 6px !important;
+    font-size: 11px !important;
+  }
+
+  body[data-game="g1-59"] .game-main {
+    padding: 8px 10px !important;
+    gap: 6px !important;
+  }
+
+  body[data-game="g1-59"] .player-indicator {
+    padding: 4px 10px !important;
+  }
+
+  body[data-game="g1-59"] .board-container {
+    width: min(46vw, calc(100vh - 186px), 210px) !important;
+    height: min(46vw, calc(100vh - 186px), 210px) !important;
+    min-width: 156px !important;
+    min-height: 156px !important;
+    gap: 5px !important;
+    padding: 6px !important;
+  }
+
+  body[data-game="g1-59"] .cell {
+    font-size: 1.9rem !important;
+  }
+
+  body[data-game="g1-59"] .game-status {
+    padding: 4px 10px !important;
+    font-size: 12px !important;
+  }
+
+  body[data-game="g1-59"] .new-game-btn {
+    min-height: 30px !important;
+    padding: 4px 14px !important;
+    font-size: 12px !important;
+  }
+}
+
+
+/* ==================== 第三批导入游戏移动端横屏与配色细节精修 ==================== */
+body[data-game="g1-52"] .start-button,
+body[data-game="g1-52"] .next-button {
+  font-size: 16px !important;
+  white-space: nowrap !important;
+}
+
+body[data-game="g1-54"] .ready-content h2,
+body[data-game="g1-54"] .ready-content p,
+body[data-game="g1-54"] .game-over-content h2,
+body[data-game="g1-54"] .game-over-content p,
+body[data-game="g1-54"] .game-logo h2 {
+  color: #fff !important;
+  -webkit-text-fill-color: #fff !important;
+}
+
+@media (max-height: 500px) {
+  body[data-game="g1-56"] .message {
+    padding: 4px 10px !important;
+    font-size: 13px !important;
+  }
+
+  body[data-game="g1-56"] .stat-card {
+    padding: 4px 6px !important;
+  }
+
+  body[data-game="g1-56"] .stat-label {
+    font-size: 11px !important;
+  }
+
+  body[data-game="g1-56"] .stat-value {
+    font-size: 15px !important;
+  }
+
+  body[data-game="g1-56"] .game-area {
+    height: calc(100vh - 200px) !important;
+    min-height: 150px !important;
+  }
+}
+
+
+/* ==================== g1-52 策略塔防战场清晰度与侧栏配色精修 ==================== */
+body[data-game="g1-52"] .board {
+  background-color: rgba(240, 248, 255, 0.42) !important;
+  background-image:
+    linear-gradient(90deg, rgba(15, 23, 42, 0.16) 1px, transparent 1px),
+    linear-gradient(180deg, rgba(15, 23, 42, 0.16) 1px, transparent 1px) !important;
+  background-size: 21px 21px !important;
+  background-position: 0 0 !important;
+  border: 2px solid rgba(15, 23, 42, 0.85) !important;
+}
+
+body[data-game="g1-52"] .start {
+  background: rgba(34, 197, 94, 0.92) !important;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.65) !important;
+}
+
+body[data-game="g1-52"] .target {
+  background: rgba(239, 68, 68, 0.92) !important;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.65) !important;
+}
+
+body[data-game="g1-52"] .wall {
+  background: rgba(15, 23, 42, 0.92) !important;
+  box-shadow: inset 0 0 0 1px rgba(148, 163, 184, 0.35) !important;
+}
+
+body[data-game="g1-52"] .path div {
+  border-color: transparent transparent transparent rgba(245, 158, 11, 0.92) !important;
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.65)) !important;
+}
+
+body[data-game="g1-52"] .lives-score {
+  color: #ff6b6b !important;
+}
+
+body[data-game="g1-52"] .score-score {
+  color: #4ade80 !important;
+}
+
+body[data-game="g1-52"] .waves-count {
+  font-size: 13px !important;
+  white-space: nowrap !important;
+}
+
+
+/* ==================== g1-52 右侧栏流式布局：防止操作按钮与暂停/静音重叠 ==================== */
+body[data-game="g1-52"] .sidebar {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 0.55rem !important;
+  padding: 0.75rem 0.85rem 4.8rem !important;
+  box-sizing: border-box !important;
+}
+
+body[data-game="g1-52"] .scores-panel {
+  padding: 0.55rem 0.75rem !important;
+  margin-bottom: 0 !important;
+  grid-gap: 0.35rem !important;
+}
+
+body[data-game="g1-52"] .towers-panel {
+  margin-bottom: 0 !important;
+}
+
+body[data-game="g1-52"] .towers-panel .panel-content {
+  padding: 0.65rem 0.75rem !important;
+  grid-gap: 0.4rem !important;
+}
+
+body[data-game="g1-52"] .info-panel {
+  margin-bottom: 0 !important;
+}
+
+body[data-game="g1-52"] .info-panel .panel-content {
+  padding: 0.55rem 0.7rem !important;
+}
+
+body[data-game="g1-52"] .info-panel p {
+  margin: 0 0 0.35rem !important;
+  font-size: 12px !important;
+  line-height: 1.35 !important;
+}
+
+body[data-game="g1-52"] .info-panel .information {
+  grid-gap: 0.15rem 0.6rem !important;
+}
+
+body[data-game="g1-52"] .info-panel .actual,
+body[data-game="g1-52"] .info-panel .next {
+  font-size: 1.15rem !important;
+}
+
+body[data-game="g1-52"] .info-buttons {
+  margin-top: 0.45rem !important;
+  gap: 0.3rem !important;
+}
+
+body[data-game="g1-52"] .info-buttons button {
+  padding: 5px 4px !important;
+  font-size: 12px !important;
+  line-height: 1.2 !important;
+  white-space: nowrap !important;
+}
+
+body[data-game="g1-52"] .sidebar-buttons {
+  position: static !important;
+  bottom: auto !important;
+  width: 100% !important;
+  margin-top: auto !important;
+  gap: 0.4rem !important;
+}
+
+body[data-game="g1-52"] .sidebar-buttons button {
+  padding: 6px 4px !important;
+  font-size: 14px !important;
+  line-height: 1.2 !important;
+}

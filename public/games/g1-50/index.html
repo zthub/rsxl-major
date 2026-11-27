@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="zh-CN" dir="ltr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>数织·逻辑填格</title>
+
+    <!-- Demo of the original code: https://c.tenor.com/x8v1oNUOmg4AAAAd/tenor.gif -->
+    <!-- More html-css-js Games on https://www.github.com/he-is-talha -->
+
+    <link rel="icon" href="https://i.ibb.co/M6KTWnf/pic.jpg" />
+    <link rel="stylesheet" href="style.css" />
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700&display=swap" rel="stylesheet" />
+      <script>window.__GAME_CFG__={"touchPad":false};</script>
+    <script src="../grating-bridge.js"></script>
+      <link rel="stylesheet" href="../stimulation-import.css" />
+      <script src="../imported-game-zh.js"></script>
+  </head>
+  <body>
+    <div class="wrapper">
+      <div id="levelScreen" class="level-screen">
+        <div class="level-header">
+          <h1>数织·逻辑填格</h1>
+          <button type="button" id="helpBtnLevel" class="help-btn" aria-label="玩法说明">?</button>
+        </div>
+        <p>选择难度 · 按数字填格</p>
+        <div class="level-buttons">
+          <button type="button" data-level="easy" class="level-btn">
+            <span class="level-name">简单</span>
+            <span class="level-desc">5×5 · 有提示</span>
+          </button>
+          <button type="button" data-level="medium" class="level-btn">
+            <span class="level-name">中等</span>
+            <span class="level-desc">10×10 · 无提示</span>
+          </button>
+          <button type="button" data-level="hard" class="level-btn">
+            <span class="level-name">困难</span>
+            <span class="level-desc">15×15 · 无提示</span>
+          </button>
+        </div>
+      </div>
+
+      <div id="gameScreen" class="game-screen hidden">
+        <header class="header">
+          <h1>数织·逻辑填格</h1>
+          <button type="button" id="helpBtnGame" class="help-btn" aria-label="玩法说明">?</button>
+          <span class="level-badge" id="levelBadge">简单</span>
+          <div class="header-actions">
+            <span id="hudProgress" class="hud">0 / 0</span>
+            <button type="button" id="hintBtn" class="btn btn-ghost hidden">提示</button>
+            <button type="button" id="changeLevelBtn" class="btn btn-ghost">切换难度</button>
+            <button type="button" id="newGameBtn" class="btn">新游戏</button>
+          </div>
+        </header>
+
+        <main class="board-wrap">
+          <div id="board" class="board" aria-label="数织棋盘"></div>
+          <p id="statusText" class="status-text">按照数字提示填格</p>
+        </main>
+
+        <div id="resultOverlay" class="result-overlay hidden">
+          <div class="result-box">
+            <h2 id="resultTitle"></h2>
+            <p id="resultMsg"></p>
+            <div class="result-actions">
+              <button type="button" id="playAgainBtn" class="btn btn-large">再玩一次</button>
+              <button type="button" id="changeLevelFromResultBtn" class="btn btn-ghost">切换难度</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="helpOverlay" class="help-overlay hidden" aria-hidden="true">
+      <div class="help-modal" role="dialog" aria-modal="true">
+        <div class="help-header">
+          <h2>玩法说明</h2>
+          <button type="button" id="helpClose" class="help-close" aria-label="关闭">&times;</button>
+        </div>
+        <div class="help-body">
+          <p>
+            数织是一种逻辑拼图。每行左边、每列上方的数字，表示这一行（列）里连续填格的数量。
+            把正确的格子填上，就能拼出一幅图案。
+          </p>
+          <ul>
+            <li>
+              如果一行（列）出现<strong>多个数字</strong>，比如 <strong>1</strong> 和 <strong>1</strong>，
+              表示这里有<strong>两组</strong>各自独立的填格，每组之间至少要空 1 个格子（它们会显示成两个独立的小方块，不会是“11”）。
+            </li>
+            <li><strong>左键点击 / 轻触</strong>：在空白和填格之间切换；如果已有 × 标记，会先清除标记。</li>
+            <li><strong>右键点击 / 长按</strong>：在空白和 × 标记之间切换，用来记下确定是空的格子。</li>
+            <li>× 标记只是笔记，不计入答案。</li>
+            <li>所有填上的格子都与答案一致时获胜，多填或填错都不会过关。</li>
+            <li><strong>简单难度</strong>有“提示”按钮，会自动填对一个还没填的格子。</li>
+            <li>电脑和手机都可以玩；触屏长按约 400 毫秒可以打 × 标记。</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <script src="script.js"></script>
+  </body>
+</html>

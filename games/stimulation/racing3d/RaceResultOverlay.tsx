@@ -1,9 +1,9 @@
 import React from 'react';
 import { RefreshCw, ArrowRight } from 'lucide-react';
-import { getCarSpec, getMapSpec, MAP_CATALOG } from './catalog';
-import { GarageIcon, GoldCoinIcon, MapTrackIcon, StarBadgeIcon, TrophyIcon } from './RacingIcons';
+import { ACHIEVEMENT_CATALOG, getBattleDifficultySpec, getCarSpec, getMapSpec, MAP_CATALOG } from './catalog';
+import { GarageIcon, GoldCoinIcon, MapTrackIcon, MedalIcon, StarBadgeIcon, TrophyIcon } from './RacingIcons';
 import { isMapUnlocked } from './storage';
-import { MapId, RaceFinishSummary, RacingSaveData } from './types';
+import { AchievementId, MapId, RaceFinishSummary, RacingSaveData } from './types';
 
 interface RaceResultOverlayProps {
   width: number;
@@ -13,6 +13,7 @@ interface RaceResultOverlayProps {
   isNewBestTime: boolean;
   isNewBestScore: boolean;
   newlyUnlockedMaps: MapId[];
+  newlyUnlockedAchievements: AchievementId[];
   saveData: RacingSaveData;
   onRetry: () => void;
   onNextMap: (nextMapId: MapId) => void;
@@ -28,6 +29,7 @@ export const RaceResultOverlay: React.FC<RaceResultOverlayProps> = ({
   isNewBestTime,
   isNewBestScore,
   newlyUnlockedMaps,
+  newlyUnlockedAchievements,
   saveData,
   onRetry,
   onNextMap,
@@ -43,9 +45,23 @@ export const RaceResultOverlay: React.FC<RaceResultOverlayProps> = ({
 
   const isCompact = height < 460;
   const isNarrow = width < 880;
+  const isBattle = summary.raceMode === 'battle';
+  const battleRank = summary.battleRank ?? 1;
+  const battleDiffLabel = summary.battleDifficulty
+    ? getBattleDifficultySpec(summary.battleDifficulty).label
+    : null;
 
-  const titleText =
-    summary.outcome === 'victory'
+  const titleText = isBattle
+    ? `${mapSpec.title} · ${
+        battleRank === 1
+          ? '第 1 名夺冠！'
+          : battleRank === 2
+            ? '第 2 名 · 荣耀亚军！'
+            : battleRank === 3
+              ? '第 3 名 · 勇夺季军！'
+              : '第 4 名 · 再接再厉！'
+      }`
+    : summary.outcome === 'victory'
       ? `${mapSpec.title} · 冲线胜利！`
       : summary.outcome === 'timeout'
         ? '时间耗尽 · 挑战未完成'
@@ -71,11 +87,18 @@ export const RaceResultOverlay: React.FC<RaceResultOverlayProps> = ({
         <div className="text-center">
           <div className="inline-flex items-center gap-1.5 rounded-full bg-slate-800 border border-slate-600 px-3 py-0.5 text-[11px] font-bold text-cyan-300 mb-1.5">
             <TrophyIcon className="w-3.5 h-3.5" />
-            <span>{carSpec.name} · {summary.raceMode === 'time_trial' ? '限时闯关' : '无尽模式'}</span>
+            <span>
+              {carSpec.name} ·{' '}
+              {isBattle
+                ? `道具对局 (${battleDiffLabel ?? '进阶电脑'})`
+                : summary.raceMode === 'time_trial'
+                  ? '限时闯关'
+                  : '无尽模式'}
+            </span>
           </div>
           <h3 className={`font-black ${isCompact ? 'text-base' : 'text-xl'}`}>{titleText}</h3>
 
-          {summary.raceMode === 'time_trial' && (
+          {(summary.raceMode === 'time_trial' || isBattle) && (
             <div className="flex items-center justify-center gap-2 mt-2">
               {[1, 2, 3].map((s) => (
                 <StarBadgeIcon
@@ -87,6 +110,53 @@ export const RaceResultOverlay: React.FC<RaceResultOverlayProps> = ({
             </div>
           )}
         </div>
+
+        {/* 4-Car Battle Podium Standings */}
+        {isBattle && summary.battleStandings && summary.battleStandings.length > 0 && (
+          <div className="space-y-1.5 rounded-2xl bg-slate-900/85 border border-slate-700/80 p-2.5">
+            <div className="flex items-center justify-between text-[11px] text-slate-400 px-1">
+              <span>对局最终名次榜</span>
+              <span>道具使用 {summary.itemsUsedCount ?? 0} 次 · 命中 {summary.itemsHitCount ?? 0} 次</span>
+            </div>
+            {summary.battleStandings.map((entry) => (
+              <div
+                key={entry.id}
+                className={`flex items-center justify-between gap-2 rounded-xl px-2.5 py-1.5 text-xs border ${
+                  entry.isPlayer
+                    ? 'bg-cyan-500/20 border-cyan-400 text-white font-black'
+                    : 'bg-slate-950/60 border-slate-800 text-slate-200 font-bold'
+                }`}
+              >
+                <div className="flex items-center gap-2 min-w-0">
+                  <span
+                    className={`inline-flex items-center justify-center w-5 h-5 rounded-full text-[11px] font-black shrink-0 ${
+                      entry.rank === 1
+                        ? 'bg-amber-400 text-slate-950'
+                        : entry.rank === 2
+                          ? 'bg-slate-300 text-slate-950'
+                          : entry.rank === 3
+                            ? 'bg-orange-400 text-slate-950'
+                            : 'bg-slate-700 text-slate-200'
+                    }`}
+                  >
+                    {entry.rank}
+                  </span>
+                  <span
+                    className="w-2.5 h-2.5 rounded-full shrink-0 border border-white/60"
+                    style={{ backgroundColor: entry.paintCss }}
+                  />
+                  <span className="truncate">{entry.name}</span>
+                </div>
+                <div className="flex items-center gap-2 text-[11px] tabular-nums shrink-0">
+                  {!entry.isPlayer && entry.mistakeCount > 0 && (
+                    <span className="text-amber-300">失误 {entry.mistakeCount}次</span>
+                  )}
+                  <span className="text-cyan-200">{entry.finishTimeSec.toFixed(2)}s</span>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
 
         {/* Summary Stats Grid */}
         <div className="grid grid-cols-2 gap-2 text-xs">
@@ -140,6 +210,19 @@ export const RaceResultOverlay: React.FC<RaceResultOverlayProps> = ({
         {newlyUnlockedMaps.length > 0 && (
           <div className="rounded-xl bg-emerald-500/20 border border-emerald-400 px-3 py-2 text-xs font-bold text-emerald-200 text-center">
             解锁新赛道：{newlyUnlockedMaps.map((id) => getMapSpec(id).title).join('、')}！
+          </div>
+        )}
+
+        {newlyUnlockedAchievements.length > 0 && (
+          <div className="rounded-xl bg-amber-500/20 border border-amber-400 px-3 py-2 text-xs font-bold text-amber-200 flex items-center justify-center gap-1.5 flex-wrap text-center">
+            <MedalIcon className="w-4 h-4 text-amber-300 shrink-0" />
+            <span>
+              解锁新成就：
+              {newlyUnlockedAchievements
+                .map((id) => ACHIEVEMENT_CATALOG.find((a) => a.id === id)?.title ?? id)
+                .join('、')}
+              （可在大厅“成就”页领取金币）
+            </span>
           </div>
         )}
 

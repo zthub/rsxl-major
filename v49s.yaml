@@ -1,0 +1,288 @@
+- generic [ref=f10e3]:
+  - banner [ref=f10e4]:
+    - generic [ref=f10e5]:
+      - link "瞳 瞳趣 儿童弱视训练系统" [ref=f10e6] [cursor=pointer]:
+        - /url: "#/"
+        - generic [ref=f10e7]: 瞳
+        - generic [ref=f10e8]:
+          - heading "瞳趣" [level=1] [ref=f10e9]
+          - paragraph [ref=f10e10]: 儿童弱视训练系统
+      - navigation [ref=f10e11]:
+        - link "登录" [ref=f10e12] [cursor=pointer]:
+          - /url: "#/auth"
+        - link "账户设置" [ref=f10e16] [cursor=pointer]:
+          - /url: "#/profile"
+  - main [ref=f10e20]:
+    - generic [ref=f10e21]:
+      - generic:
+        - generic [ref=f10e22]:
+          - button [ref=f10e23] [cursor=pointer]
+          - generic [ref=f10e26]:
+            - heading "海战棋" [level=2] [ref=f10e27]
+            - generic [ref=f10e28]: "分数: 0"
+        - button "关闭背景音乐" [ref=f10e31] [cursor=pointer]
+      - generic [ref=f10e36]:
+        - button "背景刺激设置" [ref=f10e38] [cursor=pointer]
+        - iframe [ref=f10e44]:
+          - generic [ref=f11e1]:
+            - generic [ref=f11e18]:
+              - banner [ref=f11e19]:
+                - heading "海战棋" [level=1] [ref=f11e20]
+                - button "玩法说明" [ref=f11e21] [cursor=pointer]: "?"
+                - generic [ref=f11e22]: 简单
+                - generic [ref=f11e23]:
+                  - generic [ref=f11e24]: 选择一艘战舰，放到自己的棋盘上
+                  - button "切换难度" [ref=f11e25] [cursor=pointer]
+                  - button "新游戏" [ref=f11e26] [cursor=pointer]
+              - generic [ref=f11e27]:
+                - generic "战舰列表" [ref=f11e28]:
+                  - button "航母（5格）" [ref=f11e29] [cursor=pointer]
+                  - button "战列舰（4格）" [ref=f11e37] [cursor=pointer]
+                  - button "巡洋舰（3格）" [ref=f11e44] [cursor=pointer]
+                  - button "潜艇（3格）" [ref=f11e50] [cursor=pointer]
+                  - button "驱逐舰（2格）" [ref=f11e56] [cursor=pointer]
+                - generic [ref=f11e61]:
+                  - button "旋转" [ref=f11e62] [cursor=pointer]
+                  - button "准备就绪" [disabled] [ref=f11e63]
+              - main [ref=f11e64]:
+                - generic [ref=f11e65]:
+                  - heading "己方舰队" [level=2] [ref=f11e66]
+                  - grid "己方舰队棋盘" [ref=f11e67]:
+                    - button "己方舰队 第1行第1列" [ref=f11e68] [cursor=pointer]
+                    - button "己方舰队 第1行第2列" [ref=f11e69] [cursor=pointer]
+                    - button "己方舰队 第1行第3列" [ref=f11e70] [cursor=pointer]
+                    - button "己方舰队 第1行第4列" [ref=f11e71] [cursor=pointer]
+                    - button "己方舰队 第1行第5列" [ref=f11e72] [cursor=pointer]
+                    - button "己方舰队 第1行第6列" [ref=f11e73] [cursor=pointer]
+                    - button "己方舰队 第1行第7列" [ref=f11e74] [cursor=pointer]
+                    - button "己方舰队 第1行第8列" [ref=f11e75] [cursor=pointer]
+                    - button "己方舰队 第1行第9列" [ref=f11e76] [cursor=pointer]
+                    - button "己方舰队 第1行第10列" [ref=f11e77] [cursor=pointer]
+                    - button "己方舰队 第2行第1列" [ref=f11e78] [cursor=pointer]
+                    - button "己方舰队 第2行第2列" [ref=f11e79] [cursor=pointer]
+                    - button "己方舰队 第2行第3列" [ref=f11e80] [cursor=pointer]
+                    - button "己方舰队 第2行第4列" [ref=f11e81] [cursor=pointer]
+                    - button "己方舰队 第2行第5列" [ref=f11e82] [cursor=pointer]
+                    - button "己方舰队 第2行第6列" [ref=f11e83] [cursor=pointer]
+                    - button "己方舰队 第2行第7列" [ref=f11e84] [cursor=pointer]
+                    - button "己方舰队 第2行第8列" [ref=f11e85] [cursor=pointer]
+                    - button "己方舰队 第2行第9列" [ref=f11e86] [cursor=pointer]
+                    - button "己方舰队 第2行第10列" [ref=f11e87] [cursor=pointer]
+                    - button "己方舰队 第3行第1列" [ref=f11e88] [cursor=pointer]
+                    - button "己方舰队 第3行第2列" [ref=f11e89] [cursor=pointer]
+                    - button "己方舰队 第3行第3列" [ref=f11e90] [cursor=pointer]
+                    - button "己方舰队 第3行第4列" [ref=f11e91] [cursor=pointer]
+                    - button "己方舰队 第3行第5列" [ref=f11e92] [cursor=pointer]
+                    - button "己方舰队 第3行第6列" [ref=f11e93] [cursor=pointer]
+                    - button "己方舰队 第3行第7列" [ref=f11e94] [cursor=pointer]
+                    - button "己方舰队 第3行第8列" [ref=f11e95] [cursor=pointer]
+                    - button "己方舰队 第3行第9列" [ref=f11e96] [cursor=pointer]
+                    - button "己方舰队 第3行第10列" [ref=f11e97] [cursor=pointer]
+                    - button "己方舰队 第4行第1列" [ref=f11e98] [cursor=pointer]
+                    - button "己方舰队 第4行第2列" [ref=f11e99] [cursor=pointer]
+                    - button "己方舰队 第4行第3列" [ref=f11e100] [cursor=pointer]
+                    - button "己方舰队 第4行第4列" [ref=f11e101] [cursor=pointer]
+                    - button "己方舰队 第4行第5列" [ref=f11e102] [cursor=pointer]
+                    - button "己方舰队 第4行第6列" [ref=f11e103] [cursor=pointer]
+                    - button "己方舰队 第4行第7列" [ref=f11e104] [cursor=pointer]
+                    - button "己方舰队 第4行第8列" [ref=f11e105] [cursor=pointer]
+                    - button "己方舰队 第4行第9列" [ref=f11e106] [cursor=pointer]
+                    - button "己方舰队 第4行第10列" [ref=f11e107] [cursor=pointer]
+                    - button "己方舰队 第5行第1列" [ref=f11e108] [cursor=pointer]
+                    - button "己方舰队 第5行第2列" [ref=f11e109] [cursor=pointer]
+                    - button "己方舰队 第5行第3列" [ref=f11e110] [cursor=pointer]
+                    - button "己方舰队 第5行第4列" [ref=f11e111] [cursor=pointer]
+                    - button "己方舰队 第5行第5列" [ref=f11e112] [cursor=pointer]
+                    - button "己方舰队 第5行第6列" [ref=f11e113] [cursor=pointer]
+                    - button "己方舰队 第5行第7列" [ref=f11e114] [cursor=pointer]
+                    - button "己方舰队 第5行第8列" [ref=f11e115] [cursor=pointer]
+                    - button "己方舰队 第5行第9列" [ref=f11e116] [cursor=pointer]
+                    - button "己方舰队 第5行第10列" [ref=f11e117] [cursor=pointer]
+                    - button "己方舰队 第6行第1列" [ref=f11e118] [cursor=pointer]
+                    - button "己方舰队 第6行第2列" [ref=f11e119] [cursor=pointer]
+                    - button "己方舰队 第6行第3列" [ref=f11e120] [cursor=pointer]
+                    - button "己方舰队 第6行第4列" [ref=f11e121] [cursor=pointer]
+                    - button "己方舰队 第6行第5列" [ref=f11e122] [cursor=pointer]
+                    - button "己方舰队 第6行第6列" [ref=f11e123] [cursor=pointer]
+                    - button "己方舰队 第6行第7列" [ref=f11e124] [cursor=pointer]
+                    - button "己方舰队 第6行第8列" [ref=f11e125] [cursor=pointer]
+                    - button "己方舰队 第6行第9列" [ref=f11e126] [cursor=pointer]
+                    - button "己方舰队 第6行第10列" [ref=f11e127] [cursor=pointer]
+                    - button "己方舰队 第7行第1列" [ref=f11e128] [cursor=pointer]
+                    - button "己方舰队 第7行第2列" [ref=f11e129] [cursor=pointer]
+                    - button "己方舰队 第7行第3列" [ref=f11e130] [cursor=pointer]
+                    - button "己方舰队 第7行第4列" [ref=f11e131] [cursor=pointer]
+                    - button "己方舰队 第7行第5列" [ref=f11e132] [cursor=pointer]
+                    - button "己方舰队 第7行第6列" [ref=f11e133] [cursor=pointer]
+                    - button "己方舰队 第7行第7列" [ref=f11e134] [cursor=pointer]
+                    - button "己方舰队 第7行第8列" [ref=f11e135] [cursor=pointer]
+                    - button "己方舰队 第7行第9列" [ref=f11e136] [cursor=pointer]
+                    - button "己方舰队 第7行第10列" [ref=f11e137] [cursor=pointer]
+                    - button "己方舰队 第8行第1列" [ref=f11e138] [cursor=pointer]
+                    - button "己方舰队 第8行第2列" [ref=f11e139] [cursor=pointer]
+                    - button "己方舰队 第8行第3列" [ref=f11e140] [cursor=pointer]
+                    - button "己方舰队 第8行第4列" [ref=f11e141] [cursor=pointer]
+                    - button "己方舰队 第8行第5列" [ref=f11e142] [cursor=pointer]
+                    - button "己方舰队 第8行第6列" [ref=f11e143] [cursor=pointer]
+                    - button "己方舰队 第8行第7列" [ref=f11e144] [cursor=pointer]
+                    - button "己方舰队 第8行第8列" [ref=f11e145] [cursor=pointer]
+                    - button "己方舰队 第8行第9列" [ref=f11e146] [cursor=pointer]
+                    - button "己方舰队 第8行第10列" [ref=f11e147] [cursor=pointer]
+                    - button "己方舰队 第9行第1列" [ref=f11e148] [cursor=pointer]
+                    - button "己方舰队 第9行第2列" [ref=f11e149] [cursor=pointer]
+                    - button "己方舰队 第9行第3列" [ref=f11e150] [cursor=pointer]
+                    - button "己方舰队 第9行第4列" [ref=f11e151] [cursor=pointer]
+                    - button "己方舰队 第9行第5列" [ref=f11e152] [cursor=pointer]
+                    - button "己方舰队 第9行第6列" [ref=f11e153] [cursor=pointer]
+                    - button "己方舰队 第9行第7列" [ref=f11e154] [cursor=pointer]
+                    - button "己方舰队 第9行第8列" [ref=f11e155] [cursor=pointer]
+                    - button "己方舰队 第9行第9列" [ref=f11e156] [cursor=pointer]
+                    - button "己方舰队 第9行第10列" [ref=f11e157] [cursor=pointer]
+                    - button "己方舰队 第10行第1列" [ref=f11e158] [cursor=pointer]
+                    - button "己方舰队 第10行第2列" [ref=f11e159] [cursor=pointer]
+                    - button "己方舰队 第10行第3列" [ref=f11e160] [cursor=pointer]
+                    - button "己方舰队 第10行第4列" [ref=f11e161] [cursor=pointer]
+                    - button "己方舰队 第10行第5列" [ref=f11e162] [cursor=pointer]
+                    - button "己方舰队 第10行第6列" [ref=f11e163] [cursor=pointer]
+                    - button "己方舰队 第10行第7列" [ref=f11e164] [cursor=pointer]
+                    - button "己方舰队 第10行第8列" [ref=f11e165] [cursor=pointer]
+                    - button "己方舰队 第10行第9列" [ref=f11e166] [cursor=pointer]
+                    - button "己方舰队 第10行第10列" [ref=f11e167] [cursor=pointer]
+                - generic [ref=f11e168]:
+                  - heading "敌方海域" [level=2] [ref=f11e169]
+                  - grid "敌方海域棋盘" [ref=f11e170]:
+                    - button "敌方海域 第1行第1列" [ref=f11e171]
+                    - button "敌方海域 第1行第2列" [ref=f11e172]
+                    - button "敌方海域 第1行第3列" [ref=f11e173]
+                    - button "敌方海域 第1行第4列" [ref=f11e174]
+                    - button "敌方海域 第1行第5列" [ref=f11e175]
+                    - button "敌方海域 第1行第6列" [ref=f11e176]
+                    - button "敌方海域 第1行第7列" [ref=f11e177]
+                    - button "敌方海域 第1行第8列" [ref=f11e178]
+                    - button "敌方海域 第1行第9列" [ref=f11e179]
+                    - button "敌方海域 第1行第10列" [ref=f11e180]
+                    - button "敌方海域 第2行第1列" [ref=f11e181]
+                    - button "敌方海域 第2行第2列" [ref=f11e182]
+                    - button "敌方海域 第2行第3列" [ref=f11e183]
+                    - button "敌方海域 第2行第4列" [ref=f11e184]
+                    - button "敌方海域 第2行第5列" [ref=f11e185]
+                    - button "敌方海域 第2行第6列" [ref=f11e186]
+                    - button "敌方海域 第2行第7列" [ref=f11e187]
+                    - button "敌方海域 第2行第8列" [ref=f11e188]
+                    - button "敌方海域 第2行第9列" [ref=f11e189]
+                    - button "敌方海域 第2行第10列" [ref=f11e190]
+                    - button "敌方海域 第3行第1列" [ref=f11e191]
+                    - button "敌方海域 第3行第2列" [ref=f11e192]
+                    - button "敌方海域 第3行第3列" [ref=f11e193]
+                    - button "敌方海域 第3行第4列" [ref=f11e194]
+                    - button "敌方海域 第3行第5列" [ref=f11e195]
+                    - button "敌方海域 第3行第6列" [ref=f11e196]
+                    - button "敌方海域 第3行第7列" [ref=f11e197]
+                    - button "敌方海域 第3行第8列" [ref=f11e198]
+                    - button "敌方海域 第3行第9列" [ref=f11e199]
+                    - button "敌方海域 第3行第10列" [ref=f11e200]
+                    - button "敌方海域 第4行第1列" [ref=f11e201]
+                    - button "敌方海域 第4行第2列" [ref=f11e202]
+                    - button "敌方海域 第4行第3列" [ref=f11e203]
+                    - button "敌方海域 第4行第4列" [ref=f11e204]
+                    - button "敌方海域 第4行第5列" [ref=f11e205]
+                    - button "敌方海域 第4行第6列" [ref=f11e206]
+                    - button "敌方海域 第4行第7列" [ref=f11e207]
+                    - button "敌方海域 第4行第8列" [ref=f11e208]
+                    - button "敌方海域 第4行第9列" [ref=f11e209]
+                    - button "敌方海域 第4行第10列" [ref=f11e210]
+                    - button "敌方海域 第5行第1列" [ref=f11e211]
+                    - button "敌方海域 第5行第2列" [ref=f11e212]
+                    - button "敌方海域 第5行第3列" [ref=f11e213]
+                    - button "敌方海域 第5行第4列" [ref=f11e214]
+                    - button "敌方海域 第5行第5列" [ref=f11e215]
+                    - button "敌方海域 第5行第6列" [ref=f11e216]
+                    - button "敌方海域 第5行第7列" [ref=f11e217]
+                    - button "敌方海域 第5行第8列" [ref=f11e218]
+                    - button "敌方海域 第5行第9列" [ref=f11e219]
+                    - button "敌方海域 第5行第10列" [ref=f11e220]
+                    - button "敌方海域 第6行第1列" [ref=f11e221]
+                    - button "敌方海域 第6行第2列" [ref=f11e222]
+                    - button "敌方海域 第6行第3列" [ref=f11e223]
+                    - button "敌方海域 第6行第4列" [ref=f11e224]
+                    - button "敌方海域 第6行第5列" [ref=f11e225]
+                    - button "敌方海域 第6行第6列" [ref=f11e226]
+                    - button "敌方海域 第6行第7列" [ref=f11e227]
+                    - button "敌方海域 第6行第8列" [ref=f11e228]
+                    - button "敌方海域 第6行第9列" [ref=f11e229]
+                    - button "敌方海域 第6行第10列" [ref=f11e230]
+                    - button "敌方海域 第7行第1列" [ref=f11e231]
+                    - button "敌方海域 第7行第2列" [ref=f11e232]
+                    - button "敌方海域 第7行第3列" [ref=f11e233]
+                    - button "敌方海域 第7行第4列" [ref=f11e234]
+                    - button "敌方海域 第7行第5列" [ref=f11e235]
+                    - button "敌方海域 第7行第6列" [ref=f11e236]
+                    - button "敌方海域 第7行第7列" [ref=f11e237]
+                    - button "敌方海域 第7行第8列" [ref=f11e238]
+                    - button "敌方海域 第7行第9列" [ref=f11e239]
+                    - button "敌方海域 第7行第10列" [ref=f11e240]
+                    - button "敌方海域 第8行第1列" [ref=f11e241]
+                    - button "敌方海域 第8行第2列" [ref=f11e242]
+                    - button "敌方海域 第8行第3列" [ref=f11e243]
+                    - button "敌方海域 第8行第4列" [ref=f11e244]
+                    - button "敌方海域 第8行第5列" [ref=f11e245]
+                    - button "敌方海域 第8行第6列" [ref=f11e246]
+                    - button "敌方海域 第8行第7列" [ref=f11e247]
+                    - button "敌方海域 第8行第8列" [ref=f11e248]
+                    - button "敌方海域 第8行第9列" [ref=f11e249]
+                    - button "敌方海域 第8行第10列" [ref=f11e250]
+                    - button "敌方海域 第9行第1列" [ref=f11e251]
+                    - button "敌方海域 第9行第2列" [ref=f11e252]
+                    - button "敌方海域 第9行第3列" [ref=f11e253]
+                    - button "敌方海域 第9行第4列" [ref=f11e254]
+                    - button "敌方海域 第9行第5列" [ref=f11e255]
+                    - button "敌方海域 第9行第6列" [ref=f11e256]
+                    - button "敌方海域 第9行第7列" [ref=f11e257]
+                    - button "敌方海域 第9行第8列" [ref=f11e258]
+                    - button "敌方海域 第9行第9列" [ref=f11e259]
+                    - button "敌方海域 第9行第10列" [ref=f11e260]
+                    - button "敌方海域 第10行第1列" [ref=f11e261]
+                    - button "敌方海域 第10行第2列" [ref=f11e262]
+                    - button "敌方海域 第10行第3列" [ref=f11e263]
+                    - button "敌方海域 第10行第4列" [ref=f11e264]
+                    - button "敌方海域 第10行第5列" [ref=f11e265]
+                    - button "敌方海域 第10行第6列" [ref=f11e266]
+                    - button "敌方海域 第10行第7列" [ref=f11e267]
+                    - button "敌方海域 第10行第8列" [ref=f11e268]
+                    - button "敌方海域 第10行第9列" [ref=f11e269]
+                    - button "敌方海域 第10行第10列" [ref=f11e270]
+            - dialog [ref=f11e272]:
+              - generic [ref=f11e273]:
+                - heading "玩法说明" [level=2] [ref=f11e274]
+                - button "关闭" [ref=f11e275] [cursor=pointer]: ×
+              - generic [ref=f11e276]:
+                - paragraph [ref=f11e277]: 经典海战棋：双方各有一个 10×10 的棋盘。先布置自己的舰队，然后双方轮流开炮，每次一发。
+                - list [ref=f11e278]:
+                  - listitem [ref=f11e279]:
+                    - strong [ref=f11e280]: 舰队：
+                    - text: 航母（5 格）、战列舰（4 格）、巡洋舰（3 格）、潜艇（3 格）、驱逐舰（2 格）。战舰之间可以紧贴。
+                  - listitem [ref=f11e281]:
+                    - strong [ref=f11e282]: 布置：
+                    - text: 在下方选中一艘战舰，点击“旋转”或按 R 键调整方向，再点击自己的棋盘放置。全部放好后点击“准备就绪”开始战斗。
+                  - listitem [ref=f11e283]:
+                    - strong [ref=f11e284]: 战斗：
+                    - text: 你先开火。点击敌方海域的格子：没打中会标记为海水，打中会标记出战舰。击沉的战舰会在敌方棋盘上显示出来。
+                  - listitem [ref=f11e285]:
+                    - strong [ref=f11e286]: 获胜：
+                    - text: 击沉敌方全部战舰。
+                    - strong [ref=f11e287]: 失败：
+                    - text: 自己的舰队被全部击沉。
+                  - listitem [ref=f11e288]:
+                    - strong [ref=f11e289]: 电脑对手：
+                    - text: 简单难度随机射击；中等难度打中后会向四周追踪；困难难度会沿同一方向继续追踪，并用棋盘格方式搜索。
+                  - listitem [ref=f11e290]:
+                    - strong [ref=f11e291]: 新游戏
+                    - text: 会在当前难度下重新布置舰队。
+                    - strong [ref=f11e292]: 切换难度
+                    - text: 会回到难度选择页。
+        - generic [ref=f10e46]:
+          - heading "海战棋" [level=3] [ref=f10e50]
+          - paragraph [ref=f10e51]: 布置舰队后与电脑轮流开火，根据命中提示击沉对方全部战舰
+          - generic [ref=f10e52]:
+            - button "开始训练" [ref=f10e53] [cursor=pointer]
+            - button "返回上一页" [ref=f10e54] [cursor=pointer]

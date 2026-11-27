@@ -1,6 +1,13 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
-import { createContactShadow, PlayerCarRig } from './carModels';
+import {
+  attachBattleRigAttachments,
+  attachTrafficTurnSignals,
+  createContactShadow,
+  createMagnetRingMesh,
+  PlayerCarRig,
+  RivalCarRig,
+} from './carModels';
 import { CarId, TrafficKind } from './types';
 
 interface LoadedTemplate {
@@ -435,21 +442,12 @@ export function buildGlbPlayerCar(
     }
   }
 
-  group.add(createContactShadow(finalWidth * 1.08, finalLength * 1.05));
+  const shadowMesh = createContactShadow(finalWidth * 1.08, finalLength * 1.05);
+  group.add(shadowMesh);
 
-  if (cfg.hasMagnetRing) {
-    const ring = new THREE.Mesh(
-      new THREE.TorusGeometry(1.72, 0.045, 8, 32),
-      new THREE.MeshBasicMaterial({
-        color: 0x22d3ee,
-        transparent: true,
-        opacity: 0.45,
-      }),
-    );
-    ring.rotation.x = Math.PI / 2;
-    ring.position.y = 0.05;
-    group.add(ring);
-  }
+  const magnetRingMesh = createMagnetRingMesh();
+  magnetRingMesh.visible = Boolean(cfg.hasMagnetRing);
+  group.add(magnetRingMesh);
 
   const exhaustFlames: THREE.Mesh[] = [];
   const flameZ = finalLength / 2 + 0.04;
@@ -486,9 +484,67 @@ export function buildGlbPlayerCar(
     frontWheelPivots,
     exhaustFlames,
     shieldMesh,
+    shadowMesh,
+    magnetRingMesh,
     flamePowerScale: 0.85 + Math.max(0, engineLevel - 1) * 0.12,
     wheelSpinSign: 1,
   };
+}
+
+export function buildGlbRivalCar(
+  carId: CarId,
+  bodyHex: number,
+  accentHex: number,
+  name: string,
+  badgeCss: string,
+): RivalCarRig | null {
+  const baseRig = buildGlbPlayerCar(carId, bodyHex, accentHex, 1);
+  if (!baseRig) return null;
+  return attachBattleRigAttachments(baseRig, name, badgeCss);
+}
+
+const GHOST_HOLO_MAT = new THREE.MeshPhysicalMaterial({
+  color: 0x67e8f9,
+  emissive: 0x06b6d4,
+  emissiveIntensity: 0.55,
+  roughness: 0.25,
+  metalness: 0.2,
+  transparent: true,
+  opacity: 0.42,
+  depthWrite: false,
+});
+GHOST_HOLO_MAT.userData.shared = true;
+
+const GHOST_BEACON_GEO = new THREE.OctahedronGeometry(0.32, 0);
+GHOST_BEACON_GEO.userData.shared = true;
+
+const GHOST_BEACON_MAT = new THREE.MeshBasicMaterial({
+  color: 0x67e8f9,
+  transparent: true,
+  opacity: 0.9,
+});
+GHOST_BEACON_MAT.userData.shared = true;
+
+export function buildGlbGhostCar(carId: CarId): THREE.Group | null {
+  const cfg = PLAYER_MODEL_CONFIG[carId];
+  const template = templateCache.get(cfg.file);
+  if (!template) return null;
+
+  const cloned = template.scene.clone(true);
+  const { scale, offsetX, offsetY, offsetZ, finalHeight } =
+    computeNormalizedTransform(cloned, cfg.targetLength, cfg.maxWidth);
+
+  applyMaterialToSubtree(cloned, GHOST_HOLO_MAT);
+  cloned.position.set(offsetX, offsetY, offsetZ);
+  cloned.rotation.y = Math.PI;
+  cloned.scale.setScalar(scale);
+
+  const beacon = new THREE.Mesh(GHOST_BEACON_GEO, GHOST_BEACON_MAT);
+  beacon.position.set(0, finalHeight + 0.65, 0);
+
+  const group = new THREE.Group();
+  group.add(cloned, beacon);
+  return group;
 }
 
 export function buildGlbTrafficMesh(
@@ -518,6 +574,9 @@ export function buildGlbTrafficMesh(
   group.add(createContactShadow(finalWidth * 1.08, finalLength * 1.05));
   wrapper.add(cloned);
   group.add(wrapper);
+  if (kind === 'sedan' || kind === 'suv') {
+    attachTrafficTurnSignals(group, finalLength / 2 + 0.04, Math.max(0.55, finalWidth / 2 - 0.12));
+  }
   return group;
 }
 

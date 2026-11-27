@@ -10,6 +10,34 @@
   var CFG = window.__GAME_CFG__ || {};
   var acuity = localStorage.getItem('visualAcuity') || '0.2-0.4';
 
+  // 拦截游戏内部的原生全屏请求
+  // 背景：移植游戏运行在 iframe 中，一旦 iframe 进入浏览器原生全屏，
+  //       浏览器只渲染该 iframe，父页面（React 工具栏 / 返回按钮）会整体消失。
+  // 处理：把全屏请求转发给父页面，由父页面做整页全屏，工具栏始终可见。
+  (function blockNativeFullscreen() {
+    var names = [
+      'requestFullscreen', 'requestFullScreen',
+      'webkitRequestFullscreen', 'webkitRequestFullScreen',
+      'mozRequestFullScreen', 'msRequestFullscreen', 'msRequestFullScreen'
+    ];
+    function forward() {
+      try { window.parent.postMessage({ __gameBridge: true, type: 'fullscreen' }, '*'); } catch (e) {}
+      return Promise.resolve();
+    }
+    if (typeof Element === 'undefined') return;
+    names.forEach(function (name) {
+      try { Element.prototype[name] = forward; } catch (e) {}
+    });
+    // documentElement 上的实例方法也需要覆盖（旧版 API 挂在实例上）
+    try {
+      if (document.documentElement) {
+        names.forEach(function (name) {
+          try { document.documentElement[name] = forward; } catch (e) {}
+        });
+      }
+    } catch (e) {}
+  })();
+
   function getStripeSize(a, minD) {
     switch (a) {
       case '0.0-0.1': return Math.max(20, Math.floor(minD / 6));

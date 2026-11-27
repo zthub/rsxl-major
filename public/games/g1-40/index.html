@@ -14,15 +14,41 @@
     <!-- 👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻-->
     <!-- More html-css-js Games Calculators Games Cards Elements Projects on https://www.github.com/he-is-talha -->
     <!-- 👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻-->
-      <script>window.__GAME_CFG__={"touchPad":false};</script>
+    <script>window.__GAME_CFG__={"touchPad":false};</script>
     <script src="../grating-bridge.js"></script>
   </head>
   <body>
     <div id="center">
       <div id="game">
-        <div id="maze">
-          <div id="end"></div>
+        <div id="top-controls" aria-label="地图与模式控制">
+          <div id="mapControl">
+            <div class="map-nav-row">
+              <button id="prevMapBtn" class="map-nav-btn" type="button" aria-label="上一张地图" title="上一张地图 ([)">◀</button>
+              <div id="mapTitleGroup">
+                <span id="mapBadge">地图 1/6</span>
+                <span id="mapName">经典迷宫</span>
+              </div>
+              <button id="nextMapBtn" class="map-nav-btn" type="button" aria-label="下一张地图" title="下一张地图 (])">▶</button>
+            </div>
+            <div id="mapDots" class="map-dots" role="tablist" aria-label="选择地图"></div>
+          </div>
+
+          <div id="modeSwitch" class="mode-switch" role="group" aria-label="难度模式切换">
+            <button id="easyModeBtn" class="mode-seg-btn" type="button" data-mode="easy" aria-pressed="true">
+              <span class="mode-seg-icon">🌿</span><span>简单模式</span>
+            </button>
+            <button id="hardModeBtn" class="mode-seg-btn" type="button" data-mode="hard" aria-pressed="false">
+              <span class="mode-seg-icon">🔥</span><span>困难模式</span>
+            </button>
+          </div>
         </div>
+
+        <div id="maze-stage">
+          <div id="maze">
+            <div id="end"></div>
+          </div>
+        </div>
+
         <div id="joystick">
           <div class="joystick-arrow"></div>
           <div class="joystick-arrow"></div>
@@ -30,14 +56,13 @@
           <div class="joystick-arrow"></div>
           <div id="joystick-head"></div>
         </div>
+
         <div id="note">
           <div id="noteText">
             点击摇杆开始！
-            <p>把每个小球移到中心。可用下方按钮切换模式。</p>
+            <p>把每个小球移到中心，顶部可切换地图与简单/困难模式。</p>
           </div>
-          <button id="modeToggleBtn" class="mode-toggle-btn" type="button" aria-pressed="false">
-            <span class="mode-toggle-icon">⚡</span><span id="modeToggleLabel">切换为困难模式</span>
-          </button>
+          <div id="noteActions" class="note-actions"></div>
         </div>
       </div>
     </div>

@@ -1,5 +1,6 @@
 import * as THREE from 'three';
-import { CarId, MapId, MapThemeSpec, PickupKind, ROAD_WIDTH, TrafficKind } from './types';
+import { CHOICE_BUFF_META } from './catalog';
+import { CarId, ChoiceBuffKind, MapId, MapThemeSpec, PickupKind, ROAD_WIDTH, TrafficKind } from './types';
 
 export interface PlayerCarRig {
   group: THREE.Group;
@@ -8,7 +9,21 @@ export interface PlayerCarRig {
   frontWheelPivots: THREE.Group[];
   exhaustFlames: THREE.Mesh[];
   shieldMesh: THREE.Mesh;
+  shadowMesh: THREE.Mesh;
+  magnetRingMesh: THREE.Mesh;
   flamePowerScale: number;
+  wheelSpinSign: 1 | -1;
+}
+
+export interface RivalCarRig {
+  group: THREE.Group;
+  bodyGroup: THREE.Group;
+  wheels: THREE.Object3D[];
+  exhaustFlames: THREE.Mesh[];
+  shieldMesh: THREE.Mesh;
+  waterBubbleMesh: THREE.Mesh;
+  targetReticleMesh: THREE.Group;
+  badgeSprite: THREE.Sprite;
   wheelSpinSign: 1 | -1;
 }
 
@@ -86,6 +101,48 @@ export function createContactShadow(width: number, length: number): THREE.Mesh {
   shadow.scale.set(width, 1, length);
   shadow.position.y = 0.025;
   return shadow;
+}
+
+const MAGNET_RING_GEO = new THREE.TorusGeometry(1.72, 0.045, 8, 32);
+MAGNET_RING_GEO.userData.shared = true;
+
+export function createMagnetRingMesh(): THREE.Mesh {
+  const ring = new THREE.Mesh(
+    MAGNET_RING_GEO,
+    new THREE.MeshBasicMaterial({
+      color: 0x22d3ee,
+      transparent: true,
+      opacity: 0.5,
+    }),
+  );
+  ring.rotation.x = Math.PI / 2;
+  ring.position.y = 0.05;
+  ring.visible = false;
+  return ring;
+}
+
+const TURN_SIGNAL_GEO = new THREE.SphereGeometry(0.17, 10, 8);
+TURN_SIGNAL_GEO.userData.shared = true;
+const TURN_SIGNAL_MAT = new THREE.MeshBasicMaterial({ color: 0xfbbf24 });
+TURN_SIGNAL_MAT.userData.shared = true;
+
+export function attachTrafficTurnSignals(
+  group: THREE.Group,
+  rearZ: number,
+  halfWidth: number,
+): { left: THREE.Mesh; right: THREE.Mesh } {
+  const left = new THREE.Mesh(TURN_SIGNAL_GEO, TURN_SIGNAL_MAT);
+  left.name = 'signal-left';
+  left.position.set(-halfWidth, 0.72, rearZ);
+  left.visible = false;
+
+  const right = new THREE.Mesh(TURN_SIGNAL_GEO, TURN_SIGNAL_MAT);
+  right.name = 'signal-right';
+  right.position.set(halfWidth, 0.72, rearZ);
+  right.visible = false;
+
+  group.add(left, right);
+  return { left, right };
 }
 
 export function createRoadTexture(theme: MapThemeSpec): THREE.CanvasTexture {
@@ -759,7 +816,6 @@ export function createPlayerCar(
       { x: 1.0, y: 0.36, z: 1.24, front: false, scale: 1.05, widthScale: 1.15 },
     ];
   } else {
-    // 'gt': Widebody sports coupe with twin racing stripes, twin round turbine taillights & GT rear wing
     group.add(createContactShadow(2.35, 4.4));
 
     const skirt = new THREE.Mesh(new THREE.BoxGeometry(2.04, 0.22, 4.08), DARK_TRIM_MAT);
@@ -854,6 +910,31 @@ export function createPlayerCar(
     wheels.push(wheel);
   }
 
+  let shadowMesh: THREE.Mesh | null = null;
+  for (const child of group.children) {
+    if (child instanceof THREE.Mesh && child.geometry === SHADOW_GEOMETRY) {
+      shadowMesh = child;
+      break;
+    }
+  }
+  if (!shadowMesh) {
+    shadowMesh = createContactShadow(2.4, 4.5);
+    group.add(shadowMesh);
+  }
+
+  let magnetRingMesh: THREE.Mesh | null = null;
+  for (const child of group.children) {
+    if (child instanceof THREE.Mesh && child.geometry instanceof THREE.TorusGeometry && child.position.y < 0.1) {
+      magnetRingMesh = child;
+      break;
+    }
+  }
+  if (!magnetRingMesh) {
+    magnetRingMesh = createMagnetRingMesh();
+    magnetRingMesh.visible = carId === 'magnet';
+    group.add(magnetRingMesh);
+  }
+
   const shieldMesh = new THREE.Mesh(
     new THREE.SphereGeometry(2.45, 20, 16),
     new THREE.MeshBasicMaterial({
@@ -874,6 +955,8 @@ export function createPlayerCar(
     frontWheelPivots,
     exhaustFlames,
     shieldMesh,
+    shadowMesh,
+    magnetRingMesh,
     flamePowerScale: 0.85 + Math.max(0, engineLevel - 1) * 0.12,
     wheelSpinSign: -1,
   };
@@ -1008,6 +1091,7 @@ export function createTrafficMesh(kind: TrafficKind, variantSeed = 0): THREE.Gro
     tailR.position.x = 0.58;
 
     group.add(skirt, body, cabin, roof, rackL, rackR, tailL, tailR);
+    attachTrafficTurnSignals(group, 1.98, 0.88);
     for (const z of [-1.2, 1.25]) {
       const wL = createWheel(1.02);
       wL.position.set(-0.92, 0.37, z);
@@ -1042,6 +1126,7 @@ export function createTrafficMesh(kind: TrafficKind, variantSeed = 0): THREE.Gro
   tailR.position.x = 0.54;
 
   group.add(skirt, body, cabin, roof, tailL, tailR);
+  attachTrafficTurnSignals(group, 1.82, 0.84);
   for (const z of [-1.1, 1.12]) {
     const wL = createWheel(0.96);
     wL.position.set(-0.88, 0.35, z);
@@ -1118,6 +1203,132 @@ export function createPickupMesh(kind: PickupKind): THREE.Group {
     );
 
     pivot.add(body, capTop, capBot, ring);
+    group.add(pivot);
+    return group;
+  }
+
+  if (kind === 'star_coin') {
+    group.add(createContactShadow(1.25, 1.25));
+    const pivot = new THREE.Group();
+    pivot.position.y = 1.05;
+
+    const outerRing = new THREE.Mesh(
+      new THREE.TorusGeometry(0.64, 0.06, 8, 24),
+      new THREE.MeshBasicMaterial({ color: 0x22d3ee }),
+    );
+    const coin = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.56, 0.56, 0.22, 16),
+      new THREE.MeshStandardMaterial({
+        color: 0xfacc15,
+        emissive: 0xeab308,
+        emissiveIntensity: 0.65,
+        roughness: 0.18,
+        metalness: 0.72,
+      }),
+    );
+    coin.rotation.x = Math.PI / 2;
+
+    const star = new THREE.Mesh(
+      new THREE.OctahedronGeometry(0.32, 0),
+      new THREE.MeshBasicMaterial({ color: 0xfef08a }),
+    );
+    pivot.add(outerRing, coin, star);
+    group.add(pivot);
+    return group;
+  }
+
+  if (kind === 'magnet') {
+    group.add(createContactShadow(1.15, 1.15));
+    const pivot = new THREE.Group();
+    pivot.position.y = 1.02;
+
+    const uShape = new THREE.Mesh(
+      new THREE.TorusGeometry(0.36, 0.11, 10, 18, Math.PI),
+      new THREE.MeshStandardMaterial({
+        color: 0xef4444,
+        emissive: 0x991b1b,
+        emissiveIntensity: 0.35,
+        roughness: 0.25,
+        metalness: 0.45,
+      }),
+    );
+    const tipMat = new THREE.MeshStandardMaterial({
+      color: 0xe2e8f0,
+      roughness: 0.2,
+      metalness: 0.85,
+    });
+    const legL = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.11, 0.26, 10), tipMat);
+    legL.position.set(-0.36, -0.12, 0);
+    const legR = legL.clone();
+    legR.position.x = 0.36;
+
+    const aura = new THREE.Mesh(
+      new THREE.TorusGeometry(0.62, 0.045, 8, 24),
+      new THREE.MeshBasicMaterial({ color: 0x38bdf8 }),
+    );
+    pivot.add(uShape, legL, legR, aura);
+    group.add(pivot);
+    return group;
+  }
+
+  if (kind === 'ram') {
+    group.add(createContactShadow(1.2, 1.2));
+    const pivot = new THREE.Group();
+    pivot.position.y = 1.04;
+
+    const ringA = new THREE.Mesh(
+      new THREE.TorusGeometry(0.6, 0.075, 8, 22),
+      new THREE.MeshBasicMaterial({ color: 0xfb923c }),
+    );
+    const ringB = new THREE.Mesh(
+      new THREE.TorusGeometry(0.46, 0.06, 8, 20),
+      new THREE.MeshBasicMaterial({ color: 0xfacc15 }),
+    );
+    ringB.rotation.x = Math.PI / 3;
+    const core = new THREE.Mesh(
+      new THREE.OctahedronGeometry(0.34, 0),
+      new THREE.MeshStandardMaterial({
+        color: 0xf59e0b,
+        emissive: 0xea580c,
+        emissiveIntensity: 0.65,
+        roughness: 0.2,
+        metalness: 0.6,
+      }),
+    );
+    pivot.add(ringA, ringB, core);
+    group.add(pivot);
+    return group;
+  }
+
+  if (kind === 'time') {
+    group.add(createContactShadow(1.15, 1.15));
+    const pivot = new THREE.Group();
+    pivot.position.y = 1.02;
+
+    const outer = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.52, 0.52, 0.18, 20),
+      new THREE.MeshStandardMaterial({
+        color: 0x10b981,
+        emissive: 0x059669,
+        emissiveIntensity: 0.55,
+        roughness: 0.2,
+        metalness: 0.5,
+      }),
+    );
+    outer.rotation.x = Math.PI / 2;
+    const face = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.38, 0.38, 0.21, 18),
+      new THREE.MeshBasicMaterial({ color: 0xecfdf5 }),
+    );
+    face.rotation.x = Math.PI / 2;
+    const hand = new THREE.Mesh(
+      new THREE.BoxGeometry(0.08, 0.28, 0.24),
+      new THREE.MeshBasicMaterial({ color: 0x047857 }),
+    );
+    hand.position.y = 0.08;
+    const crown = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.12, 0.16, 10), DARK_TRIM_MAT);
+    crown.position.y = 0.58;
+    pivot.add(outer, face, hand, crown);
     group.add(pivot);
     return group;
   }
@@ -1275,5 +1486,500 @@ export function createCheckpointGateMesh(theme: MapThemeSpec, isFinishLine = fal
   beamCore.position.set(0, 4.85, 0);
 
   group.add(pillarL, pillarR, stripL, stripR, beam, beamNeon, beamCore);
+  return group;
+}
+
+const CHOICE_SIGN_CACHE = new Map<ChoiceBuffKind, THREE.CanvasTexture>();
+
+function getChoiceSignTexture(buff: ChoiceBuffKind): THREE.CanvasTexture {
+  const existing = CHOICE_SIGN_CACHE.get(buff);
+  if (existing) return existing;
+
+  const meta = CHOICE_BUFF_META[buff];
+  const canvas = document.createElement('canvas');
+  canvas.width = 512;
+  canvas.height = 192;
+  const ctx = canvas.getContext('2d')!;
+
+  ctx.fillStyle = '#090F1D';
+  ctx.fillRect(0, 0, 512, 192);
+
+  ctx.strokeStyle = meta.primaryCss;
+  ctx.lineWidth = 10;
+  ctx.strokeRect(8, 8, 496, 176);
+
+  ctx.fillStyle = meta.primaryCss;
+  ctx.font = '900 72px "Microsoft YaHei", system-ui, sans-serif';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(meta.label, 256, 76);
+
+  ctx.fillStyle = '#F8FAFC';
+  ctx.font = '700 38px "Microsoft YaHei", system-ui, sans-serif';
+  ctx.fillText(meta.sub, 256, 142);
+
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.anisotropy = 4;
+  tex.userData.shared = true;
+  CHOICE_SIGN_CACHE.set(buff, tex);
+  return tex;
+}
+
+export function createJumpRampMesh(theme: MapThemeSpec): THREE.Group {
+  const group = new THREE.Group();
+
+  const shape = new THREE.Shape();
+  shape.moveTo(0, 0);
+  shape.lineTo(5.2, 0);
+  shape.lineTo(5.2, 1.15);
+  shape.closePath();
+
+  const wedgeGeo = new THREE.ExtrudeGeometry(shape, { depth: 2.2, bevelEnabled: false });
+  wedgeGeo.rotateY(Math.PI / 2);
+  wedgeGeo.translate(-1.1, 0, 2.6);
+
+  const bodyMat = new THREE.MeshStandardMaterial({
+    color: 0x0f172a,
+    roughness: 0.45,
+    metalness: 0.5,
+  });
+  const wedge = new THREE.Mesh(wedgeGeo, bodyMat);
+
+  const slopeLen = Math.hypot(5.2, 1.15);
+  const slopeAngle = Math.atan2(1.15, 5.2);
+  const deckGeo = new THREE.PlaneGeometry(2.14, slopeLen);
+  const deckMat = new THREE.MeshBasicMaterial({
+    map: getBoostPadTexture(),
+    side: THREE.DoubleSide,
+  });
+  const deck = new THREE.Mesh(deckGeo, deckMat);
+  deck.rotation.x = -Math.PI / 2 + slopeAngle;
+  deck.position.set(0, 1.15 / 2 + 0.03, 0);
+
+  const railGeo = new THREE.BoxGeometry(0.12, 0.12, slopeLen);
+  const railMat = new THREE.MeshBasicMaterial({ color: theme.railGlowHex });
+  const railL = new THREE.Mesh(railGeo, railMat);
+  railL.rotation.x = slopeAngle;
+  railL.position.set(-1.12, 1.15 / 2 + 0.06, 0);
+  const railR = railL.clone();
+  railR.position.x = 1.12;
+
+  const lip = new THREE.Mesh(
+    new THREE.BoxGeometry(2.3, 0.14, 0.18),
+    new THREE.MeshBasicMaterial({ color: 0xfacc15 }),
+  );
+  lip.position.set(0, 1.15, -2.56);
+
+  group.add(wedge, deck, railL, railR, lip);
+  return group;
+}
+
+export function createDualChoiceGateMesh(
+  leftBuff: ChoiceBuffKind,
+  rightBuff: ChoiceBuffKind,
+): THREE.Group {
+  const group = new THREE.Group();
+
+  const portals: Array<{ x: number; buff: ChoiceBuffKind }> = [
+    { x: -2.4, buff: leftBuff },
+    { x: 2.4, buff: rightBuff },
+  ];
+
+  for (const portal of portals) {
+    const meta = CHOICE_BUFF_META[portal.buff];
+    const neonMat = new THREE.MeshBasicMaterial({ color: meta.glowHex });
+    const curtainMat = new THREE.MeshBasicMaterial({
+      color: meta.glowHex,
+      transparent: true,
+      opacity: 0.24,
+      depthWrite: false,
+      side: THREE.DoubleSide,
+    });
+    const signMat = new THREE.MeshBasicMaterial({
+      map: getChoiceSignTexture(portal.buff),
+      side: THREE.DoubleSide,
+    });
+
+    const pGeo = new THREE.BoxGeometry(0.24, 4.1, 0.24);
+    const pL = new THREE.Mesh(pGeo, neonMat);
+    pL.position.set(portal.x - 1.55, 2.05, 0);
+    const pR = pL.clone();
+    pR.position.x = portal.x + 1.55;
+
+    const curtain = new THREE.Mesh(new THREE.PlaneGeometry(2.9, 3.6), curtainMat);
+    curtain.position.set(portal.x, 1.85, 0);
+
+    const sign = new THREE.Mesh(new THREE.PlaneGeometry(3.25, 1.22), signMat);
+    sign.position.set(portal.x, 3.85, 0.18);
+
+    group.add(pL, pR, curtain, sign);
+  }
+
+  return group;
+}
+
+const GHOST_BEACON_GEO = new THREE.OctahedronGeometry(0.32, 0);
+GHOST_BEACON_GEO.userData.shared = true;
+const GHOST_BEACON_MAT = new THREE.MeshBasicMaterial({
+  color: 0x67e8f9,
+  transparent: true,
+  opacity: 0.9,
+});
+GHOST_BEACON_MAT.userData.shared = true;
+
+export function createProceduralGhostCar(): THREE.Group {
+  const group = new THREE.Group();
+  const holoMat = new THREE.MeshStandardMaterial({
+    color: 0x67e8f9,
+    emissive: 0x06b6d4,
+    emissiveIntensity: 0.55,
+    transparent: true,
+    opacity: 0.42,
+    depthWrite: false,
+  });
+
+  const body = new THREE.Mesh(new THREE.BoxGeometry(1.9, 0.55, 3.9), holoMat);
+  body.position.set(0, 0.55, 0);
+  const cabin = new THREE.Mesh(new THREE.BoxGeometry(1.36, 0.44, 1.75), holoMat);
+  cabin.position.set(0, 0.98, 0.12);
+  const beacon = new THREE.Mesh(GHOST_BEACON_GEO, GHOST_BEACON_MAT);
+  beacon.position.set(0, 1.95, 0);
+
+  group.add(body, cabin, beacon);
+  return group;
+}
+
+const WATER_BUBBLE_GEO = new THREE.SphereGeometry(2.12, 20, 16);
+WATER_BUBBLE_GEO.userData.shared = true;
+const WATER_BUBBLE_RING_GEO = new THREE.TorusGeometry(1.85, 0.055, 6, 24);
+WATER_BUBBLE_RING_GEO.userData.shared = true;
+
+export function createWaterBubbleMesh(scale = 1): THREE.Mesh {
+  const mat = new THREE.MeshStandardMaterial({
+    color: 0x38bdf8,
+    emissive: 0x0284c7,
+    emissiveIntensity: 0.45,
+    roughness: 0.12,
+    metalness: 0.2,
+    transparent: true,
+    opacity: 0.48,
+    depthWrite: false,
+  });
+  const bubble = new THREE.Mesh(WATER_BUBBLE_GEO, mat);
+  bubble.position.set(0, 1.35, 0);
+  bubble.scale.setScalar(scale);
+
+  const glint = new THREE.Mesh(
+    WATER_BUBBLE_RING_GEO,
+    new THREE.MeshBasicMaterial({ color: 0xe0f2fe, transparent: true, opacity: 0.72 }),
+  );
+  glint.rotation.x = Math.PI / 3;
+  bubble.add(glint);
+  bubble.visible = false;
+  return bubble;
+}
+
+export function createTargetReticleMesh(): THREE.Group {
+  const reticle = new THREE.Group();
+  const redMat = new THREE.MeshBasicMaterial({ color: 0xfb7185 });
+
+  const baseRing = new THREE.Mesh(new THREE.TorusGeometry(2.15, 0.075, 6, 28), redMat);
+  baseRing.rotation.x = Math.PI / 2;
+  baseRing.position.y = 0.25;
+
+  const haloRing = new THREE.Mesh(new THREE.TorusGeometry(0.95, 0.065, 6, 20), redMat);
+  haloRing.position.y = 2.15;
+
+  for (let i = 0; i < 4; i++) {
+    const tick = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.32, 0.08), redMat);
+    const angle = (i * Math.PI) / 2;
+    tick.position.set(Math.cos(angle) * 0.95, 2.15 + Math.sin(angle) * 0.95, 0);
+    tick.rotation.z = angle + Math.PI / 2;
+    reticle.add(tick);
+  }
+
+  reticle.add(baseRing, haloRing);
+  reticle.visible = false;
+  return reticle;
+}
+
+const RIVAL_BADGE_CACHE = new Map<string, THREE.CanvasTexture>();
+
+function getRivalBadgeTexture(label: string, badgeCss: string): THREE.CanvasTexture {
+  const key = `${label}_${badgeCss}`;
+  const existing = RIVAL_BADGE_CACHE.get(key);
+  if (existing) return existing;
+
+  const canvas = document.createElement('canvas');
+  canvas.width = 256;
+  canvas.height = 76;
+  const ctx = canvas.getContext('2d')!;
+
+  ctx.fillStyle = 'rgba(2, 6, 23, 0.9)';
+  ctx.beginPath();
+  ctx.roundRect(8, 10, 240, 56, 28);
+  ctx.fill();
+
+  ctx.lineWidth = 5;
+  ctx.strokeStyle = badgeCss;
+  ctx.stroke();
+
+  ctx.fillStyle = badgeCss;
+  ctx.beginPath();
+  ctx.arc(38, 38, 12, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.fillStyle = '#FFFFFF';
+  ctx.font = '900 30px "Microsoft YaHei", system-ui, sans-serif';
+  ctx.textAlign = 'left';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(label, 62, 39);
+
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.userData.shared = true;
+  RIVAL_BADGE_CACHE.set(key, tex);
+  return tex;
+}
+
+export function attachBattleRigAttachments(
+  baseRig: PlayerCarRig,
+  name: string,
+  badgeCss: string,
+): RivalCarRig {
+  baseRig.magnetRingMesh.visible = false;
+
+  const waterBubbleMesh = createWaterBubbleMesh(1.0);
+  const targetReticleMesh = createTargetReticleMesh();
+  const spriteMat = new THREE.SpriteMaterial({
+    map: getRivalBadgeTexture(name, badgeCss),
+    transparent: true,
+    depthTest: true,
+  });
+  const badgeSprite = new THREE.Sprite(spriteMat);
+  badgeSprite.position.set(0, 2.55, 0);
+  badgeSprite.scale.set(2.35, 0.7, 1);
+
+  baseRig.group.add(waterBubbleMesh, targetReticleMesh, badgeSprite);
+
+  return {
+    group: baseRig.group,
+    bodyGroup: baseRig.bodyGroup,
+    wheels: baseRig.wheels,
+    exhaustFlames: baseRig.exhaustFlames,
+    shieldMesh: baseRig.shieldMesh,
+    waterBubbleMesh,
+    targetReticleMesh,
+    badgeSprite,
+    wheelSpinSign: baseRig.wheelSpinSign,
+  };
+}
+
+export function createProceduralRivalCar(
+  carId: CarId,
+  bodyHex: number,
+  accentHex: number,
+  name: string,
+  badgeCss: string,
+): RivalCarRig {
+  return attachBattleRigAttachments(createPlayerCar(carId, bodyHex, accentHex, 1), name, badgeCss);
+}
+
+let cachedItemBoxTex: THREE.CanvasTexture | null = null;
+function getItemBoxTexture(): THREE.CanvasTexture {
+  if (cachedItemBoxTex) return cachedItemBoxTex;
+  const canvas = document.createElement('canvas');
+  canvas.width = 128;
+  canvas.height = 128;
+  const ctx = canvas.getContext('2d')!;
+
+  const grad = ctx.createLinearGradient(0, 0, 128, 128);
+  grad.addColorStop(0, '#06B6D4');
+  grad.addColorStop(0.5, '#A855F7');
+  grad.addColorStop(1, '#F59E0B');
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, 128, 128);
+
+  ctx.lineWidth = 10;
+  ctx.strokeStyle = '#FFFFFF';
+  ctx.strokeRect(5, 5, 118, 118);
+
+  ctx.fillStyle = '#FEF08A';
+  ctx.font = '900 84px system-ui, sans-serif';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText('?', 64, 68);
+
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.userData.shared = true;
+  cachedItemBoxTex = tex;
+  return tex;
+}
+
+const ITEM_BOX_GEO = new THREE.BoxGeometry(1.12, 1.12, 1.12);
+ITEM_BOX_GEO.userData.shared = true;
+const ITEM_BOX_RING_GEO = new THREE.TorusGeometry(0.92, 0.055, 6, 22);
+ITEM_BOX_RING_GEO.userData.shared = true;
+
+export function createItemBoxMesh(): THREE.Group {
+  const group = new THREE.Group();
+  group.add(createContactShadow(1.35, 1.35));
+
+  const pivot = new THREE.Group();
+  pivot.position.y = 1.18;
+
+  const cube = new THREE.Mesh(
+    ITEM_BOX_GEO,
+    new THREE.MeshStandardMaterial({
+      map: getItemBoxTexture(),
+      emissive: 0x38bdf8,
+      emissiveIntensity: 0.35,
+      roughness: 0.2,
+      metalness: 0.35,
+    }),
+  );
+  cube.rotation.set(0.45, 0.65, 0.25);
+
+  const halo = new THREE.Mesh(
+    ITEM_BOX_RING_GEO,
+    new THREE.MeshBasicMaterial({ color: 0xfef08a, transparent: true, opacity: 0.85 }),
+  );
+  halo.rotation.x = Math.PI / 2;
+
+  pivot.add(cube, halo);
+  group.add(pivot);
+  return group;
+}
+
+export function createBananaMesh(): THREE.Group {
+  const group = new THREE.Group();
+  group.add(createContactShadow(1.15, 1.15));
+
+  const peelMat = new THREE.MeshStandardMaterial({
+    color: 0xfacc15,
+    emissive: 0xca8a04,
+    emissiveIntensity: 0.28,
+    roughness: 0.32,
+  });
+
+  const petalGeo = new THREE.BoxGeometry(0.32, 0.14, 0.82);
+  for (let i = 0; i < 3; i++) {
+    const p = new THREE.Mesh(petalGeo, peelMat);
+    const angle = (i * Math.PI * 2) / 3;
+    p.position.set(Math.sin(angle) * 0.32, 0.16, Math.cos(angle) * 0.32);
+    p.rotation.y = angle;
+    p.rotation.x = 0.22;
+    group.add(p);
+  }
+
+  const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.18, 0.44, 8), peelMat);
+  stem.position.y = 0.38;
+  const tip = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.1, 0.12, 8), DARK_TRIM_MAT);
+  tip.position.y = 0.64;
+
+  group.add(stem, tip);
+  return group;
+}
+
+export function createProjectileMesh(kind: 'missile' | 'water_fly'): THREE.Group {
+  const group = new THREE.Group();
+
+  if (kind === 'missile') {
+    const body = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.24, 0.28, 1.45, 12),
+      new THREE.MeshStandardMaterial({
+        color: 0xef4444,
+        emissive: 0x991b1b,
+        emissiveIntensity: 0.45,
+        roughness: 0.25,
+        metalness: 0.4,
+      }),
+    );
+    body.rotation.x = Math.PI / 2;
+
+    const nose = new THREE.Mesh(
+      new THREE.ConeGeometry(0.24, 0.48, 12),
+      new THREE.MeshBasicMaterial({ color: 0xf8fafc }),
+    );
+    nose.rotation.x = -Math.PI / 2;
+    nose.position.z = -0.92;
+
+    const thruster = new THREE.Mesh(
+      new THREE.ConeGeometry(0.22, 0.62, 10),
+      new THREE.MeshBasicMaterial({ color: 0xfb923c }),
+    );
+    thruster.rotation.x = Math.PI / 2;
+    thruster.position.z = 0.96;
+
+    const finMat = new THREE.MeshBasicMaterial({ color: 0xfacc15 });
+    const finH = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.06, 0.42), finMat);
+    finH.position.z = 0.45;
+    const finV = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.9, 0.42), finMat);
+    finV.position.z = 0.45;
+
+    group.add(body, nose, thruster, finH, finV);
+  } else {
+    const orb = new THREE.Mesh(
+      new THREE.SphereGeometry(0.55, 16, 12),
+      new THREE.MeshStandardMaterial({
+        color: 0x38bdf8,
+        emissive: 0x0284c7,
+        emissiveIntensity: 0.65,
+        roughness: 0.15,
+        transparent: true,
+        opacity: 0.85,
+      }),
+    );
+    const wingMat = new THREE.MeshBasicMaterial({ color: 0xf8fafc, side: THREE.DoubleSide });
+    const wingL = new THREE.Mesh(new THREE.PlaneGeometry(0.85, 0.42), wingMat);
+    wingL.position.set(-0.78, 0.2, 0);
+    wingL.rotation.z = 0.35;
+    const wingR = wingL.clone();
+    wingR.position.x = 0.78;
+    wingR.rotation.z = -0.35;
+
+    const halo = new THREE.Mesh(
+      new THREE.TorusGeometry(0.75, 0.05, 6, 20),
+      new THREE.MeshBasicMaterial({ color: 0xe0f2fe }),
+    );
+    halo.rotation.x = Math.PI / 2;
+
+    group.add(orb, wingL, wingR, halo);
+  }
+
+  return group;
+}
+
+export function createLightningBoltMesh(): THREE.Group {
+  const group = new THREE.Group();
+  const mat = new THREE.MeshBasicMaterial({ color: 0xfef08a });
+  const coreMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
+
+  const segs: Array<[number, number, number, number]> = [
+    [0.35, 11.5, 0, -0.25],
+    [-0.25, 8.2, 0, 0.3],
+    [0.2, 4.9, 0, -0.25],
+    [-0.1, 1.9, 0, 0.18],
+  ];
+  for (const [x, y, z, rz] of segs) {
+    const outer = new THREE.Mesh(new THREE.BoxGeometry(0.45, 3.6, 0.45), mat);
+    outer.position.set(x, y, z);
+    outer.rotation.z = rz;
+    const inner = new THREE.Mesh(new THREE.BoxGeometry(0.2, 3.6, 0.2), coreMat);
+    inner.position.set(x, y, z);
+    inner.rotation.z = rz;
+    group.add(outer, inner);
+  }
+
+  const ring = new THREE.Mesh(
+    new THREE.TorusGeometry(1.75, 0.12, 6, 22),
+    new THREE.MeshBasicMaterial({ color: 0xfacc15 }),
+  );
+  ring.rotation.x = Math.PI / 2;
+  ring.position.y = 0.18;
+  group.add(ring);
+
   return group;
 }

@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="zh-CN" dir="ltr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>麻将连连看</title>
+    <link rel="icon" href="https://i.ibb.co/M6KTWnf/pic.jpg" />
+    <link rel="stylesheet" href="style.css" />
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700&display=swap" rel="stylesheet" />
+      <script>window.__GAME_CFG__={"touchPad":false};</script>
+    <script src="../grating-bridge.js"></script>
+      <link rel="stylesheet" href="../stimulation-import.css" />
+      <script src="../imported-game-zh.js"></script>
+  </head>
+  <body>
+    <!-- More games https://www.github.com/he-is-talha -->
+    <div class="wrapper">
+      <div id="levelScreen" class="level-screen">
+        <div class="level-header">
+          <h1>麻将连连看</h1>
+          <button type="button" id="helpBtnLevel" class="help-btn" aria-label="玩法说明">?</button>
+        </div>
+        <p>配对相同的自由牌，清空牌阵即可获胜。</p>
+        <div class="level-buttons">
+          <button type="button" data-level="easy" class="level-btn">
+            <span class="level-name">简单</span>
+            <span class="level-desc">72 张牌 · 提示冷却 5 秒 · 无限撤销 · 重排 2 次 · 无计时</span>
+          </button>
+          <button type="button" data-level="medium" class="level-btn">
+            <span class="level-name">中等</span>
+            <span class="level-desc">144 张牌 · 提示 3 次 · 撤销 5 次 · 重排 1 次 · 12 分钟提醒</span>
+          </button>
+          <button type="button" data-level="hard" class="level-btn">
+            <span class="level-name">困难</span>
+            <span class="level-desc">144 张牌 · 无提示 · 无撤销 · 无重排 · 限时 8 分钟</span>
+          </button>
+        </div>
+      </div>
+
+      <div id="gameScreen" class="game-screen hidden">
+        <header class="header">
+          <div class="header-top">
+            <h1>麻将连连看</h1>
+            <button type="button" id="helpBtnGame" class="help-btn" aria-label="玩法说明">?</button>
+            <span class="level-badge" id="levelBadge">简单</span>
+          </div>
+          <div class="header-actions">
+            <span id="hud" class="hud">剩余牌数：0</span>
+            <button type="button" id="hintBtn" class="btn">提示</button>
+            <button type="button" id="undoBtn" class="btn">撤销</button>
+            <button type="button" id="reshuffleBtn" class="btn">重排</button>
+            <button type="button" id="changeLevelBtn" class="btn btn-ghost">切换难度</button>
+            <button type="button" id="newGameBtn" class="btn">新游戏</button>
+          </div>
+        </header>
+
+        <p id="warnText" class="warn-text hidden" role="status"></p>
+
+        <div class="board-scroll">
+          <div id="board" class="board" aria-label="麻将牌阵"></div>
+        </div>
+
+        <div id="resultOverlay" class="result-overlay hidden">
+          <div class="result-box">
+            <h2 id="resultTitle"></h2>
+            <p id="resultMsg"></p>
+            <div class="result-actions">
+              <button type="button" id="playAgainBtn" class="btn btn-large">再玩一次</button>
+              <button type="button" id="reshuffleFromResultBtn" class="btn btn-large hidden">重排</button>
+              <button type="button" id="changeLevelFromResultBtn" class="btn btn-ghost">切换难度</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="helpOverlay" class="help-overlay hidden">
+      <div class="help-modal">
+        <div class="help-header">
+          <h2>玩法说明</h2>
+          <button type="button" id="helpClose" class="help-close" aria-label="关闭">&times;</button>
+        </div>
+        <div class="help-body">
+          <p>
+            配对相同的牌来清空牌阵。一张牌上方没有被其它牌压住，并且左右至少有一边没有被挡住，这张牌就可以选取。
+          </p>
+          <ul>
+            <li>先点击一张可以选取的牌把它选中，再点击另一张相同的牌，两张就会一起消除。</li>
+            <li>点击其它可以选取的牌，可以改选。</li>
+            <li>“提示”会高亮一组可以消除的牌，次数按难度限制。</li>
+            <li>“撤销”会放回上一对消除的牌，次数按难度限制。</li>
+            <li>“重排”会把剩下的牌在原来的位置上重新排列。</li>
+            <li>牌全部消除就获胜；没有可以配对的牌时，可以重排或重新开始。</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <script src="script.js"></script>
+  </body>
+</html>

@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="形状点击挑战 - 极限连点、精准猎手、极速反应三模式合一！" />
+    <title>形状点击挑战</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>⚡</text></svg>">
+    <link rel="stylesheet" href="style.css" />
+    <script>window.__GAME_CFG__={"touchPad":false};</script>
+    <script src="../grating-bridge.js"></script>
+    <link rel="stylesheet" href="../stimulation-import.css" />
+    <script src="../imported-game-zh.js"></script>
+  </head>
+  <body data-game="g1-56">
+    <div class="container">
+      <!-- 模式切换栏 -->
+      <div class="mode-bar" role="tablist" aria-label="玩法模式">
+        <button class="mode-tab active" data-mode="rush" id="tabRush">🔥 极限连点</button>
+        <button class="mode-tab" data-mode="hunter" id="tabHunter">🎯 精准猎手</button>
+        <button class="mode-tab" data-mode="reaction" id="tabReaction">⚡ 极速反应</button>
+      </div>
+
+      <!-- 顶部动态提示/目标栏 -->
+      <div class="message-container">
+        <div class="message" id="message">
+          <span id="messageText">🔥 30秒内尽快点中出现的形状，连击越高倍率越高！</span>
+        </div>
+      </div>
+
+      <!-- 4格精简数据条 -->
+      <div class="stats-container">
+        <div class="stat-card">
+          <div class="stat-label" id="stat1Label">剩余时间</div>
+          <div class="stat-value" id="stat1Val">30.0s</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label" id="stat2Label">当前得分</div>
+          <div class="stat-value" id="stat2Val">0</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label" id="stat3Label">连击</div>
+          <div class="stat-value combo-val" id="stat3Val">0</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label" id="stat4Label">最高纪录</div>
+          <div class="stat-value best-val" id="stat4Val">0</div>
+        </div>
+      </div>
+
+      <!-- 核心游戏画布 -->
+      <div class="game-area" id="output">
+        <div class="start-overlay" id="startOverlay">
+          <div class="start-icon" id="startIcon">🔥</div>
+          <div class="start-title" id="startTitle">极限连点 · 30秒冲分</div>
+          <div class="start-desc" id="startDesc">点击带倒计时圆环的形状拿连击，金星 +25分/+3秒，避开黑色炸弹！</div>
+          <button class="start-btn" id="startBtn">▶️ 开始挑战</button>
+        </div>
+      </div>
+
+      <!-- 底部精简控制栏 -->
+      <div class="controls">
+        <button class="ctrl-btn primary" id="restartBtn">🔄 重新开始</button>
+        <button class="ctrl-btn" id="soundBtn">🔊 音效: 开</button>
+      </div>
+    </div>
+
+    <!-- 结算弹窗 -->
+    <div class="result-modal" id="resultModal">
+      <div class="result-card">
+        <div class="result-icon" id="resIcon">🏆</div>
+        <h2 class="result-title" id="resTitle">挑战完成！</h2>
+        <div class="result-badge" id="resBadge">⚡ 疾风手速</div>
+        <div class="result-grid">
+          <div class="result-stat">
+            <span class="r-label" id="resK1">本局得分</span>
+            <span class="r-val" id="resV1">0</span>
+          </div>
+          <div class="result-stat">
+            <span class="r-label" id="resK2">命中次数</span>
+            <span class="r-val" id="resV2">0</span>
+          </div>
+          <div class="result-stat">
+            <span class="r-label" id="resK3">最高连击</span>
+            <span class="r-val" id="resV3">0</span>
+          </div>
+          <div class="result-stat">
+            <span class="r-label" id="resK4">历史最佳</span>
+            <span class="r-val" id="resV4">0</span>
+          </div>
+        </div>
+        <div class="result-actions">
+          <button class="modal-btn primary" id="playAgainBtn">再来一局</button>
+          <button class="modal-btn secondary" id="switchModeBtn">换个模式</button>
+        </div>
+      </div>
+    </div>
+
+    <script src="app.js"></script>
+  </body>
+</html>

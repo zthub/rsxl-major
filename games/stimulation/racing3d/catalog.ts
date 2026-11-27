@@ -1,8 +1,15 @@
 import {
+  AchievementSpec,
+  AiRivalProfile,
+  BattleDifficulty,
+  BattleDifficultySpec,
+  BattleItemKind,
+  BattleItemSpec,
   CarId,
   CarPerformance,
   CarSpec,
   CarUpgradeLevels,
+  ChoiceBuffKind,
   MapId,
   MapThemeSpec,
   PaintId,
@@ -179,6 +186,7 @@ export const MAP_CATALOG: MapThemeSpec[] = [
     trafficDensity: 1.0,
     driftGrip: 1.0,
     boostPadFreqMult: 1.0,
+    laneChangeChance: 0.16,
   },
   {
     id: 'arctic_ice',
@@ -206,6 +214,7 @@ export const MAP_CATALOG: MapThemeSpec[] = [
     trafficDensity: 1.1,
     driftGrip: 0.78,
     boostPadFreqMult: 1.35,
+    laneChangeChance: 0.3,
   },
   {
     id: 'magma_bridge',
@@ -233,6 +242,7 @@ export const MAP_CATALOG: MapThemeSpec[] = [
     trafficDensity: 1.25,
     driftGrip: 1.0,
     boostPadFreqMult: 1.1,
+    laneChangeChance: 0.44,
   },
   {
     id: 'rainbow_sky',
@@ -260,8 +270,165 @@ export const MAP_CATALOG: MapThemeSpec[] = [
     trafficDensity: 1.35,
     driftGrip: 1.0,
     boostPadFreqMult: 1.2,
+    laneChangeChance: 0.56,
   },
 ];
+
+export const ACHIEVEMENT_CATALOG: AchievementSpec[] = [
+  { id: 'first_clear', title: '初试锋芒', desc: '完成首次限时冲线', target: 1, rewardCoins: 80 },
+  { id: 'flawless_win', title: '零伤完美', desc: '无碰撞完成任意限时赛道', target: 1, rewardCoins: 140 },
+  { id: 'speed_260', title: '极速狂飙', desc: '单局极速突破 260 km/h', target: 260, rewardCoins: 120 },
+  { id: 'near_miss_10', title: '贴身车神', desc: '累计完成 10 次极限超车', target: 10, rewardCoins: 100 },
+  { id: 'ramp_jumper', title: '凌空飞跃', desc: '累计完成 8 次 3D 跳台飞跃', target: 8, rewardCoins: 110 },
+  { id: 'ram_crusher', title: '横冲直撞', desc: '无敌撞击累计撞飞 6 辆障碍车', target: 6, rewardCoins: 120 },
+  { id: 'gate_master', title: '精准穿门', desc: '累计穿过 10 扇二选一增益门', target: 10, rewardCoins: 110 },
+  { id: 'ghost_beater', title: '超越昨日', desc: '在任意限时赛道打破个人幽灵纪录', target: 1, rewardCoins: 150 },
+  { id: 'star_collector', title: '星级猎手', desc: '累计获得 8 颗赛道星级', target: 8, rewardCoins: 180 },
+  { id: 'garage_collector', title: '豪车收藏家', desc: '解锁车库全部 4 辆赛车', target: 4, rewardCoins: 260 },
+];
+
+export const CHOICE_BUFF_META: Record<
+  ChoiceBuffKind,
+  { label: string; sub: string; primaryCss: string; glowHex: number }
+> = {
+  double_coins: { label: '金币 ×2', sub: '10秒双倍', primaryCss: '#FACC15', glowHex: 0xfacc15 },
+  nitro_refill: { label: '氮气全满', sub: '+即时爆发', primaryCss: '#22D3EE', glowHex: 0x22d3ee },
+  magnet: { label: '全道磁铁', sub: '8秒吸金', primaryCss: '#38BDF8', glowHex: 0x38bdf8 },
+  ram: { label: '无敌撞击', sub: '5秒撞飞', primaryCss: '#FB923C', glowHex: 0xfb923c },
+  shield: { label: '能量护盾', sub: '护盾保护', primaryCss: '#34D399', glowHex: 0x34d399 },
+  bonus_time: { label: '时间 +4秒', sub: '极限续时', primaryCss: '#A3E635', glowHex: 0xa3e635 },
+  coin_pack: { label: '黄金宝箱', sub: '+6 枚金币', primaryCss: '#F59E0B', glowHex: 0xf59e0b },
+};
+
+export const BATTLE_DIFFICULTY_SPECS: BattleDifficultySpec[] = [
+  {
+    id: 'easy',
+    label: '新手电脑',
+    desc: '节奏适中，常有失误但连续撞车仍会被反超',
+    speedFactor: 1.08,
+    mistakeIntervalSec: [10.0, 14.5],
+    trafficDodgeChance: 0.72,
+    bananaAvoidChance: 0.35,
+    itemUseIntervalSec: [6.0, 9.0],
+    attackPlayerChance: 0.3,
+    rubberBandAheadBrake: 0.94,
+    rubberBandBehindBoost: 1.1,
+    winBonusCoins: 30,
+  },
+  {
+    id: 'normal',
+    label: '进阶电脑',
+    desc: '具备氮气爆发与躲障能力，考验漂移与道具攻防',
+    speedFactor: 1.19,
+    mistakeIntervalSec: [14.5, 20.5],
+    trafficDodgeChance: 0.85,
+    bananaAvoidChance: 0.5,
+    itemUseIntervalSec: [4.2, 6.8],
+    attackPlayerChance: 0.48,
+    rubberBandAheadBrake: 0.96,
+    rubberBandBehindBoost: 1.14,
+    winBonusCoins: 48,
+  },
+  {
+    id: 'hard',
+    label: '车神电脑',
+    desc: '高频氮气与强势追击，需全程高水准零失误争冠',
+    speedFactor: 1.29,
+    mistakeIntervalSec: [19.0, 26.0],
+    trafficDodgeChance: 0.93,
+    bananaAvoidChance: 0.65,
+    itemUseIntervalSec: [3.2, 5.4],
+    attackPlayerChance: 0.62,
+    rubberBandAheadBrake: 0.98,
+    rubberBandBehindBoost: 1.17,
+    winBonusCoins: 75,
+  },
+];
+
+export function getBattleDifficultySpec(diff: BattleDifficulty): BattleDifficultySpec {
+  return BATTLE_DIFFICULTY_SPECS.find((d) => d.id === diff) ?? BATTLE_DIFFICULTY_SPECS[1];
+}
+
+export const AI_RIVAL_PROFILES: AiRivalProfile[] = [
+  { id: 'ai_blue', name: '疾风小蓝', carId: 'gt', paintId: 'ice_white', badgeCss: '#38BDF8', aggression: 0.9 },
+  { id: 'ai_red', name: '赤焰皮蛋', carId: 'f1', paintId: 'flame_red', badgeCss: '#F87171', aggression: 1.1 },
+  { id: 'ai_purple', name: '紫电宝宝', carId: 'magnet', paintId: 'aurora_purple', badgeCss: '#C084FC', aggression: 1.0 },
+  { id: 'ai_lime', name: '青柠黑妞', carId: 'mammoth', paintId: 'neon_lime', badgeCss: '#A3E635', aggression: 0.85 },
+];
+
+export const BATTLE_ITEM_META: Record<BattleItemKind, BattleItemSpec> = {
+  missile: {
+    id: 'missile',
+    label: '追踪导弹',
+    shortDesc: '锁定前方对手轰飞减速',
+    primaryCss: '#FB7185',
+    glowHex: 0xfb7185,
+    rankWeights: [12, 26, 24, 18],
+  },
+  water_fly: {
+    id: 'water_fly',
+    label: '水苍蝇',
+    shortDesc: '水泡困住前车悬浮减速',
+    primaryCss: '#38BDF8',
+    glowHex: 0x38bdf8,
+    rankWeights: [14, 28, 22, 16],
+  },
+  banana: {
+    id: 'banana',
+    label: '香蕉皮',
+    shortDesc: '向后丢出陷阱滑倒追兵',
+    primaryCss: '#FACC15',
+    glowHex: 0xfacc15,
+    rankWeights: [34, 16, 8, 4],
+  },
+  angel: {
+    id: 'angel',
+    label: '天使护盾',
+    shortDesc: '5.5秒免疫攻击与撞车',
+    primaryCss: '#67E8F9',
+    glowHex: 0x67e8f9,
+    rankWeights: [30, 18, 12, 8],
+  },
+  turbo: {
+    id: 'turbo',
+    label: '超级加速',
+    shortDesc: '3.2秒极限爆发冲刺超车',
+    primaryCss: '#FB923C',
+    glowHex: 0xfb923c,
+    rankWeights: [10, 12, 20, 26],
+  },
+  lightning: {
+    id: 'lightning',
+    label: '天降闪电',
+    shortDesc: '雷劈前方全部领跑对手',
+    primaryCss: '#FDE047',
+    glowHex: 0xfde047,
+    rankWeights: [0, 0, 14, 28],
+  },
+};
+
+export const BATTLE_ITEM_LIST: BattleItemKind[] = [
+  'missile',
+  'water_fly',
+  'banana',
+  'angel',
+  'turbo',
+  'lightning',
+];
+
+export function rollBattleItemForRank(rank: number): BattleItemKind {
+  const rankIdx = Math.max(0, Math.min(3, rank - 1));
+  let totalWeight = 0;
+  for (const kind of BATTLE_ITEM_LIST) {
+    totalWeight += BATTLE_ITEM_META[kind].rankWeights[rankIdx];
+  }
+  let roll = Math.random() * Math.max(1, totalWeight);
+  for (const kind of BATTLE_ITEM_LIST) {
+    roll -= BATTLE_ITEM_META[kind].rankWeights[rankIdx];
+    if (roll <= 0) return kind;
+  }
+  return 'turbo';
+}
 
 export function getCarSpec(carId: CarId): CarSpec {
   return CAR_CATALOG.find((c) => c.id === carId) ?? CAR_CATALOG[0];

@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useCallback } from 'react';
 import { GameComponentProps } from '../../types';
+import { requestGameFullscreen } from '../../utils/gameFullscreen';
 
 interface LegacyGameHostProps extends GameComponentProps {
   /** public/games 下的游戏目录名，例如 g1-33 */
@@ -48,6 +49,10 @@ export const LegacyGameHost: React.FC<LegacyGameHostProps> = ({
         onGameOver();
       } else if (data.type === 'backtolist') {
         if (typeof onBackToList === 'function') onBackToList();
+      } else if (data.type === 'fullscreen') {
+        // 游戏内部请求全屏：iframe 若进入原生全屏，父页面工具栏会被浏览器隐藏，
+        // 因此统一改为父页面整页全屏，工具栏保持可见。
+        void requestGameFullscreen();
       }
     };
     window.addEventListener('message', onMessage);

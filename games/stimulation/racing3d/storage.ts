@@ -1,4 +1,5 @@
 import {
+  ACHIEVEMENT_CATALOG,
   CAR_CATALOG,
   createDefaultUpgrades,
   getCarSpec,
@@ -10,8 +11,13 @@ import {
   UPGRADE_MAX_LEVEL,
 } from './catalog';
 import {
+  AchievementId,
+  AchievementProgress,
+  BattleDifficulty,
   CarId,
   DailyMissionItem,
+  GhostSample,
+  MapGhostReplay,
   MapId,
   MapRecord,
   PaintId,
@@ -22,6 +28,7 @@ import {
 } from './types';
 
 export const RACING_SAVE_KEY = 'rsxl_racing3d_save_v1';
+export const RACING_GHOST_KEY = 'rsxl_racing3d_ghosts_v1';
 
 interface MissionTemplate {
   type: DailyMissionItem['type'];
@@ -89,16 +96,27 @@ function createEmptyMapRecord(): MapRecord {
     flawlessClears: 0,
     endlessBestDistM: 0,
     endlessBestScore: 0,
+    battleBestRank: null,
+    battleWins: 0,
   };
+}
+
+function createDefaultAchievements(): Record<AchievementId, AchievementProgress> {
+  const out = {} as Record<AchievementId, AchievementProgress>;
+  for (const spec of ACHIEVEMENT_CATALOG) {
+    out[spec.id] = { unlocked: false, claimed: false };
+  }
+  return out;
 }
 
 export function createDefaultSaveData(dateKey = getTodayDateKey()): RacingSaveData {
   return {
-    version: 2,
+    version: 3,
     coins: 0,
     selectedCarId: 'gt',
     selectedMapId: 'neon_highway',
     selectedMode: 'time_trial',
+    selectedBattleDifficulty: 'normal',
     unlockedCars: ['gt'],
     carSelectedPaints: {
       gt: getCarSpec('gt').defaultPaintId,
@@ -132,10 +150,62 @@ export function createDefaultSaveData(dateKey = getTodayDateKey()): RacingSaveDa
       totalRaces: 0,
       bestCombo: 0,
       topSpeedKmh: 0,
+      totalRampJumps: 0,
+      totalRamSmashes: 0,
+      totalChoiceGates: 0,
+      totalGhostBeats: 0,
+      totalBattleWins: 0,
+      totalItemsUsed: 0,
     },
     dailyDate: dateKey,
     dailyMissions: generateDailyMissions(dateKey),
+    achievements: createDefaultAchievements(),
   };
+}
+
+export function getAchievementMetric(data: RacingSaveData, id: AchievementId): number {
+  switch (id) {
+    case 'first_clear':
+      return MAP_CATALOG.reduce((sum, m) => sum + (data.mapRecords[m.id]?.clears ?? 0), 0);
+    case 'flawless_win':
+      return MAP_CATALOG.reduce((sum, m) => sum + (data.mapRecords[m.id]?.flawlessClears ?? 0), 0);
+    case 'speed_260':
+      return data.stats.topSpeedKmh;
+    case 'near_miss_10':
+      return data.stats.totalNearMisses;
+    case 'ramp_jumper':
+      return data.stats.totalRampJumps;
+    case 'ram_crusher':
+      return data.stats.totalRamSmashes;
+    case 'gate_master':
+      return data.stats.totalChoiceGates;
+    case 'ghost_beater':
+      return data.stats.totalGhostBeats;
+    case 'star_collector':
+      return getTotalStars(data);
+    case 'garage_collector':
+      return data.unlockedCars.length;
+  }
+}
+
+function syncAchievements(data: RacingSaveData): {
+  nextAchievements: Record<AchievementId, AchievementProgress>;
+  newlyUnlocked: AchievementId[];
+} {
+  const nextAchievements = { ...data.achievements };
+  const newlyUnlocked: AchievementId[] = [];
+  for (const spec of ACHIEVEMENT_CATALOG) {
+    const prev = nextAchievements[spec.id] ?? { unlocked: false, claimed: false };
+    const met = getAchievementMetric(data, spec.id) >= spec.target;
+    if (!prev.unlocked && met) {
+      newlyUnlocked.push(spec.id);
+    }
+    nextAchievements[spec.id] = {
+      unlocked: prev.unlocked || met,
+      claimed: prev.claimed,
+    };
+  }
+  return { nextAchievements, newlyUnlocked };
 }
 
 interface LegacySaveShape extends Partial<Omit<RacingSaveData, 'version'>> {
@@ -177,8 +247,7 @@ function normalizeSaveData(raw: unknown): RacingSaveData {
       for (const p of v2List) {
         if (validPaints.has(p)) unlockedSet.add(p);
       }
-    } else if (obj.version !== 2 && c.id === selectedCarId) {
-      // Migrate v1 purchased paid paints onto the active car without unlocking across all cars
+    } else if (obj.version === 1 && c.id === selectedCarId) {
       for (const p of legacyUnlocked) {
         if (LEGACY_PAID_PAINTS.has(p)) unlockedSet.add(p);
       }
@@ -189,7 +258,7 @@ function normalizeSaveData(raw: unknown): RacingSaveData {
     if (v2Selected && unlockedSet.has(v2Selected)) {
       carSelectedPaints[c.id] = v2Selected;
     } else if (
-      obj.version !== 2 &&
+      obj.version === 1 &&
       c.id === selectedCarId &&
       obj.selectedPaintId &&
       unlockedSet.has(obj.selectedPaintId)
@@ -230,22 +299,48 @@ function normalizeSaveData(raw: unknown): RacingSaveData {
         flawlessClears: Number(src.flawlessClears) || 0,
         endlessBestDistM: Number(src.endlessBestDistM) || 0,
         endlessBestScore: Number(src.endlessBestScore) || 0,
+        battleBestRank:
+          typeof src.battleBestRank === 'number' && src.battleBestRank >= 1 && src.battleBestRank <= 4
+            ? Math.floor(src.battleBestRank)
+            : null,
+        battleWins: Number(src.battleWins) || 0,
+      };
+    }
+  }
+
+  const achievements = createDefaultAchievements();
+  for (const spec of ACHIEVEMENT_CATALOG) {
+    const src = obj.achievements?.[spec.id];
+    if (src && typeof src === 'object') {
+      achievements[spec.id] = {
+        unlocked: Boolean(src.unlocked),
+        claimed: Boolean(src.claimed),
       };
     }
   }
 
   const sameVersionAndDay =
-    obj.version === 2 &&
+    (obj.version === 2 || obj.version === 3) &&
     obj.dailyDate === today &&
     Array.isArray(obj.dailyMissions) &&
     obj.dailyMissions.length === 3;
 
-  return {
-    version: 2,
+  const validMode: RaceMode =
+    obj.selectedMode === 'endless' || obj.selectedMode === 'battle' ? obj.selectedMode : 'time_trial';
+  const validDiff: BattleDifficulty =
+    obj.selectedBattleDifficulty === 'easy' ||
+    obj.selectedBattleDifficulty === 'hard' ||
+    obj.selectedBattleDifficulty === 'normal'
+      ? obj.selectedBattleDifficulty
+      : 'normal';
+
+  const normalized: RacingSaveData = {
+    version: 3,
     coins: Math.max(0, Math.floor(Number(obj.coins) || 0)),
     selectedCarId,
     selectedMapId: obj.selectedMapId && validMaps.has(obj.selectedMapId) ? obj.selectedMapId : 'neon_highway',
-    selectedMode: obj.selectedMode === 'endless' ? 'endless' : 'time_trial',
+    selectedMode: validMode,
+    selectedBattleDifficulty: validDiff,
     unlockedCars: dedupedUnlockedCars,
     carSelectedPaints,
     carUnlockedPaints,
@@ -259,12 +354,22 @@ function normalizeSaveData(raw: unknown): RacingSaveData {
       totalRaces: Number(obj.stats?.totalRaces) || 0,
       bestCombo: Number(obj.stats?.bestCombo) || 0,
       topSpeedKmh: Number(obj.stats?.topSpeedKmh) || 0,
+      totalRampJumps: Number(obj.stats?.totalRampJumps) || 0,
+      totalRamSmashes: Number(obj.stats?.totalRamSmashes) || 0,
+      totalChoiceGates: Number(obj.stats?.totalChoiceGates) || 0,
+      totalGhostBeats: Number(obj.stats?.totalGhostBeats) || 0,
+      totalBattleWins: Number(obj.stats?.totalBattleWins) || 0,
+      totalItemsUsed: Number(obj.stats?.totalItemsUsed) || 0,
     },
     dailyDate: today,
     dailyMissions: sameVersionAndDay
       ? (obj.dailyMissions as DailyMissionItem[])
       : generateDailyMissions(today),
+    achievements,
   };
+
+  normalized.achievements = syncAchievements(normalized).nextAchievements;
+  return normalized;
 }
 
 function clampLevel(val: unknown): number {
@@ -288,6 +393,63 @@ export function saveSaveData(data: RacingSaveData): void {
     localStorage.setItem(RACING_SAVE_KEY, JSON.stringify(data));
   } catch {
     // Ignore quota or storage restriction errors
+  }
+}
+
+function downsampleGhostSamples(samples: GhostSample[], maxCount = 450): GhostSample[] {
+  if (samples.length <= maxCount) return samples;
+  const out: GhostSample[] = [];
+  const step = (samples.length - 1) / (maxCount - 1);
+  for (let i = 0; i < maxCount; i++) {
+    out.push(samples[Math.round(i * step)]);
+  }
+  return out;
+}
+
+export function loadMapGhost(mapId: MapId): MapGhostReplay | null {
+  try {
+    const raw = localStorage.getItem(RACING_GHOST_KEY);
+    if (!raw) return null;
+    const dict = JSON.parse(raw) as Record<string, unknown>;
+    const entry = dict?.[mapId] as Partial<MapGhostReplay> | undefined;
+    if (!entry || !Array.isArray(entry.samples) || entry.samples.length < 2) return null;
+
+    const validCars = new Set<CarId>(CAR_CATALOG.map((c) => c.id));
+    const carId: CarId = entry.carId && validCars.has(entry.carId) ? entry.carId : 'gt';
+    const elapsedSec = Number(entry.elapsedSec);
+    if (!Number.isFinite(elapsedSec) || elapsedSec <= 0) return null;
+
+    const samples: GhostSample[] = [];
+    for (const s of entry.samples) {
+      if (!s || typeof s !== 'object') continue;
+      const t = Number((s as GhostSample).t);
+      const x = Number((s as GhostSample).x);
+      const y = Number((s as GhostSample).y);
+      const d = Number((s as GhostSample).d);
+      if (Number.isFinite(t) && Number.isFinite(x) && Number.isFinite(y) && Number.isFinite(d)) {
+        samples.push({ t, x, y, d });
+      }
+    }
+    if (samples.length < 2) return null;
+    return { carId, elapsedSec, samples };
+  } catch {
+    return null;
+  }
+}
+
+export function saveMapGhost(mapId: MapId, ghost: MapGhostReplay): void {
+  if (!ghost.samples || ghost.samples.length < 2) return;
+  try {
+    const raw = localStorage.getItem(RACING_GHOST_KEY);
+    const dict = raw ? (JSON.parse(raw) as Record<string, MapGhostReplay>) : {};
+    dict[mapId] = {
+      carId: ghost.carId,
+      elapsedSec: Number(ghost.elapsedSec.toFixed(2)),
+      samples: downsampleGhostSamples(ghost.samples, 450),
+    };
+    localStorage.setItem(RACING_GHOST_KEY, JSON.stringify(dict));
+  } catch {
+    // Ignore storage quota errors
   }
 }
 
@@ -346,6 +508,7 @@ export function buyCar(data: RacingSaveData, carId: CarId): RacingSaveData {
       [carId]: data.carSelectedPaints[carId] ?? spec.defaultPaintId,
     },
   };
+  next.achievements = syncAchievements(next).nextAchievements;
   saveSaveData(next);
   return next;
 }
@@ -436,6 +599,15 @@ export function selectMode(data: RacingSaveData, mode: RaceMode): RacingSaveData
   return next;
 }
 
+export function selectBattleDifficulty(
+  data: RacingSaveData,
+  difficulty: BattleDifficulty,
+): RacingSaveData {
+  const next = { ...data, selectedBattleDifficulty: difficulty };
+  saveSaveData(next);
+  return next;
+}
+
 export function claimDailyMission(data: RacingSaveData, missionId: string): RacingSaveData {
   const idx = data.dailyMissions.findIndex((m) => m.id === missionId);
   if (idx === -1) return data;
@@ -456,12 +628,38 @@ export function claimDailyMission(data: RacingSaveData, missionId: string): Raci
   return next;
 }
 
+export function claimAchievement(data: RacingSaveData, id: AchievementId): RacingSaveData {
+  const spec = ACHIEVEMENT_CATALOG.find((a) => a.id === id);
+  if (!spec) return data;
+  const prog = data.achievements[id];
+  if (!prog?.unlocked || prog.claimed) return data;
+
+  const next: RacingSaveData = {
+    ...data,
+    coins: data.coins + spec.rewardCoins,
+    stats: {
+      ...data.stats,
+      totalCoinsEarned: data.stats.totalCoinsEarned + spec.rewardCoins,
+    },
+    achievements: {
+      ...data.achievements,
+      [id]: {
+        unlocked: true,
+        claimed: true,
+      },
+    },
+  };
+  saveSaveData(next);
+  return next;
+}
+
 export interface RecordFinishResult {
   save: RacingSaveData;
   earnedTotalCoins: number;
   isNewBestTime: boolean;
   isNewBestScore: boolean;
   newlyUnlockedMaps: MapId[];
+  newlyUnlockedAchievements: AchievementId[];
 }
 
 export function recordRaceFinish(data: RacingSaveData, summary: RaceFinishSummary): RecordFinishResult {
@@ -469,8 +667,10 @@ export function recordRaceFinish(data: RacingSaveData, summary: RaceFinishSummar
   const earnedTotalCoins = Math.max(0, summary.coinsCollected + summary.bonusCoins);
 
   const prevRec = data.mapRecords[summary.mapId] ?? createEmptyMapRecord();
+  const existingGhost = summary.raceMode === 'time_trial' ? loadMapGhost(summary.mapId) : null;
   let isNewBestTime = false;
   let isNewBestScore = false;
+  let beatGhost = false;
 
   const nextRec: MapRecord = { ...prevRec };
   if (summary.score > nextRec.bestScore) {
@@ -486,6 +686,12 @@ export function recordRaceFinish(data: RacingSaveData, summary: RaceFinishSummar
     if (summary.stars > nextRec.bestStars) {
       nextRec.bestStars = summary.stars;
     }
+    if (
+      (prevRec.bestTimeSec !== null && summary.elapsedSec < prevRec.bestTimeSec) ||
+      (existingGhost !== null && summary.elapsedSec < existingGhost.elapsedSec)
+    ) {
+      beatGhost = true;
+    }
     if (nextRec.bestTimeSec === null || summary.elapsedSec < nextRec.bestTimeSec) {
       nextRec.bestTimeSec = Number(summary.elapsedSec.toFixed(2));
       isNewBestTime = true;
@@ -497,6 +703,30 @@ export function recordRaceFinish(data: RacingSaveData, summary: RaceFinishSummar
     if (summary.score > nextRec.endlessBestScore) {
       nextRec.endlessBestScore = summary.score;
     }
+  } else if (summary.raceMode === 'battle') {
+    const rank = summary.battleRank;
+    if (typeof rank === 'number' && rank >= 1 && rank <= 4) {
+      if (nextRec.battleBestRank === null || rank < nextRec.battleBestRank) {
+        nextRec.battleBestRank = rank;
+      }
+      if (rank === 1) {
+        nextRec.battleWins += 1;
+      }
+    }
+  }
+
+  if (
+    summary.raceMode === 'time_trial' &&
+    summary.outcome === 'victory' &&
+    (isNewBestTime || !existingGhost) &&
+    summary.ghostSamples &&
+    summary.ghostSamples.length >= 2
+  ) {
+    saveMapGhost(summary.mapId, {
+      carId: summary.carId,
+      elapsedSec: summary.elapsedSec,
+      samples: summary.ghostSamples,
+    });
   }
 
   const today = getTodayDateKey();
@@ -543,6 +773,12 @@ export function recordRaceFinish(data: RacingSaveData, summary: RaceFinishSummar
       totalRaces: data.stats.totalRaces + 1,
       bestCombo: Math.max(data.stats.bestCombo, summary.maxCombo),
       topSpeedKmh: Math.max(data.stats.topSpeedKmh, summary.topSpeedKmh),
+      totalRampJumps: data.stats.totalRampJumps + summary.rampJumpCount,
+      totalRamSmashes: data.stats.totalRamSmashes + summary.ramSmashCount,
+      totalChoiceGates: data.stats.totalChoiceGates + summary.choiceGateCount,
+      totalGhostBeats: data.stats.totalGhostBeats + (beatGhost ? 1 : 0),
+      totalBattleWins: data.stats.totalBattleWins + (summary.raceMode === 'battle' && summary.battleRank === 1 ? 1 : 0),
+      totalItemsUsed: data.stats.totalItemsUsed + (summary.itemsUsedCount ?? 0),
     },
     dailyDate: today,
     dailyMissions: nextMissions,
@@ -559,6 +795,9 @@ export function recordRaceFinish(data: RacingSaveData, summary: RaceFinishSummar
     }
   }
 
+  const achResult = syncAchievements(nextSave);
+  nextSave.achievements = achResult.nextAchievements;
+
   saveSaveData(nextSave);
 
   return {
@@ -567,5 +806,6 @@ export function recordRaceFinish(data: RacingSaveData, summary: RaceFinishSummar
     isNewBestTime,
     isNewBestScore,
     newlyUnlockedMaps,
+    newlyUnlockedAchievements: achResult.newlyUnlocked,
   };
 }

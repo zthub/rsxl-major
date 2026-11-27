@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="射箭挑战 - 闯关与限时冲分模式，拉弓瞄准移动靶与奖励气球！">
+    <title>射箭挑战</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎯</text></svg>">
+    <link rel="stylesheet" href="style.css">
+    <script>window.__GAME_CFG__={"touchPad":false};</script>
+    <script src="../grating-bridge.js"></script>
+    <link rel="stylesheet" href="../stimulation-import.css">
+    <script src="../imported-game-zh.js"></script>
+</head>
+<body data-game="g1-58">
+    <!-- 顶部精简信息栏（避让顶部工具栏与右上角图层按钮） -->
+    <div class="game-header">
+        <div class="header-content">
+            <div class="mode-switch" role="tablist" aria-label="游戏模式">
+                <button class="mode-tab active" data-mode="stage" id="modeStageBtn">🏆 闯关</button>
+                <button class="mode-tab" data-mode="timed" id="modeTimedBtn">⏱️ 60秒</button>
+            </div>
+            <div class="stats-panel">
+                <div class="stat-item">
+                    <span class="stat-label" id="stageLabel">关卡</span>
+                    <span class="stat-value" id="stageVal">1</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">得分</span>
+                    <span class="stat-value" id="score">0</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label" id="goalLabel">目标</span>
+                    <span class="stat-value" id="goalVal">35</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label" id="arrowsLabel">余箭</span>
+                    <span class="stat-value" id="arrowsVal">8</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">连击</span>
+                    <span class="stat-value combo-val" id="comboVal">0</span>
+                </div>
+                <div class="stat-item wind-item" id="windItem">
+                    <span class="stat-label">风力</span>
+                    <span class="stat-value" id="windVal">无风</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- SVG 主舞台 -->
+    <svg id="game" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 420" preserveAspectRatio="xMidYMid meet">
+        <defs>
+            <linearGradient id="bowWood" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stop-color="#a3e635"/>
+                <stop offset="50%" stop-color="#22c55e"/>
+                <stop offset="100%" stop-color="#15803d"/>
+            </linearGradient>
+            <linearGradient id="obstacleGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stop-color="#92400e"/>
+                <stop offset="50%" stop-color="#d97706"/>
+                <stop offset="100%" stop-color="#78350f"/>
+            </linearGradient>
+            <radialGradient id="goldBalloon" cx="35%" cy="30%" r="70%">
+                <stop offset="0%" stop-color="#fef08a"/>
+                <stop offset="60%" stop-color="#f59e0b"/>
+                <stop offset="100%" stop-color="#b45309"/>
+            </radialGradient>
+            <radialGradient id="bonusBalloon" cx="35%" cy="30%" r="70%">
+                <stop offset="0%" stop-color="#a7f3d0"/>
+                <stop offset="60%" stop-color="#10b981"/>
+                <stop offset="100%" stop-color="#047857"/>
+            </radialGradient>
+            <g id="arrowDef">
+                <line x1="-46" y1="0" x2="16" y2="0" stroke="#e2e8f0" stroke-width="2.6" stroke-linecap="round"/>
+                <polygon points="22,0 13,-4.5 15,0 13,4.5" fill="#f8fafc"/>
+                <polygon points="-40,-4.5 -50,-5.5 -44,0 -50,5.5 -40,4.5 -35,0" fill="#84cc16"/>
+            </g>
+        </defs>
+
+        <!-- 瞄准虚线轨迹 -->
+        <g id="aimDots" pointer-events="none"></g>
+
+        <!-- 力度环（拉弓时显示） -->
+        <g id="powerGauge" opacity="0" pointer-events="none">
+            <rect x="46" y="330" width="118" height="10" rx="5" fill="rgba(15,23,42,0.75)" stroke="rgba(255,255,255,0.35)" stroke-width="1"/>
+            <rect id="powerFill" x="48" y="332" width="0" height="6" rx="3" fill="#38bdf8"/>
+            <text id="powerText" x="105" y="356" text-anchor="middle" fill="#f8fafc" font-size="12" font-weight="700">力度 0%</text>
+        </g>
+
+        <!-- 空中奖励气球层 -->
+        <g id="balloonsLayer" pointer-events="none"></g>
+
+        <!-- 障碍挡板层（高关卡出现） -->
+        <g id="obstacleLayer" opacity="0" pointer-events="none">
+            <rect id="obstacleRect" x="560" y="130" width="16" height="96" rx="6" fill="url(#obstacleGrad)" stroke="#fef3c7" stroke-width="2"/>
+            <line id="obstacleStripe" x1="568" y1="138" x2="568" y2="218" stroke="rgba(255,255,255,0.35)" stroke-width="2" stroke-dasharray="6 6"/>
+        </g>
+
+        <!-- 移动靶子组（支持平移、缩放，插在靶上的箭会跟着靶子一起移动） -->
+        <g id="targetGroup" transform="translate(880, 220)">
+            <!-- 靶架底座装饰 -->
+            <ellipse cx="4" cy="0" rx="18" ry="44" fill="rgba(15,23,42,0.45)"/>
+            <ellipse cx="0" cy="0" rx="16" ry="42" fill="#f8fafc" stroke="#1e293b" stroke-width="2"/>
+            <ellipse cx="-1" cy="0" rx="12" ry="31" fill="#ef4444"/>
+            <ellipse cx="-2" cy="0" rx="8" ry="20" fill="#f8fafc"/>
+            <ellipse cx="-3" cy="0" rx="4.5" ry="10" fill="#f59e0b"/>
+            <!-- 插在靶上的箭矢层 -->
+            <g id="stuckArrows"></g>
+        </g>
+
+        <!-- 弓箭发射器 -->
+        <g id="bowGroup" transform="translate(105, 250)" pointer-events="none">
+            <polyline id="bowString" fill="none" stroke="#e2e8f0" stroke-width="2" stroke-linecap="round" points="-12,-52 -12,0 -12,52"/>
+            <path id="bowLimb" fill="none" stroke="url(#bowWood)" stroke-width="5" stroke-linecap="round" d="M-12,52 C4,34 12,18 12,0 C12,-18 4,-34 -12,-52"/>
+            <g id="nockedArrow" opacity="0">
+                <use href="#arrowDef" x="18" y="0"/>
+            </g>
+        </g>
+
+        <!-- 飞行中的箭矢层 -->
+        <g id="flyingArrows" pointer-events="none"></g>
+
+        <!-- 粒子与飘字特效层 -->
+        <g id="fxLayer" pointer-events="none"></g>
+    </svg>
+
+    <!-- 底部提示 -->
+    <div class="game-hint" id="gameHint">
+        <span>🎯 按住向后拉弓瞄准，松开发射！击中飘过的气球可获额外奖励</span>
+    </div>
+
+    <!-- 底部控制按钮 -->
+    <div class="game-controls">
+        <button class="control-btn" id="resetBtn">🔄 重新开始</button>
+        <button class="control-btn btn-alt" id="soundBtn">🔊 音效: 开</button>
+    </div>
+
+    <!-- 关卡/冲分结算弹窗 -->
+    <div class="result-modal" id="resultModal">
+        <div class="result-card">
+            <div class="result-stars" id="resultStars">⭐⭐⭐</div>
+            <h2 class="result-title" id="resultTitle">第 1 关通关！</h2>
+            <p class="result-badge" id="resultBadge">🏅 神射手</p>
+            <div class="result-grid">
+                <div class="result-stat">
+                    <span class="r-label">本局得分</span>
+                    <span class="r-val" id="resScore">0</span>
+                </div>
+                <div class="result-stat">
+                    <span class="r-label">命中率</span>
+                    <span class="r-val" id="resAcc">0%</span>
+                </div>
+                <div class="result-stat">
+                    <span class="r-label">最高连击</span>
+                    <span class="r-val" id="resCombo">0</span>
+                </div>
+                <div class="result-stat">
+                    <span class="r-label">历史最佳</span>
+                    <span class="r-val" id="resBest">0</span>
+                </div>
+            </div>
+            <div class="result-actions">
+                <button class="modal-btn primary" id="nextStageBtn">下一关 ▶</button>
+                <button class="modal-btn secondary" id="retryBtn">再玩一次</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>

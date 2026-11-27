@@ -1,4 +1,5 @@
 import React from 'react';
+import { BattleItemKind } from './types';
 
 interface IconProps {
   className?: string;
@@ -163,3 +164,70 @@ export const FlagIcon: React.FC<IconProps> = ({ className = 'w-4 h-4' }) => (
     <path d="M5 5H18L15.5 9L18 13H5V5Z" fill="currentColor" fillOpacity="0.3" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" />
   </svg>
 );
+
+export const MedalIcon: React.FC<IconProps> = ({ className = 'w-4 h-4' }) => (
+  <svg viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true">
+    <path d="M8 3H16L14.5 9H9.5L8 3Z" fill="currentColor" fillOpacity="0.25" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round" />
+    <circle cx="12" cy="14.5" r="5.5" fill="currentColor" fillOpacity="0.22" stroke="currentColor" strokeWidth="1.8" />
+    <path d="M12 11.8L12.9 13.6L14.9 13.9L13.4 15.3L13.8 17.2L12 16.3L10.2 17.2L10.6 15.3L9.1 13.9L11.1 13.6L12 11.8Z" fill="currentColor" />
+  </svg>
+);
+
+export const BattleModeIcon: React.FC<IconProps> = ({ className = 'w-4 h-4' }) => (
+  <svg viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true">
+    <path d="M5 17L17 5M14 5H19V10" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" />
+    <path d="M19 17L7 5M10 5H5V10" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" />
+    <circle cx="12" cy="12" r="2.2" fill="currentColor" />
+  </svg>
+);
+
+export const BattleItemIcon: React.FC<{ item: BattleItemKind; className?: string }> = ({
+  item,
+  className = 'w-5 h-5',
+}) => {
+  switch (item) {
+    case 'missile':
+      return (
+        <svg viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true">
+          <path d="M4 20L15 9M14 4L20 4L20 10L15 15L9 9L14 4Z" fill="#FB7185" fillOpacity="0.35" stroke="#FB7185" strokeWidth="1.9" strokeLinejoin="round" />
+          <path d="M3 15L9 21" stroke="#FACC15" strokeWidth="2.1" strokeLinecap="round" />
+        </svg>
+      );
+    case 'water_fly':
+      return (
+        <svg viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true">
+          <circle cx="12" cy="13" r="6.2" fill="#38BDF8" fillOpacity="0.3" stroke="#38BDF8" strokeWidth="1.9" />
+          <path d="M6 10C3.5 8 2.5 5 4.5 4C6.5 3 8.5 6 9 8.5" stroke="#E0F2FE" strokeWidth="1.7" strokeLinecap="round" />
+          <path d="M18 10C20.5 8 21.5 5 19.5 4C17.5 3 15.5 6 15 8.5" stroke="#E0F2FE" strokeWidth="1.7" strokeLinecap="round" />
+          <circle cx="10" cy="12" r="1.1" fill="#F8FAFC" />
+          <circle cx="14" cy="12" r="1.1" fill="#F8FAFC" />
+        </svg>
+      );
+    case 'banana':
+      return (
+        <svg viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true">
+          <path d="M12 4V7M12 7C11 12 7 16 4 18C7.5 18.5 10.5 16.5 12 13C13.5 16.5 16.5 18.5 20 18C17 16 13 12 12 7Z" fill="#FACC15" fillOpacity="0.4" stroke="#FACC15" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+      );
+    case 'angel':
+      return (
+        <svg viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true">
+          <ellipse cx="12" cy="6" rx="5.5" ry="2" stroke="#FDE047" strokeWidth="1.8" />
+          <path d="M12 10L18 12.2V15.8C18 19 15.2 21 12 22C8.8 21 6 19 6 15.8V12.2L12 10Z" fill="#67E8F9" fillOpacity="0.28" stroke="#67E8F9" strokeWidth="1.9" strokeLinejoin="round" />
+        </svg>
+      );
+    case 'turbo':
+      return (
+        <svg viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true">
+          <path d="M5 12C5 8 8.5 5 13 5C17 5 19.5 7.8 19.5 11.5C19.5 15.5 16.2 18.5 12 18.5H6L8.5 14.5" stroke="#FB923C" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" />
+          <path d="M11 9L14.5 12L11 15" stroke="#FDE047" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+      );
+    case 'lightning':
+      return (
+        <svg viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true">
+          <path d="M13 3L6 13H12L10 21L18 10.5H12.5L13 3Z" fill="#FDE047" fillOpacity="0.35" stroke="#FDE047" strokeWidth="1.9" strokeLinejoin="round" />
+        </svg>
+      );
+  }
+};

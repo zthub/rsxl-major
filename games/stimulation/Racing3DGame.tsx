@@ -2,11 +2,13 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Heart, Shield, Timer, Zap } from 'lucide-react';
 import { GameComponentProps } from '../../types';
 import { gameHudStyle } from '../../utils/gameUiSafeArea';
+import { BATTLE_ITEM_META } from './racing3d/catalog';
 import { LobbyOverlay, LobbyTab } from './racing3d/LobbyOverlay';
 import { Racing3DEngine } from './racing3d/Racing3DEngine';
 import { RaceResultOverlay } from './racing3d/RaceResultOverlay';
 import {
   AccelTurboIcon,
+  BattleItemIcon,
   BrakePedalIcon,
   FlagIcon,
   GoldCoinIcon,
@@ -16,11 +18,13 @@ import {
 import {
   buyCar,
   buyCarPaint,
+  claimAchievement,
   claimDailyMission,
   getCarSelectedPaint,
   loadSaveData,
   recordRaceFinish,
   RecordFinishResult,
+  selectBattleDifficulty,
   selectCar,
   selectCarPaint,
   selectMap,
@@ -29,6 +33,8 @@ import {
   upgradeCarStat,
 } from './racing3d/storage';
 import {
+  AchievementId,
+  BattleDifficulty,
   CarId,
   HudSnapshot,
   MapId,
@@ -70,6 +76,23 @@ const INITIAL_HUD: HudSnapshot = {
   bannerText: null,
   bannerKind: null,
   hitFlash: 0,
+  magnetSec: 0,
+  ramSec: 0,
+  doubleCoinSec: 0,
+  isAirborne: false,
+  ghostDeltaM: null,
+  battleDifficulty: 'normal',
+  battleRank: null,
+  battleTotalRacers: 4,
+  itemSlots: [null, null],
+  itemRouletteActive: false,
+  angelSec: 0,
+  turboSec: 0,
+  stunnedSec: 0,
+  incomingAlert: null,
+  lockedTargetName: null,
+  battleRacers: [],
+  battleCountdownValue: null,
 };
 
 interface FinishState extends RecordFinishResult {
@@ -82,6 +105,7 @@ function buildLoadout(data: RacingSaveData): RaceLoadoutConfig {
     paintId: getCarSelectedPaint(data, data.selectedCarId),
     mapId: data.selectedMapId,
     raceMode: data.selectedMode,
+    battleDifficulty: data.selectedBattleDifficulty,
     upgrades: data.carUpgrades[data.selectedCarId],
   };
 }
@@ -188,6 +212,7 @@ export const Racing3DGame: React.FC<GameComponentProps> = ({
       paintId: previewState.paintId ?? getCarSelectedPaint(saveData, carId),
       mapId: previewState.mapId ?? saveData.selectedMapId,
       raceMode: saveData.selectedMode,
+      battleDifficulty: saveData.selectedBattleDifficulty,
       upgrades: saveData.carUpgrades[carId],
     });
   }, [saveData, previewState, hud.phase]);
@@ -221,12 +246,14 @@ export const Racing3DGame: React.FC<GameComponentProps> = ({
     }
   }, [isPlaying]);
 
-  // Auto-hide bottom control hint after 4 seconds of active racing
+  // Auto-hide bottom control hint after 4 seconds of active racing (starts after 3-2-1 countdown)
   useEffect(() => {
-    if (!isPlaying || hud.phase !== 'racing' || !showControlHint) return;
+    if (!isPlaying || hud.phase !== 'racing' || !showControlHint || hud.battleCountdownValue !== null) {
+      return;
+    }
     const timer = window.setTimeout(() => setShowControlHint(false), 4000);
     return () => window.clearTimeout(timer);
-  }, [isPlaying, hud.phase, showControlHint]);
+  }, [isPlaying, hud.phase, showControlHint, hud.battleCountdownValue]);
 
   // Keyboard controls
   useEffect(() => {
@@ -257,6 +284,9 @@ export const Racing3DGame: React.FC<GameComponentProps> = ({
         if (isPlaying && hud.phase === 'racing') e.preventDefault();
       }
       if (!isPlaying || hud.phase !== 'racing') return;
+      if (!e.repeat && (e.code === 'KeyE' || e.code === 'KeyF' || e.code === 'KeyX')) {
+        engineRef.current?.useBattleItem();
+      }
       pressed.add(e.code);
       syncKeyboard();
     };
@@ -393,6 +423,8 @@ export const Racing3DGame: React.FC<GameComponentProps> = ({
     setSaveData((prev) => unlockMapWithCoins(prev, mapId));
   };
   const handleSelectMode = (mode: RaceMode) => setSaveData((prev) => selectMode(prev, mode));
+  const handleSelectBattleDifficulty = (difficulty: BattleDifficulty) =>
+    setSaveData((prev) => selectBattleDifficulty(prev, difficulty));
   const handleSelectCar = (carId: CarId) => {
     setPreviewState((prev) => ({ ...prev, carId: null, paintId: null }));
     setSaveData((prev) => selectCar(prev, carId));
@@ -412,11 +444,24 @@ export const Racing3DGame: React.FC<GameComponentProps> = ({
   const handleUpgradeStat = (carId: CarId, stat: UpgradeStatKey) =>
     setSaveData((prev) => upgradeCarStat(prev, carId, stat));
   const handleClaimMission = (missionId: string) => setSaveData((prev) => claimDailyMission(prev, missionId));
+  const handleClaimAchievement = (id: AchievementId) => setSaveData((prev) => claimAchievement(prev, id));
 
   const isCompactLandscape = height < 430;
   const isNarrowPortrait = width < 520;
   const nitroReady = hud.nitro >= 25 || hud.isBoosting;
-  const bannerTop = isCompactLandscape ? 128 : isNarrowPortrait ? 186 : width < 1100 ? 142 : 84;
+  const bannerTop = isCompactLandscape
+    ? hud.raceMode === 'battle'
+      ? 144
+      : 128
+    : isNarrowPortrait
+      ? hud.raceMode === 'battle'
+        ? 204
+        : 186
+      : width < 1100
+        ? hud.raceMode === 'battle'
+          ? 162
+          : 142
+        : 84;
 
   // Circular SVG ring math for center Accelerate/Nitro button
   const ringRadius = 21;
@@ -476,12 +521,14 @@ export const Racing3DGame: React.FC<GameComponentProps> = ({
           onSelectMap={handleSelectMap}
           onUnlockMapWithCoins={handleUnlockMapWithCoins}
           onSelectMode={handleSelectMode}
+          onSelectBattleDifficulty={handleSelectBattleDifficulty}
           onSelectCar={handleSelectCar}
           onBuyCar={handleBuyCar}
           onSelectPaint={handleSelectPaint}
           onBuyPaint={handleBuyPaint}
           onUpgradeStat={handleUpgradeStat}
           onClaimMission={handleClaimMission}
+          onClaimAchievement={handleClaimAchievement}
           onStartRace={() => handleStartRace()}
         />
       )}
@@ -496,6 +543,7 @@ export const Racing3DGame: React.FC<GameComponentProps> = ({
           isNewBestTime={finishState.isNewBestTime}
           isNewBestScore={finishState.isNewBestScore}
           newlyUnlockedMaps={finishState.newlyUnlockedMaps}
+          newlyUnlockedAchievements={finishState.newlyUnlockedAchievements}
           saveData={saveData}
           onRetry={() => handleStartRace()}
           onNextMap={(nextMapId) => {
@@ -524,22 +572,43 @@ export const Racing3DGame: React.FC<GameComponentProps> = ({
               isCompactLandscape ? 'gap-2 text-xs' : 'gap-2.5 text-xs sm:text-sm'
             }`}
           >
-            {/* HP Hearts + Shield */}
-            <div className="flex items-center gap-1" aria-label={`生命值 ${hud.hp}/${hud.maxHp}`}>
-              {Array.from({ length: hud.maxHp }).map((_, idx) => (
-                <Heart
-                  key={idx}
-                  className={`${isCompactLandscape ? 'w-3.5 h-3.5' : 'w-4 h-4'} ${
-                    idx < hud.hp ? 'text-rose-400 fill-rose-400' : 'text-slate-600'
+            {/* HP Hearts + Shield OR Battle Live Rank Badge */}
+            {hud.raceMode === 'battle' ? (
+              <div className="inline-flex items-center gap-1.5">
+                <span
+                  className={`rounded-lg px-2 py-0.5 font-black tabular-nums border ${
+                    hud.battleRank === 1
+                      ? 'bg-amber-400 text-slate-950 border-white'
+                      : hud.battleRank === 2
+                        ? 'bg-cyan-400/25 text-cyan-200 border-cyan-300'
+                        : 'bg-slate-800 text-white border-slate-600'
                   }`}
-                />
-              ))}
-              {hud.shield && (
-                <span className="ml-0.5 inline-flex items-center gap-0.5 rounded-full bg-emerald-500/25 border border-emerald-400 px-1.5 py-0.5 text-[10px] font-bold text-emerald-300">
-                  <Shield className="w-3 h-3" /> 盾
+                >
+                  第 {hud.battleRank ?? 1}/{hud.battleTotalRacers} 名
                 </span>
-              )}
-            </div>
+                {hud.angelSec > 0 && (
+                  <span className="inline-flex items-center gap-0.5 rounded-full bg-cyan-400/25 border border-cyan-300 px-1.5 py-0.5 text-[10px] font-bold text-cyan-200">
+                    <Shield className="w-3 h-3" /> 天使
+                  </span>
+                )}
+              </div>
+            ) : (
+              <div className="flex items-center gap-1" aria-label={`生命值 ${hud.hp}/${hud.maxHp}`}>
+                {Array.from({ length: hud.maxHp }).map((_, idx) => (
+                  <Heart
+                    key={idx}
+                    className={`${isCompactLandscape ? 'w-3.5 h-3.5' : 'w-4 h-4'} ${
+                      idx < hud.hp ? 'text-rose-400 fill-rose-400' : 'text-slate-600'
+                    }`}
+                  />
+                ))}
+                {hud.shield && (
+                  <span className="ml-0.5 inline-flex items-center gap-0.5 rounded-full bg-emerald-500/25 border border-emerald-400 px-1.5 py-0.5 text-[10px] font-bold text-emerald-300">
+                    <Shield className="w-3 h-3" /> 盾
+                  </span>
+                )}
+              </div>
+            )}
 
             <span className="text-slate-500">|</span>
 
@@ -554,7 +623,7 @@ export const Racing3DGame: React.FC<GameComponentProps> = ({
                   <span
                     className={`inline-flex items-center gap-0.5 rounded-md px-1.5 py-0.5 text-[11px] font-black border ${
                       hud.timeLeftSec < 8
-                        ? 'bg-rose-500/35 border-rose-400 text-rose-200 animate-pulse'
+                        ? 'bg-rose-500/30 border-rose-400 text-rose-200 animate-pulse'
                         : 'bg-cyan-500/25 border-cyan-400/60 text-cyan-200'
                     }`}
                   >
@@ -565,6 +634,11 @@ export const Racing3DGame: React.FC<GameComponentProps> = ({
                     {hud.distanceM}/{hud.targetDistanceM}m
                   </span>
                 </>
+              ) : hud.raceMode === 'battle' && hud.targetDistanceM !== null ? (
+                <span className="inline-flex items-center gap-0.5 text-slate-200 text-[11px]">
+                  <FlagIcon className="w-3 h-3 text-amber-300" />
+                  {hud.distanceM}/{hud.targetDistanceM}m
+                </span>
               ) : (
                 <>
                   <span className="rounded-md bg-cyan-500/25 border border-cyan-400/60 px-1.5 py-0.5 text-[11px] text-cyan-200">
@@ -608,11 +682,166 @@ export const Racing3DGame: React.FC<GameComponentProps> = ({
               {hud.nitro}%
             </span>
           </div>
+
+          {/* 4-Racer Battle Track Mini Progress Strip */}
+          {hud.raceMode === 'battle' && hud.battleRacers.length > 0 && (
+            <div className="mt-1.5 flex items-center gap-2">
+              <span className="text-[10px] font-bold text-slate-400 shrink-0">赛况</span>
+              <div className="relative h-2 flex-1 min-w-[110px] rounded-full bg-slate-800 border border-slate-700">
+                {hud.battleRacers.map((racer) => (
+                  <span
+                    key={racer.id}
+                    title={racer.name}
+                    className={`absolute top-1/2 -translate-y-1/2 -translate-x-1/2 rounded-full transition-all duration-100 ${
+                      racer.isPlayer ? 'w-3 h-3 ring-2 ring-white z-10' : 'w-2.5 h-2.5 border border-slate-950'
+                    } ${racer.stunned ? 'opacity-60' : 'opacity-100'}`}
+                    style={{
+                      left: `${Math.max(4, Math.min(96, racer.progress * 100))}%`,
+                      backgroundColor: racer.colorCss,
+                    }}
+                  />
+                ))}
+              </div>
+              <FlagIcon className="w-3 h-3 text-amber-300 shrink-0" />
+            </div>
+          )}
+
+          {/* Active Phase-2 & Battle Buffs / Warnings / Ghost Delta Pills */}
+          {(hud.magnetSec > 0 ||
+            hud.ramSec > 0 ||
+            hud.doubleCoinSec > 0 ||
+            hud.angelSec > 0 ||
+            hud.turboSec > 0 ||
+            hud.lockedTargetName !== null ||
+            hud.incomingAlert !== null ||
+            hud.isAirborne ||
+            hud.ghostDeltaM !== null) && (
+            <div className="flex flex-wrap items-center gap-1 mt-1.5">
+              {hud.angelSec > 0 && (
+                <span className="rounded-full bg-cyan-400/25 border border-cyan-300/85 px-2 py-0.5 text-[10px] font-extrabold text-cyan-200 tabular-nums">
+                  天使护盾 {hud.angelSec.toFixed(1)}s
+                </span>
+              )}
+              {hud.turboSec > 0 && (
+                <span className="rounded-full bg-orange-400/25 border border-orange-300/85 px-2 py-0.5 text-[10px] font-extrabold text-orange-200 tabular-nums">
+                  超级加速 {hud.turboSec.toFixed(1)}s
+                </span>
+              )}
+              {hud.lockedTargetName && (
+                <span className="rounded-full bg-rose-500/25 border border-rose-400/85 px-2 py-0.5 text-[10px] font-extrabold text-rose-200">
+                  锁定: {hud.lockedTargetName}
+                </span>
+              )}
+              {hud.incomingAlert && (
+                <span className="rounded-full bg-rose-600/90 border border-white px-2 py-0.5 text-[10px] font-black text-white animate-pulse">
+                  {hud.incomingAlert}
+                </span>
+              )}
+              {hud.magnetSec > 0 && (
+                <span className="rounded-full bg-fuchsia-500/25 border border-fuchsia-400/80 px-2 py-0.5 text-[10px] font-extrabold text-fuchsia-200 tabular-nums">
+                  磁铁 {hud.magnetSec.toFixed(1)}s
+                </span>
+              )}
+              {hud.ramSec > 0 && (
+                <span className="rounded-full bg-amber-400/25 border border-amber-300/85 px-2 py-0.5 text-[10px] font-extrabold text-amber-200 tabular-nums">
+                  无敌撞击 {hud.ramSec.toFixed(1)}s
+                </span>
+              )}
+              {hud.doubleCoinSec > 0 && (
+                <span className="rounded-full bg-yellow-400/25 border border-yellow-300/85 px-2 py-0.5 text-[10px] font-extrabold text-yellow-200 tabular-nums">
+                  金币×2 {hud.doubleCoinSec.toFixed(1)}s
+                </span>
+              )}
+              {hud.isAirborne && (
+                <span className="rounded-full bg-sky-400/25 border border-sky-300/85 px-2 py-0.5 text-[10px] font-extrabold text-sky-200">
+                  凌空飞跃
+                </span>
+              )}
+              {hud.ghostDeltaM !== null && (
+                <span
+                  className={`rounded-full px-2 py-0.5 text-[10px] font-extrabold border tabular-nums ${
+                    hud.ghostDeltaM >= 0
+                      ? 'bg-emerald-500/20 border-emerald-400/80 text-emerald-200'
+                      : 'bg-cyan-500/20 border-cyan-400/80 text-cyan-200'
+                  }`}
+                >
+                  {hud.ghostDeltaM >= 0
+                    ? `领先幽灵 +${Math.round(hud.ghostDeltaM)}m`
+                    : `落后幽灵 ${Math.abs(Math.round(hud.ghostDeltaM))}m`}
+                </span>
+              )}
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* Battle Mode 3 · 2 · 1 · GO! Starting Light Countdown */}
+      {hud.phase === 'racing' && hud.battleCountdownValue !== null && (
+        <div
+          style={{
+            top: isCompactLandscape ? 72 : isNarrowPortrait ? 196 : 116,
+          }}
+          data-testid="battle-countdown-overlay"
+          className="absolute left-1/2 -translate-x-1/2 z-20 pointer-events-none flex flex-col items-center"
+        >
+          <div
+            className={`rounded-2xl bg-slate-950/90 border-2 border-white/85 shadow-2xl backdrop-blur-md flex flex-col items-center ${
+              isCompactLandscape ? 'px-5 py-2' : 'px-7 py-3.5'
+            }`}
+          >
+            {/* 3-Light Starting Gantry */}
+            <div className="flex items-center gap-2.5 mb-1.5 px-3 py-1 rounded-full bg-slate-900 border border-slate-700">
+              {[3, 2, 1].map((stage) => {
+                const isGo = hud.battleCountdownValue === 0;
+                const litRed = !isGo && (hud.battleCountdownValue ?? 4) <= stage;
+                return (
+                  <span
+                    key={stage}
+                    className={`rounded-full border ${
+                      isCompactLandscape ? 'w-3.5 h-3.5' : 'w-4 h-4'
+                    } ${
+                      isGo
+                        ? 'bg-emerald-400 border-emerald-200 shadow-lg shadow-emerald-400/60'
+                        : litRed
+                          ? stage === 1
+                            ? 'bg-amber-400 border-amber-200 shadow-lg shadow-amber-400/60'
+                            : 'bg-rose-500 border-rose-200 shadow-lg shadow-rose-500/60'
+                          : 'bg-slate-800 border-slate-600'
+                    }`}
+                  />
+                );
+              })}
+            </div>
+
+            <div
+              className={`font-black tabular-nums tracking-tight leading-none ${
+                isCompactLandscape ? 'text-4xl' : 'text-6xl sm:text-7xl'
+              } ${
+                hud.battleCountdownValue === 0
+                  ? 'text-emerald-300'
+                  : hud.battleCountdownValue === 1
+                    ? 'text-amber-300'
+                    : 'text-white'
+              }`}
+            >
+              {hud.battleCountdownValue === 0 ? 'GO!' : hud.battleCountdownValue}
+            </div>
+
+            <div
+              className={`mt-1.5 text-[11px] sm:text-xs font-bold whitespace-nowrap ${
+                hud.battleCountdownValue === 0 && hud.bannerText ? 'text-amber-300' : 'text-cyan-200'
+              }`}
+            >
+              {hud.battleCountdownValue === 0
+                ? hud.bannerText ?? '全速冲刺!'
+                : '倒计时结束瞬间按加速触发完美起步'}
+            </div>
+          </div>
         </div>
       )}
 
       {/* Transient Event Banner */}
-      {hud.phase === 'racing' && hud.bannerText && (
+      {hud.phase === 'racing' && hud.bannerText && hud.battleCountdownValue === null && (
         <div
           style={{ top: bannerTop }}
           className="absolute left-1/2 -translate-x-1/2 z-20 pointer-events-none"
@@ -742,6 +971,69 @@ export const Racing3DGame: React.FC<GameComponentProps> = ({
             </button>
           </div>
 
+          {/* Battle Mode Dual KartRider Item Slots (Above Bottom-Right Steer Pad) */}
+          {hud.raceMode === 'battle' && (
+            <div
+              style={{
+                bottom: isCompactLandscape ? 78 : isNarrowPortrait ? 88 : 108,
+              }}
+              className="absolute right-3 sm:right-5 z-20 flex items-end gap-2 pointer-events-auto"
+            >
+              {/* Secondary queued item pill */}
+              <div
+                className={`rounded-xl border border-slate-500/80 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center shadow-lg ${
+                  isCompactLandscape ? 'w-10 h-10' : 'w-11 h-11 sm:w-12 sm:h-12'
+                }`}
+                title="备用道具槽"
+              >
+                {hud.itemSlots[1] ? (
+                  <BattleItemIcon item={hud.itemSlots[1]} className="w-5 h-5 sm:w-6 sm:h-6" />
+                ) : (
+                  <span className="text-[10px] font-bold text-slate-500">空</span>
+                )}
+              </div>
+
+              {/* Primary clickable / [E]-triggered item button */}
+              <button
+                type="button"
+                aria-label="释放道具"
+                data-testid="battle-use-item-btn"
+                onPointerDown={(e) => {
+                  e.stopPropagation();
+                  engineRef.current?.useBattleItem();
+                }}
+                onClick={() => engineRef.current?.useBattleItem()}
+                className={`${
+                  isCompactLandscape
+                    ? 'w-20 h-14'
+                    : isNarrowPortrait
+                      ? 'w-20 h-14'
+                      : 'w-24 h-16'
+                } rounded-2xl border-2 flex flex-col items-center justify-center gap-0.5 shadow-2xl backdrop-blur-sm transition-transform active:scale-95 ${
+                  hud.itemSlots[0]
+                    ? 'bg-gradient-to-br from-amber-400 to-cyan-400 border-white text-slate-950'
+                    : hud.itemRouletteActive
+                      ? 'bg-purple-600/85 border-amber-300 text-white animate-pulse'
+                      : 'bg-slate-950/85 border-slate-600/80 text-slate-400'
+                }`}
+              >
+                {hud.itemSlots[0] ? (
+                  <>
+                    <BattleItemIcon item={hud.itemSlots[0]} className="w-5 h-5 sm:w-6 sm:h-6" />
+                    <span className="text-[10px] font-black leading-none">
+                      {BATTLE_ITEM_META[hud.itemSlots[0]].label}
+                      {!isNarrowPortrait && !isCompactLandscape ? ' [E]' : ''}
+                    </span>
+                  </>
+                ) : hud.itemRouletteActive ? (
+                  <span className="text-[11px] font-black">抽取中...</span>
+                ) : (
+                  <span className="text-[10px] font-bold">碰撞 ? 箱</span>
+                )}
+              </button>
+            </div>
+          )}
+
           {/* Far-Right Steering Pad */}
           <div className="absolute right-3 sm:right-5 bottom-4 z-20 pointer-events-auto">
             <button
@@ -767,11 +1059,21 @@ export const Racing3DGame: React.FC<GameComponentProps> = ({
           {/* Brief Auto-Fading Control Hint Above Bottom-Center Pads */}
           {isPlaying && showControlHint && (
             <div
-              style={{ bottom: isCompactLandscape ? 78 : isNarrowPortrait ? 88 : 104 }}
+              style={{
+                bottom: isCompactLandscape
+                  ? 78
+                  : isNarrowPortrait && hud.raceMode === 'battle'
+                    ? 158
+                    : isNarrowPortrait
+                      ? 88
+                      : 104,
+              }}
               className="absolute left-1/2 -translate-x-1/2 z-20 pointer-events-none"
             >
               <div className="rounded-full bg-slate-950/90 border border-white/75 px-3.5 py-1 text-[11px] sm:text-xs font-medium text-white shadow-lg whitespace-nowrap">
-                两侧方向键/滑动转向 · 中间减速与加速氮气
+                {hud.raceMode === 'battle'
+                  ? '两侧转向 · 中间加减速 · 右侧释放道具 [E]'
+                  : '两侧方向键/滑动转向 · 中间减速与加速氮气'}
               </div>
             </div>
           )}
