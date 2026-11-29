@@ -387,7 +387,7 @@ body[data-game="g1-47"] .grid-cell {
 
 body[data-game="g1-47"] .controls-section {
   padding: 12px !important;
-  margin-top: 12px !important;
+  margin-top: 0 !important;
 }
 
 body[data-game="g1-47"] .controls-title {
@@ -560,8 +560,14 @@ body[data-game="g1-47"] {
   padding-top: 4px !important;
 }
 
+body[data-game="g1-47"] .container-fluid,
 body[data-game="g1-47"] .game-container {
-  margin: 0 !important;
+  width: min(96vw, 980px) !important;
+  max-width: min(96vw, 980px) !important;
+}
+
+body[data-game="g1-47"] .game-container {
+  margin: 0 auto !important;
   padding: 6px !important;
 }
 

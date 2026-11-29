@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="zh-CN">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Cat Quest - Logic Games</title>
+    <title>小猫路径任务</title>
     <link rel="stylesheet" href="styles.css">
     <script>window.__GAME_CFG__={"touchPad":false};</script>
     <script src="../grating-bridge.js"></script>
@@ -15,14 +15,14 @@
         <div class="game-container catquest-game">
             <div class="game-header">
                 <div class="level-indicator">
-                    Level: <span id="level">1</span>
+                    关卡：<span id="level">1</span>
                 </div>
                 <div class="score">
-                    Moves: <span id="moveCount">0</span> 🐾
+                    尝试次数：<span id="moveCount">0</span> 🐾
                 </div>
             </div>
 
-            <h2 class="instruction">Help the cat reach the plate!</h2>
+            <h2 class="instruction">帮助小猫走到盘子那里！</h2>
 
             <div class="catquest-layout">
                 <div class="game-area">
@@ -34,19 +34,19 @@
                 </div>
 
                 <div class="controls-section">
-                    <h4 class="step-title">1. Choose Direction:</h4>
+                    <h4 class="step-title">1. 选择方向：</h4>
                     <div class="direction-buttons">
                         <div class="button-row">
-                            <button class="dir-btn" data-direction="up">⬆️ Up</button>
+                            <button class="dir-btn" data-direction="up">⬆️ 上</button>
                         </div>
                         <div class="button-row">
-                            <button class="dir-btn" data-direction="left">⬅️ Left</button>
-                            <button class="dir-btn" data-direction="down">⬇️ Down</button>
-                            <button class="dir-btn" data-direction="right">➡️ Right</button>
+                            <button class="dir-btn" data-direction="left">⬅️ 左</button>
+                            <button class="dir-btn" data-direction="down">⬇️ 下</button>
+                            <button class="dir-btn" data-direction="right">➡️ 右</button>
                         </div>
                     </div>
 
-                    <h4 class="step-title">2. Choose Steps:</h4>
+                    <h4 class="step-title">2. 选择步数：</h4>
                     <div class="number-buttons" id="numberButtons">
                         <button class="num-btn" data-number="1">1</button>
                         <button class="num-btn" data-number="2">2</button>
@@ -59,20 +59,21 @@
                     </div>
 
                     <div class="action-buttons">
-                        <button class="action-btn execute-btn" id="executeBtn">🚀 GO!</button>
-                        <button class="action-btn clear-btn" id="clearBtn">🗑️ Clear</button>
-                        <button class="action-btn undo-btn" id="undoBtn">↩️ Undo</button>
-                    </div>
-
-                    <h3 class="controls-title">Your Commands:</h3>
-
-                    <div class="command-display" id="commandDisplay">
-                        <div class="command-placeholder">Add commands below...</div>
+                        <button class="action-btn execute-btn" id="executeBtn">🚀 出发！</button>
+                        <button class="action-btn clear-btn" id="clearBtn">🗑️ 清空</button>
+                        <button class="action-btn undo-btn" id="undoBtn">↩️ 撤销</button>
                     </div>
 
                     <div class="current-selection" id="currentSelection">
-                        <span class="selection-label">Building:</span>
-                        <span class="selection-value" id="selectionValue">Choose direction and steps</span>
+                        <span class="selection-label">正在组合：</span>
+                        <span class="selection-value" id="selectionValue">请选择方向和步数</span>
+                    </div>
+                </div>
+
+                <div class="commands-panel">
+                    <h3 class="controls-title">已选指令：</h3>
+                    <div class="command-display" id="commandDisplay">
+                        <div class="command-placeholder">请先选择方向和步数添加指令...</div>
                     </div>
                 </div>
             </div>

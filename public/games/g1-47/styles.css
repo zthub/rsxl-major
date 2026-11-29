@@ -1097,3 +1097,118 @@ body {
         width: 100%;
     }
 }
+
+
+/* 虚拟路径预览与深色指令条可读性修复 */
+.game-grid {
+    position: relative;
+}
+
+.path-preview-svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 6;
+}
+
+.grid-cell.path-preview-cell:not(.cat-cell):not(.plate-cell):not(.obstacle) {
+    background: #e0f2fe !important;
+    border-color: #38bdf8 !important;
+}
+
+.grid-cell.path-preview-end:not(.cat-cell):not(.obstacle) {
+    box-shadow: inset 0 0 0 3px #0284c7 !important;
+}
+
+.grid-cell.path-preview-blocked {
+    background: #fee2e2 !important;
+    border-color: #ef4444 !important;
+    box-shadow: inset 0 0 0 3px #ef4444 !important;
+}
+
+/* 方案B：宽屏左-中-右三栏布局（棋盘 / 操作区 / 独立已选指令长面板） */
+@media (min-width: 860px) {
+    .catquest-layout {
+        grid-template-columns: minmax(250px, 310px) minmax(270px, 1fr) minmax(210px, 250px) !important;
+        gap: 14px !important;
+        align-items: stretch !important;
+    }
+
+    .controls-section,
+    .commands-panel {
+        margin-top: 0 !important;
+        position: static !important;
+    }
+}
+
+.commands-panel {
+    background: rgba(8, 15, 35, 0.42);
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    border-radius: 16px;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+}
+
+.commands-panel .controls-title {
+    margin-bottom: 8px !important;
+    font-size: 15px !important;
+}
+
+.controls-section .current-selection {
+    margin-top: 10px !important;
+    margin-bottom: 0 !important;
+}
+
+.command-display {
+    flex: 1 1 auto !important;
+    max-height: clamp(260px, 50vh, 390px) !important;
+    min-height: 160px !important;
+    margin-bottom: 0 !important;
+    overflow-y: auto !important;
+    overflow-x: hidden !important;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(148, 163, 184, 0.7) transparent;
+}
+
+@media (max-width: 859px) {
+    .command-display {
+        max-height: 150px !important;
+        min-height: 80px !important;
+    }
+}
+
+.command-display::-webkit-scrollbar {
+    width: 6px;
+}
+
+.command-display::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.command-display::-webkit-scrollbar-thumb {
+    background: rgba(148, 163, 184, 0.65);
+    border-radius: 999px;
+}
+
+.command-item {
+    background: rgba(30, 41, 59, 0.88) !important;
+    border: 1px solid rgba(255, 255, 255, 0.25) !important;
+    color: #ffffff !important;
+    flex-shrink: 0;
+    padding: 6px 10px !important;
+}
+
+.command-item.executing {
+    background: rgba(37, 99, 235, 0.92) !important;
+    border-color: #93c5fd !important;
+}
+
+.command-dir {
+    flex: 1;
+    color: #ffffff !important;
+    font-weight: 700;
+}
